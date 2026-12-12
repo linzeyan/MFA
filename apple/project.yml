@@ -1,0 +1,158 @@
+# XcodeGen spec. A .pbxproj is a generated blob nobody can review, so the
+# project is described here instead:
+#
+#   brew install xcodegen
+#   cd apple && xcodegen generate && open MFA.xcodeproj
+#
+# The Rust core has to be built first, because both targets link the
+# XCFramework this produces:
+#
+#   ./scripts/build-apple.sh --release
+
+name: MFA
+options:
+  bundleIdPrefix: com.zeyanlin
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: NKJSLB6HBR
+    SWIFT_VERSION: "5.9"
+    # `complete` costs nothing here and the one thing it caught was real:
+    # ScreenQR.pickImage ran an NSOpenPanel modal from a nonisolated context.
+    # An app that holds secrets and syncs in the background is the wrong place
+    # to leave actor isolation unchecked.
+    SWIFT_STRICT_CONCURRENCY: complete
+
+packages: {}
+
+targetTemplates:
+  App:
+    type: application
+    sources:
+      - path: Sources/App
+      - path: Sources/Platform
+      - path: Sources/Sync
+      - path: Sources/Views
+      # The generated Swift bindings are compiled into the app target rather
+      # than imported as a module: UniFFI emits the error enum without
+      # `public`, so from a separate module `MfaError` would be invisible and
+      # nothing could read a failure's kind.
+      - path: ../build/apple/Sources/MfaCore.swift
+        optional: true
+    dependencies:
+      - framework: ../build/apple/MfaCoreFFI.xcframework
+        embed: false
+
+  # The AutoFill credential provider. A passkey cannot be used by hand, so
+  # this extension *is* the feature: without it the vault can hold passkeys
+  # that nothing will ever ask it to sign with.
+  #
+  # It compiles the core bindings and the platform layer a second time rather
+  # than sharing a framework, for the same reason the app does — see the note
+  # above. The duplication is a handful of files and the alternative is a
+  # framework target that cannot see `MfaError`.
+  CredentialProvider:
+    type: app-extension
+    sources:
+      - path: Sources/CredentialProvider
+      - path: Sources/Platform/SharedContainer.swift
+      - path: Sources/Platform/VaultStore.swift
+      - path: Sources/Platform/KeychainStore.swift
+      - path: Sources/Platform/Biometrics.swift
+      - path: Sources/Platform/CredentialIdentities.swift
+      - path: ../build/apple/Sources/MfaCore.swift
+        optional: true
+    dependencies:
+      - framework: ../build/apple/MfaCoreFFI.xcframework
+        embed: false
+    settings:
+      base:
+        INFOPLIST_FILE: Resources/Info-CredentialProvider.plist
+        CODE_SIGN_ENTITLEMENTS: Resources/CredentialProvider.entitlements
+
+targets:
+  MFA-iOS:
+    templates: [App]
+    platform: iOS
+    sources:
+      - path: Sources/iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa
+        INFOPLIST_FILE: Resources/Info-iOS.plist
+        CODE_SIGN_ENTITLEMENTS: Resources/MFA-iOS.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - target: CredentialProvider-iOS
+        embed: true
+
+  MFA-macOS:
+    templates: [App]
+    platform: macOS
+    sources:
+      - path: Sources/macOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa
+        INFOPLIST_FILE: Resources/Info-macOS.plist
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_ENTITLEMENTS: Resources/MFA-macOS.entitlements
+    dependencies:
+      - target: CredentialProvider-macOS
+        embed: true
+
+  # One extension target per platform: an app extension is built against one
+  # SDK, and the bundle has to be embedded in the matching app.
+  CredentialProvider-iOS:
+    templates: [CredentialProvider]
+    platform: iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa.credentials
+        PRODUCT_MODULE_NAME: CredentialProvider
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  CredentialProvider-macOS:
+    templates: [CredentialProvider]
+    platform: macOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa.credentials
+        PRODUCT_MODULE_NAME: CredentialProvider
+        ENABLE_HARDENED_RUNTIME: YES
+
+  # The cross-language conformance suite: conformance/vectors/*.json, run
+  # against the real HTTPProvider.
+  #
+  # Deliberately not part of either app target. It compiles only the Sync
+  # sources that depend on nothing but system frameworks, so it needs no
+  # XCFramework, no signing identity and no device — which is what lets CI run
+  # it on a bare checkout before anything else has been built.
+  MFAConformance:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Sources/Sync/SyncProvider.swift
+      - path: Sources/Sync/HTTPProvider.swift
+      # HTTPProvider falls back to a content-derived revision when a target
+      # hands none out, so the suite cannot be built without this.
+      - path: Sources/Sync/Revision.swift
+      - path: Tests/Conformance
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa.conformance
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        DEVELOPMENT_TEAM: ""
+
+schemes:
+  MFAConformance:
+    build:
+      targets:
+        MFAConformance: [test]
+    test:
+      targets: [MFAConformance]

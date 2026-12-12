@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The vault file lives in this container so the credential-provider
+	     extension can read it. Without this the extension finds no vault and
+	     reports no passkeys, which is indistinguishable from having none. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.zeyanlin.mfa</string>
+	</array>
+
+	<!-- The vault data key. This is also the app's default group, because the
+	     group name is the bundle id, so naming it moves nothing; it lets the
+	     extension declare the same group and read the same item. -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.zeyanlin.mfa</string>
+	</array>
+
+	<!-- Deliberately absent: no iCloud, no push, no associated domains, no
+	     background modes. Syncing happens when the user asks. -->
+</dict>
+</plist>
