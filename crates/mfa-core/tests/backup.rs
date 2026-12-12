@@ -173,7 +173,7 @@ fn backup_claiming_kdf_cost(m_cost: u32, t_cost: u32, p_cost: u32) -> Vec<u8> {
             r#""p_cost":{p_cost},"salt":"{salt}"}}}}"#
         ),
         nonce = "A".repeat(32),
-        salt = format!("{}==", "A".repeat(22)),
+        salt = "A".repeat(22) + "==",
         m_cost = m_cost,
         t_cost = t_cost,
         p_cost = p_cost,

@@ -112,6 +112,15 @@ jobs:
           key: gradle-${{ hashFiles('android/gradle/libs.versions.toml', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
 
+      - name: Rust targets and cargo-ndk
+        run: |
+          rustup target add aarch64-linux-android armv7-linux-androideabi \
+                            x86_64-linux-android
+          cargo install cargo-ndk --locked
+
+      - name: Bindings and jniLibs the app compiles against
+        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ./scripts/build-android.sh
+
       # Robolectric, so no emulator. The Android SDK is already on the runner.
       #
       # This suite has never been run: it was written in a container with no

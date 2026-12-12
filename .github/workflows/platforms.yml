@@ -133,9 +133,7 @@ jobs:
       # Worth pinning here once a build has actually succeeded and the
       # version it succeeded with is known.
       - name: Build the core for Android
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
-        run: ./scripts/build-android.sh
+        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ./scripts/build-android.sh
 
       # Debug rather than release: release runs R8, and an unsigned release
       # APK is not something anyone can install anyway.
