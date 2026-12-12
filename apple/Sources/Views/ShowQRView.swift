@@ -75,13 +75,13 @@ struct ShowQRView: View {
     /// action that puts a secret where a camera can read it, so it asks again
     /// (spec §4, question 10).
     private func reveal() async {
-        switch await Biometrics.authorize(reason: "Show the secret key for \(account.displayName)") {
+        switch await Biometrics.authorize(reason: localized("Show the secret key for \(account.displayName)")) {
         case .succeeded:
             generate()
         case .cancelled:
             break
         case let .failed(message):
-            model.alert = AppModel.Alert(title: "Could not show the code", message: message)
+            model.alert = AppModel.Alert(title: localized("Could not show the code"), message: message)
         }
     }
 

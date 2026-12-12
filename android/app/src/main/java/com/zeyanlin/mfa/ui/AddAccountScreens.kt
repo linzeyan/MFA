@@ -49,6 +49,14 @@ import com.zeyanlin.mfa.core.AccountView
 import com.zeyanlin.mfa.core.MigrationProgress
 import com.zeyanlin.mfa.platform.QrAnalyzer
 import java.util.concurrent.Executors
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Row
+import com.zeyanlin.mfa.R
+import androidx.compose.ui.res.stringResource
 
 /** The ways an account can get in (spec §1). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,20 +70,20 @@ fun AddAccountScreen(
 ) {
     var pasted by remember { mutableStateOf("") }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Add account") }, navigationIcon = { BackButton(onBack) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.add_account)) }, navigationIcon = { BackButton(onBack) }) }) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             ListItem(
-                headlineContent = { Text("Scan a QR code") },
+                headlineContent = { Text(stringResource(R.string.add_scan_qr)) },
                 modifier = Modifier.clickableRow(onScan),
             )
             ListItem(
-                headlineContent = { Text("Enter a key by hand") },
+                headlineContent = { Text(stringResource(R.string.add_enter_key)) },
                 modifier = Modifier.clickableRow(onManual),
             )
             ListItem(
-                headlineContent = { Text("Import from Google Authenticator") },
+                headlineContent = { Text(stringResource(R.string.add_import_google)) },
                 supportingContent = {
-                    Text("Authy cannot be imported: it has no export.")
+                    Text(stringResource(R.string.add_authy_note))
                 },
                 modifier = Modifier.clickableRow(onMigration),
             )
@@ -83,15 +91,15 @@ fun AddAccountScreen(
             OutlinedTextField(
                 value = pasted,
                 onValueChange = { pasted = it },
-                label = { Text("Or paste a setup link") },
-                placeholder = { Text("otpauth://totp/…") },
+                label = { Text(stringResource(R.string.add_paste_link)) },
+                placeholder = { Text(stringResource(R.string.example_otpauth)) },
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
             )
             Button(
                 onClick = { if (model.add(pasted.trim())) onBack() },
                 enabled = pasted.isNotBlank(),
                 modifier = Modifier.padding(horizontal = 16.dp),
-            ) { Text("Add from link") }
+            ) { Text(stringResource(R.string.add_from_link)) }
         }
     }
 }
@@ -115,14 +123,13 @@ fun ScannerScreen(onBack: () -> Unit, onFound: (String) -> Unit) {
         if (!hasPermission) request.launch(Manifest.permission.CAMERA)
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Scan") }, navigationIcon = { BackButton(onBack) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.scan_title)) }, navigationIcon = { BackButton(onBack) }) }) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (hasPermission) {
                 CameraPreview(onFound = onFound, modifier = Modifier.fillMaxSize())
             } else {
                 Text(
-                    "MFA needs the camera to read a QR code. Allow it, or paste the setup " +
-                        "link instead.",
+                    stringResource(R.string.scan_camera_needed),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(32.dp),
                 )
@@ -196,29 +203,33 @@ fun ManualEntryScreen(model: AppViewModel, onAdded: () -> Unit) {
     var digits by remember { mutableStateOf(6) }
     var period by remember { mutableStateOf(30) }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Enter a key") }, navigationIcon = { BackButton(onAdded) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.manual_title)) }, navigationIcon = { BackButton(onAdded) }) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedTextField(issuer, { issuer = it }, label = { Text("Service") },
-                              placeholder = { Text("GitHub") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(account, { account = it }, label = { Text("Account") },
-                              placeholder = { Text("you@example.com") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(secret, { secret = it }, label = { Text("Setup key") },
-                              placeholder = { Text("JBSW Y3DP EHPK 3PXP") },
-                              supportingText = { Text("Spaces and capitals do not matter.") },
+            OutlinedTextField(issuer, { issuer = it }, label = { Text(stringResource(R.string.field_service)) },
+                              placeholder = { Text(stringResource(R.string.example_service)) },
+                              modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(account, { account = it }, label = { Text(stringResource(R.string.field_account)) },
+                              placeholder = { Text(stringResource(R.string.example_account)) },
+                              modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(secret, { secret = it }, label = { Text(stringResource(R.string.field_setup_key)) },
+                              placeholder = { Text(stringResource(R.string.example_secret)) },
+                              supportingText = { Text(stringResource(R.string.manual_key_hint)) },
                               modifier = Modifier.fillMaxWidth())
 
-            Text("Advanced", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.manual_advanced), style = MaterialTheme.typography.labelLarge)
             Text(
-                "Almost every site uses SHA1, 6 digits and 30 seconds. Only change these " +
-                    "if the site told you to.",
+                stringResource(R.string.manual_advanced_hint),
                 style = MaterialTheme.typography.bodySmall,
             )
-            Choice("Algorithm", listOf("SHA1", "SHA256", "SHA512"), algorithm) { algorithm = it }
-            Choice("Digits", listOf(6, 7, 8), digits) { digits = it }
-            Choice("Changes every", listOf(30, 60), period) { period = it }
+            TotpChoices(
+                algorithm = algorithm, onAlgorithm = { algorithm = it },
+                digits = digits, onDigits = { digits = it },
+                period = period, onPeriod = { period = it },
+                periods = listOf(30, 60),
+            )
 
             Button(
                 onClick = {
@@ -235,24 +246,52 @@ fun ManualEntryScreen(model: AppViewModel, onAdded: () -> Unit) {
                     onAdded()
                 },
                 enabled = secret.isNotBlank() && (issuer.isNotBlank() || account.isNotBlank()),
-            ) { Text("Add") }
+            ) { Text(stringResource(R.string.common_add)) }
         }
     }
 }
 
+/** Algorithm, digits and period pickers, shared by manual entry and the edit dialog. */
+@Composable
+internal fun TotpChoices(
+    algorithm: String,
+    onAlgorithm: (String) -> Unit,
+    digits: Int,
+    onDigits: (Int) -> Unit,
+    period: Int,
+    onPeriod: (Int) -> Unit,
+    periods: List<Int>,
+) {
+    Choice(stringResource(R.string.totp_algorithm), listOf("SHA1", "SHA256", "SHA512"), algorithm, onAlgorithm)
+    Choice(stringResource(R.string.totp_digits), listOf(6, 7, 8), digits, onDigits)
+    Choice(
+        stringResource(R.string.totp_period), periods, period, onPeriod,
+        format = { stringResource(R.string.totp_period_option, it) },
+    )
+}
+
 /** A row of options, which is less machinery than a dropdown for three items. */
 @Composable
-private fun <T> Choice(label: String, options: List<T>, selected: T, onSelect: (T) -> Unit) {
+private fun <T> Choice(
+    label: String,
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    format: @Composable (T) -> String = { it.toString() },
+) {
     Column {
         Text(label, style = MaterialTheme.typography.bodySmall)
-        androidx.compose.foundation.layout.Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { option ->
-                TextButton(onClick = { onSelect(option) }) {
+                val isSelected = option == selected
+                TextButton(
+                    onClick = { onSelect(option) },
+                    modifier = Modifier.semantics { this.selected = isSelected },
+                ) {
                     Text(
-                        option.toString(),
-                        color = if (option == selected) MaterialTheme.colorScheme.primary
+                        format(option),
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -275,9 +314,11 @@ fun MigrationImportScreen(model: AppViewModel, onFinished: () -> Unit) {
     var progress by remember { mutableStateOf<MigrationProgress?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
 
+    val notAnExport = stringResource(R.string.migration_not_export)
+
     fun add(uri: String) {
         if (!uri.lowercase().startsWith("otpauth-migration://")) {
-            problem = "That is a normal QR code, not an export. Add it from the previous screen."
+            problem = notAnExport
             return
         }
         if (uri in scanned) return
@@ -297,7 +338,7 @@ fun MigrationImportScreen(model: AppViewModel, onFinished: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Import") },
+                title = { Text(stringResource(R.string.migration_title)) },
                 navigationIcon = { BackButton(onFinished) },
             )
         },
@@ -311,15 +352,18 @@ fun MigrationImportScreen(model: AppViewModel, onFinished: () -> Unit) {
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                 val current = progress
                 if (current == null) {
-                    Text("In Google Authenticator, choose Transfer accounts → Export.")
+                    Text(stringResource(R.string.migration_howto))
                 } else {
                     Text(
-                        "Scanned ${current.scanned} of ${current.expected}",
+                        stringResource(R.string.migration_scanned, current.scanned.toInt(), current.expected.toInt()),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     if (!current.complete) {
                         val next = current.missing.firstOrNull()?.plus(1)
-                        Text(next?.let { "Scan code $it next." } ?: "Keep scanning.")
+                        Text(
+                            next?.let { stringResource(R.string.migration_scan_next, it.toInt()) }
+                                ?: stringResource(R.string.migration_keep_scanning),
+                        )
                     }
                 }
                 problem?.let {
@@ -334,14 +378,14 @@ fun MigrationImportScreen(model: AppViewModel, onFinished: () -> Unit) {
                     },
                     enabled = progress?.complete == true,
                     modifier = Modifier.padding(top = 12.dp),
-                ) { Text("Import") }
+                ) { Text(stringResource(R.string.common_import)) }
             }
         }
     }
 }
 
 /**
- * Renaming an account and giving it a note.
+ * Renaming an account, giving it a note, and correcting its code settings.
  *
  * The secret is deliberately not editable: a typo there turns a working account
  * into one that produces plausible-looking wrong codes, which is far harder to
@@ -351,41 +395,59 @@ fun MigrationImportScreen(model: AppViewModel, onFinished: () -> Unit) {
 fun EditAccountDialog(
     account: AccountView,
     onDismiss: () -> Unit,
-    onSave: (issuer: String?, account: String, note: String?) -> Unit,
+    onSave: (
+        issuer: String?, account: String, note: String?,
+        algorithm: String, digits: Int, period: Int,
+    ) -> Unit,
 ) {
     var issuer by remember { mutableStateOf(account.issuer.orEmpty()) }
     var name by remember { mutableStateOf(account.account) }
     var note by remember { mutableStateOf(account.note.orEmpty()) }
+    var algorithm by remember { mutableStateOf(account.algorithm) }
+    var digits by remember { mutableStateOf(account.digits.toInt()) }
+    var period by remember { mutableStateOf(account.period.toInt()) }
+    val periods = remember(account.period) {
+        (listOf(30, 60) + account.period.toInt()).distinct().sorted()
+    }
 
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit") },
+        title = { Text(stringResource(R.string.edit_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(issuer, { issuer = it }, label = { Text("Service") })
-                OutlinedTextField(name, { name = it }, label = { Text("Account") })
-                OutlinedTextField(note, { note = it }, label = { Text("Note") },
-                                  supportingText = { Text("Notes are searchable.") })
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(issuer, { issuer = it }, label = { Text(stringResource(R.string.field_service)) })
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.field_account)) })
+                OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.field_note)) },
+                                  supportingText = { Text(stringResource(R.string.edit_note_hint)) })
+                TotpChoices(
+                    algorithm = algorithm, onAlgorithm = { algorithm = it },
+                    digits = digits, onDigits = { digits = it },
+                    period = period, onPeriod = { period = it },
+                    periods = periods,
+                )
                 Text(
-                    "${account.algorithm}, ${account.digits} digits, every ${account.period}s — " +
-                        "these came from the site and cannot be changed.",
+                    stringResource(R.string.edit_totp_hint),
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                onSave(issuer.ifBlank { null }, name, note.ifBlank { null })
-            }) { Text("Save") }
+                onSave(issuer.ifBlank { null }, name, note.ifBlank { null }, algorithm, digits, period)
+            }) { Text(stringResource(R.string.common_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 
 @Composable
 internal fun BackButton(onBack: () -> Unit) {
     IconButton(onClick = onBack) {
-        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
     }
 }
 

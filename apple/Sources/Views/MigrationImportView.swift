@@ -66,17 +66,17 @@ struct MigrationImportView: View {
 
     private var countLabel: String {
         guard let progress, progress.complete else { return "" }
-        return "(\(progress.scanned) code\(progress.scanned == 1 ? "" : "s"))"
+        return localized("(\(progress.scanned) codes)")
     }
 
     private func missingLine(_ progress: MigrationProgress) -> String {
         let next = progress.missing.first.map { $0 + 1 }
-        return next.map { "Scan code \($0) next." } ?? "Keep scanning."
+        return next.map { localized("Scan code \($0) next.") } ?? localized("Keep scanning.")
     }
 
     private func add(_ uri: String) {
         guard uri.lowercased().hasPrefix("otpauth-migration://") else {
-            problem = "That is a normal QR code, not an export. Add it from the previous screen."
+            problem = localized("That is a normal QR code, not an export. Add it from the previous screen.")
             return
         }
         guard !scanned.contains(uri) else { return }

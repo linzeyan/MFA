@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import com.zeyanlin.mfa.core.PasskeyView
 import java.text.DateFormat
 import java.util.Date
+import com.zeyanlin.mfa.R
+import androidx.compose.ui.res.stringResource
 
 /**
  * The passkeys the vault holds.
@@ -44,8 +46,8 @@ fun PasskeyScreen(model: AppViewModel, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Passkeys") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                title = { Text(stringResource(R.string.passkeys_title)) },
+                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.common_back)) } },
             )
         },
     ) { padding ->
@@ -53,14 +55,12 @@ fun PasskeyScreen(model: AppViewModel, onBack: () -> Unit) {
             if (!isSupported) {
                 item {
                     Column(Modifier.padding(16.dp)) {
-                        Text("This device cannot use passkeys", style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.passkeys_unsupported_title), style = MaterialTheme.typography.titleSmall)
                         // Said rather than hidden: the passkeys are really in
                         // the vault and really sync, and a screen that just
                         // showed an empty list here would be a lie.
                         Text(
-                            "Android 14 or newer is needed to offer passkeys to apps and " +
-                                "websites. Passkeys in your vault still sync to this " +
-                                "device, and your other devices can use them.",
+                            stringResource(R.string.passkeys_unsupported_body),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -71,13 +71,12 @@ fun PasskeyScreen(model: AppViewModel, onBack: () -> Unit) {
             if (passkeys.isEmpty()) {
                 item {
                     Column(Modifier.padding(16.dp)) {
-                        Text("No passkeys yet.", style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.passkeys_empty_title), style = MaterialTheme.typography.bodyLarge)
                         // There is no button here that creates one, and a
                         // screen with no explanation reads as broken rather
                         // than as empty.
                         Text(
-                            "Passkeys are created by websites, not here. When a site " +
-                                "offers to create one, choose MFA.",
+                            stringResource(R.string.passkeys_empty_body),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -90,10 +89,10 @@ fun PasskeyScreen(model: AppViewModel, onBack: () -> Unit) {
                         Text(passkey.userName.ifEmpty { passkey.rpId })
                     },
                     supportingContent = {
-                        Text("${passkey.rpId} · added ${added(passkey)}")
+                        Text(stringResource(R.string.passkeys_added, passkey.rpId, added(passkey)))
                     },
                     trailingContent = {
-                        TextButton(onClick = { pendingDeletion = passkey }) { Text("Delete") }
+                        TextButton(onClick = { pendingDeletion = passkey }) { Text(stringResource(R.string.common_delete)) }
                     },
                 )
                 HorizontalDivider()
@@ -104,22 +103,19 @@ fun PasskeyScreen(model: AppViewModel, onBack: () -> Unit) {
     pendingDeletion?.let { doomed ->
         AlertDialog(
             onDismissRequest = { pendingDeletion = null },
-            title = { Text("Delete this passkey?") },
+            title = { Text(stringResource(R.string.passkeys_delete_title)) },
             text = {
-                Text(
-                    "You will no longer be able to sign in to ${doomed.rpId} with it " +
-                        "from any of your devices. This cannot be undone.",
-                )
+                Text(stringResource(R.string.passkeys_delete_body, doomed.rpId))
             },
             confirmButton = {
                 TextButton(onClick = {
                     model.deletePasskey(doomed.id)
                     passkeys = model.passkeys()
                     pendingDeletion = null
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.common_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDeletion = null }) { Text("Cancel") }
+                TextButton(onClick = { pendingDeletion = null }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }

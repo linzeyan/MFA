@@ -1,0 +1,2534 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@, code %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，驗證碼 %2$@"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld seconds": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒"
+          }
+        }
+      }
+    },
+    "%u": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%u"
+          }
+        }
+      }
+    },
+    "%u added": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增 %u 個"
+          }
+        }
+      }
+    },
+    "%u duplicates merged": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%u duplicate merged"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%u duplicates merged"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合併 %u 個重複項目"
+          }
+        }
+      }
+    },
+    "%u passkeys": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%u passkey"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%u passkeys"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%u 個通行密鑰"
+          }
+        }
+      }
+    },
+    "%u removed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除 %u 個"
+          }
+        }
+      }
+    },
+    "%u seconds left": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%u second left"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%u seconds left"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剩下 %u 秒"
+          }
+        }
+      }
+    },
+    "%u updated": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 %u 個"
+          }
+        }
+      }
+    },
+    "(%u codes)": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "(%u code)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "(%u codes)"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（%u 個代碼）"
+          }
+        }
+      }
+    },
+    ", ": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "、"
+          }
+        }
+      }
+    },
+    "1 minute": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 分鐘"
+          }
+        }
+      }
+    },
+    "15 seconds": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 秒"
+          }
+        }
+      }
+    },
+    "30 seconds": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 秒"
+          }
+        }
+      }
+    },
+    "5 minutes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 分鐘"
+          }
+        }
+      }
+    },
+    "60 seconds": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "60 秒"
+          }
+        }
+      }
+    },
+    "Account": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號名稱"
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入"
+          }
+        }
+      }
+    },
+    "Add a sync target in Settings first.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先在「設定」加入同步目標。"
+          }
+        }
+      }
+    },
+    "Add a target": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入目標"
+          }
+        }
+      }
+    },
+    "Add a target…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入目標⋯"
+          }
+        }
+      }
+    },
+    "Add account": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入帳號"
+          }
+        }
+      }
+    },
+    "Add from link": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從連結加入"
+          }
+        }
+      }
+    },
+    "Add your first account by scanning the QR code a website shows you.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃描網站顯示的 QR 碼，加入第一個帳號。"
+          }
+        }
+      }
+    },
+    "Added": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加入"
+          }
+        }
+      }
+    },
+    "Added %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入於 %@"
+          }
+        }
+      }
+    },
+    "Address": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位址"
+          }
+        }
+      }
+    },
+    "Advanced": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進階"
+          }
+        }
+      }
+    },
+    "Algorithm": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "演算法"
+          }
+        }
+      }
+    },
+    "Allow camera access in Settings to scan a QR code, or paste the setup link instead.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在「設定」允許使用相機以掃描 QR 碼，或改為貼上設定連結。"
+          }
+        }
+      }
+    },
+    "Almost every site uses SHA1, 6 digits and 30 seconds. Only change these if the site told you to.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幾乎所有網站都使用 SHA1、6 位數、每 30 秒更新。除非網站有指示，否則不需要更改。"
+          }
+        }
+      }
+    },
+    "Already up to date": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已是最新狀態"
+          }
+        }
+      }
+    },
+    "Another device kept writing first. It will try again on the next sync.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一部裝置一直搶先寫入，下次同步時會再試一次。"
+          }
+        }
+      }
+    },
+    "As I arranged them": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依我的排列"
+          }
+        }
+      }
+    },
+    "At least 8 characters, and worth making longer: this one password protects the backup file wherever it ends up, and the key file on every sync target. MFA cannot recover it for you.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "至少 8 個字元，越長越好：這組密碼保護備份檔（無論它最後存放在哪裡），以及每個同步目標上的密鑰檔。MFA 無法幫你找回這組密碼。"
+          }
+        }
+      }
+    },
+    "At least one of these, so you can tell the account apart later.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "至少填寫其中一項，之後才能分辨這個帳號。"
+          }
+        }
+      }
+    },
+    "Authentication did not succeed.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驗證未成功。"
+          }
+        }
+      }
+    },
+    "Authy cannot be imported: it has no export. You will need to turn two-factor authentication off and on again at each site.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authy 沒有匯出功能，因此無法匯入。你需要在每個網站關閉後重新開啟雙重認證。"
+          }
+        }
+      }
+    },
+    "Backup": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備份"
+          }
+        }
+      }
+    },
+    "Backup password": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備份密碼"
+          }
+        }
+      }
+    },
+    "Buttons and messages drawn by the system follow the new language the next time MFA opens.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由系統繪製的按鈕與訊息，會在下次開啟 MFA 時套用新語言。"
+          }
+        }
+      }
+    },
+    "By service name": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依服務名稱"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "Changes every": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新間隔"
+          }
+        }
+      }
+    },
+    "Choose a backup file…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇備份檔⋯"
+          }
+        }
+      }
+    },
+    "Choose a different file…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇其他檔案⋯"
+          }
+        }
+      }
+    },
+    "Choose a folder…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇資料夾⋯"
+          }
+        }
+      }
+    },
+    "Choose a long one. This single password protects your backups and the key file on every sync target.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請選一組長密碼。這組密碼保護你的備份，以及每個同步目標上的密鑰檔。"
+          }
+        }
+      }
+    },
+    "Choose a picture of the QR code": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇 QR 碼的圖片"
+          }
+        }
+      }
+    },
+    "Clear the clipboard after": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除剪貼簿"
+          }
+        }
+      }
+    },
+    "Code": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驗證碼"
+          }
+        }
+      }
+    },
+    "Codes are generated on this device and never sent anywhere. Set up sync later if you want them on more than one device.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驗證碼在這部裝置上產生，不會傳送到任何地方。若想在多部裝置上使用，之後可以設定同步。"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拷貝"
+          }
+        }
+      }
+    },
+    "Copied — clears in %us": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拷貝，%u 秒後清除"
+          }
+        }
+      }
+    },
+    "Copy code": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝驗證碼"
+          }
+        }
+      }
+    },
+    "Could not add that account": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法加入這個帳號"
+          }
+        }
+      }
+    },
+    "Could not change the code settings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法更改驗證碼設定"
+          }
+        }
+      }
+    },
+    "Could not create your vault": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法建立保險庫"
+          }
+        }
+      }
+    },
+    "Could not delete that account": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法刪除這個帳號"
+          }
+        }
+      }
+    },
+    "Could not delete that passkey": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法刪除這個通行密鑰"
+          }
+        }
+      }
+    },
+    "Could not export": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法匯出"
+          }
+        }
+      }
+    },
+    "Could not import": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法匯入"
+          }
+        }
+      }
+    },
+    "Could not join": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法加入"
+          }
+        }
+      }
+    },
+    "Could not open your vault": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法開啟保險庫"
+          }
+        }
+      }
+    },
+    "Could not read that account": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取這個帳號"
+          }
+        }
+      }
+    },
+    "Could not read your accounts": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取帳號"
+          }
+        }
+      }
+    },
+    "Could not remove that sync target": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法移除這個同步目標"
+          }
+        }
+      }
+    },
+    "Could not rename that account": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法重新命名這個帳號"
+          }
+        }
+      }
+    },
+    "Could not reorder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法重新排序"
+          }
+        }
+      }
+    },
+    "Could not save that sync target": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存這個同步目標"
+          }
+        }
+      }
+    },
+    "Could not save the lock settings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存鎖定設定"
+          }
+        }
+      }
+    },
+    "Could not save the note": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存備註"
+          }
+        }
+      }
+    },
+    "Could not save your settings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存設定"
+          }
+        }
+      }
+    },
+    "Could not set up sync": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法設定同步"
+          }
+        }
+      }
+    },
+    "Could not show the code": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法顯示 QR 碼"
+          }
+        }
+      }
+    },
+    "Could not start": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法啟動"
+          }
+        }
+      }
+    },
+    "Could not unlock": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法解鎖"
+          }
+        }
+      }
+    },
+    "Create": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立"
+          }
+        }
+      }
+    },
+    "Create a passkey for %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為 %@ 建立通行密鑰"
+          }
+        }
+      }
+    },
+    "Create a passkey?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要建立通行密鑰嗎？"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除"
+          }
+        }
+      }
+    },
+    "Delete everything on this device?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要刪除這部裝置上的所有資料嗎？"
+          }
+        }
+      }
+    },
+    "Delete everything on this device…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除這部裝置上的所有資料⋯"
+          }
+        }
+      }
+    },
+    "Delete this passkey?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要刪除這個通行密鑰嗎？"
+          }
+        }
+      }
+    },
+    "Delete “%@”?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要刪除「%@」嗎？"
+          }
+        }
+      }
+    },
+    "Delete…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除⋯"
+          }
+        }
+      }
+    },
+    "Digits": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位數"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "Double tap to copy": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點兩下以拷貝"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯"
+          }
+        }
+      }
+    },
+    "Edit…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯⋯"
+          }
+        }
+      }
+    },
+    "Enter a key": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入密鑰"
+          }
+        }
+      }
+    },
+    "Enter a key by hand": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動輸入密鑰"
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出"
+          }
+        }
+      }
+    },
+    "Export a backup of your accounts": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出帳號備份"
+          }
+        }
+      }
+    },
+    "Export…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出⋯"
+          }
+        }
+      }
+    },
+    "Folder (iCloud Drive, Google Drive, OneDrive)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料夾（iCloud 雲碟、Google 雲端硬碟、OneDrive）"
+          }
+        }
+      }
+    },
+    "Folder — %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料夾 — %@"
+          }
+        }
+      }
+    },
+    "Follow system": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟隨系統"
+          }
+        }
+      }
+    },
+    "GitHub": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub"
+          }
+        }
+      }
+    },
+    "GitLab": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitLab"
+          }
+        }
+      }
+    },
+    "Hidden": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已隱藏"
+          }
+        }
+      }
+    },
+    "Hide": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱藏"
+          }
+        }
+      }
+    },
+    "Immediately": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即"
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入"
+          }
+        }
+      }
+    },
+    "Import %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入 %@"
+          }
+        }
+      }
+    },
+    "Import from Google Authenticator": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從 Google Authenticator 匯入"
+          }
+        }
+      }
+    },
+    "Imported %u accounts": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Imported %u account"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Imported %u accounts"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已匯入 %u 個帳號"
+          }
+        }
+      }
+    },
+    "Imported %u, skipped %lld": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已匯入 %1$u 個，略過 %2$lld 個"
+          }
+        }
+      }
+    },
+    "Importing merges: accounts already on this device are kept, and a wrong password changes nothing.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入會合併資料：這部裝置上已有的帳號會保留，密碼錯誤時不會有任何變更。"
+          }
+        }
+      }
+    },
+    "In Google Authenticator, choose Transfer accounts → Export.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Google Authenticator 中選擇「轉移帳戶」→「匯出」。"
+          }
+        }
+      }
+    },
+    "It is kept in this device's keychain, not in the vault.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它存放在這部裝置的鑰匙圈中，不在保險庫裡。"
+          }
+        }
+      }
+    },
+    "It will be saved in MFA and synced to your other devices wherever your vault is.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它會儲存在 MFA 中，並同步到保險庫所在的其他裝置。"
+          }
+        }
+      }
+    },
+    "Its key was stored only on the device it was created on, and it is no longer there. Restore from an encrypted backup or a sync target to get your accounts back.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它的金鑰只存放在建立它的裝置上，而那裡已經沒有這把金鑰了。請從加密備份或同步目標還原，以取回帳號。"
+          }
+        }
+      }
+    },
+    "JBSW Y3DP EHPK 3PXP": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JBSW Y3DP EHPK 3PXP"
+          }
+        }
+      }
+    },
+    "Join": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入"
+          }
+        }
+      }
+    },
+    "Join a sync set": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入同步組"
+          }
+        }
+      }
+    },
+    "Join a sync set already running": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入已在運作的同步組"
+          }
+        }
+      }
+    },
+    "Keep scanning.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請繼續掃描。"
+          }
+        }
+      }
+    },
+    "Key file published": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已發布密鑰檔"
+          }
+        }
+      }
+    },
+    "Kind": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "類型"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語言"
+          }
+        }
+      }
+    },
+    "List": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表"
+          }
+        }
+      }
+    },
+    "Lock": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖定"
+          }
+        }
+      }
+    },
+    "Lock MFA": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖定 MFA"
+          }
+        }
+      }
+    },
+    "Lock after": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖定時機"
+          }
+        }
+      }
+    },
+    "MFA": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MFA"
+          }
+        }
+      }
+    },
+    "MFA asks for %@, or your device passcode if that does not work.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MFA 會要求 %@，無法使用時改用裝置密碼。"
+          }
+        }
+      }
+    },
+    "MFA asks for your device passcode. Set up Face ID or Touch ID for something quicker.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MFA 會要求裝置密碼。設定 Face ID 或 Touch ID 可以更快解鎖。"
+          }
+        }
+      }
+    },
+    "MFA is locked": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MFA 已鎖定"
+          }
+        }
+      }
+    },
+    "MFA is not turned on for passkeys": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MFA 尚未啟用為通行密鑰提供者"
+          }
+        }
+      }
+    },
+    "MFA's passkey key is not available. Open MFA once, then try again.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得 MFA 的通行密鑰金鑰。請先開啟 MFA 一次，再試一次。"
+          }
+        }
+      }
+    },
+    "MFA's vault key is not available to the extension.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "延伸功能無法取得 MFA 的保險庫金鑰。"
+          }
+        }
+      }
+    },
+    "Move this account": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移動這個帳號"
+          }
+        }
+      }
+    },
+    "My server": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的伺服器"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名稱"
+          }
+        }
+      }
+    },
+    "Needs the `api` scope.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要 `api` 權限範圍。"
+          }
+        }
+      }
+    },
+    "Needs the `repo` scope, or `contents: write` on a fine-grained token.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要 `repo` 權限範圍，或細粒度權杖的 `contents: write`。"
+          }
+        }
+      }
+    },
+    "No accounts yet": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒有帳號"
+          }
+        }
+      }
+    },
+    "No camera access": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法使用相機"
+          }
+        }
+      }
+    },
+    "No code found": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到 QR 碼"
+          }
+        }
+      }
+    },
+    "No key file was found. Publish one from the device that already syncs.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到密鑰檔。請從已在同步的裝置發布一份。"
+          }
+        }
+      }
+    },
+    "No passkeys yet.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒有通行密鑰。"
+          }
+        }
+      }
+    },
+    "No token is saved for “%@”. Add it again in Settings.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」沒有儲存權杖。請在「設定」重新加入。"
+          }
+        }
+      }
+    },
+    "Note": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備註"
+          }
+        }
+      }
+    },
+    "Notes are searchable. They are stored in the vault, encrypted like everything else.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備註可以搜尋。它們和其他資料一樣，加密存放在保險庫中。"
+          }
+        }
+      }
+    },
+    "Nothing matches": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有符合的項目"
+          }
+        }
+      }
+    },
+    "Nothing new in that backup": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這份備份沒有新的內容"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉"
+          }
+        }
+      }
+    },
+    "On iPhone and iPad the system clears it, even if MFA is closed.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iPhone 和 iPad 上由系統清除，即使 MFA 已關閉也一樣。"
+          }
+        }
+      }
+    },
+    "On the Mac the clipboard is cleared by MFA itself, so it only happens while MFA is still running.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 上由 MFA 自行清除剪貼簿，因此只有在 MFA 仍在執行時才會清除。"
+          }
+        }
+      }
+    },
+    "One of your devices starts the sync set; the others join it with your backup password. Every target shares one key, so you can move between them or use several at once without setting it up again.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由其中一部裝置建立同步組，其他裝置用備份密碼加入。所有目標共用同一把金鑰，因此可以在目標之間切換或同時使用多個，不必重新設定。"
+          }
+        }
+      }
+    },
+    "Only change these if the codes here do not match what the site expects.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有在這裡的驗證碼和網站要求的不符時才需要更改。"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟"
+          }
+        }
+      }
+    },
+    "Order": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排序"
+          }
+        }
+      }
+    },
+    "Passkey deleted": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已刪除通行密鑰"
+          }
+        }
+      }
+    },
+    "Passkeys": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通行密鑰"
+          }
+        }
+      }
+    },
+    "Passkeys are created by websites, not here. When a site offers to create one, choose MFA.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通行密鑰由網站建立，不是在這裡建立。當網站提議建立時，請選擇 MFA。"
+          }
+        }
+      }
+    },
+    "Passkeys sign you in without a password. They are stored in the same vault as your codes and sync with it.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通行密鑰讓你不用密碼就能登入。它們和驗證碼存放在同一個保險庫中，並一起同步。"
+          }
+        }
+      }
+    },
+    "Password again": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次輸入密碼"
+          }
+        }
+      }
+    },
+    "Paste a setup link": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貼上設定連結"
+          }
+        }
+      }
+    },
+    "Personal access token": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個人存取權杖"
+          }
+        }
+      }
+    },
+    "Point at each export code in turn": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依序對準每個匯出的 QR 碼"
+          }
+        }
+      }
+    },
+    "Point at the QR code the website is showing": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對準網站顯示的 QR 碼"
+          }
+        }
+      }
+    },
+    "Project id": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專案 ID"
+          }
+        }
+      }
+    },
+    "Publish": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發布"
+          }
+        }
+      }
+    },
+    "Publish the key file": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發布密鑰檔"
+          }
+        }
+      }
+    },
+    "Publish the key file for a new device…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為新裝置發布密鑰檔⋯"
+          }
+        }
+      }
+    },
+    "Read a QR code from an image": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從圖片讀取 QR 碼"
+          }
+        }
+      }
+    },
+    "Remove this target": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除這個目標"
+          }
+        }
+      }
+    },
+    "Removes the vault and its key from this device. Accounts on other devices and in backups are not touched. MFA version %@.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從這部裝置移除保險庫及其金鑰。其他裝置上與備份中的帳號不受影響。MFA 版本 %@。"
+          }
+        }
+      }
+    },
+    "Repository": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存庫"
+          }
+        }
+      }
+    },
+    "Restore from a backup": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從備份還原"
+          }
+        }
+      }
+    },
+    "Restored %u accounts": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Restored %u account"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Restored %u accounts"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已還原 %u 個帳號"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存"
+          }
+        }
+      }
+    },
+    "Scan a QR code": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃描 QR 碼"
+          }
+        }
+      }
+    },
+    "Scan code %d next.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接著掃描第 %d 個 QR 碼。"
+          }
+        }
+      }
+    },
+    "Scanned %u of %u": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已掃描 %1$u／%2$u"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜尋"
+          }
+        }
+      }
+    },
+    "Self-hosted server": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自架伺服器"
+          }
+        }
+      }
+    },
+    "Server — %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器 — %@"
+          }
+        }
+      }
+    },
+    "Service": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服務"
+          }
+        }
+      }
+    },
+    "Set up": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        }
+      }
+    },
+    "Setup key": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定密鑰"
+          }
+        }
+      }
+    },
+    "Show QR code…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示 QR 碼⋯"
+          }
+        }
+      }
+    },
+    "Show the code": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示 QR 碼"
+          }
+        }
+      }
+    },
+    "Show the secret key for %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示 %@ 的密鑰"
+          }
+        }
+      }
+    },
+    "Sign in to %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入 %@"
+          }
+        }
+      }
+    },
+    "Spaces and capitals do not matter.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空格與大小寫不影響。"
+          }
+        }
+      }
+    },
+    "Start fresh": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全新開始"
+          }
+        }
+      }
+    },
+    "Start syncing from this device": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從這部裝置開始同步"
+          }
+        }
+      }
+    },
+    "Sync": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步"
+          }
+        }
+      }
+    },
+    "Sync and backup": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步與備份"
+          }
+        }
+      }
+    },
+    "Sync had a problem": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步發生問題"
+          }
+        }
+      }
+    },
+    "Sync is not set up": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未設定同步"
+          }
+        }
+      }
+    },
+    "Sync is not set up on this device yet.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部裝置尚未設定同步。"
+          }
+        }
+      }
+    },
+    "Sync now": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即同步"
+          }
+        }
+      }
+    },
+    "Sync set up on this device": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在這部裝置設定同步"
+          }
+        }
+      }
+    },
+    "Synced": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已同步"
+          }
+        }
+      }
+    },
+    "Synced, but could not save locally": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已同步，但無法儲存在本機"
+          }
+        }
+      }
+    },
+    "Synced: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已同步：%@"
+          }
+        }
+      }
+    },
+    "Syncing…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步中⋯"
+          }
+        }
+      }
+    },
+    "Target": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標"
+          }
+        }
+      }
+    },
+    "Targets": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標"
+          }
+        }
+      }
+    },
+    "That image does not contain a QR code MFA can read.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這張圖片沒有 MFA 能讀取的 QR 碼。"
+          }
+        }
+      }
+    },
+    "That is a normal QR code, not an export. Add it from the previous screen.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是一般的 QR 碼，不是匯出碼。請在上一個畫面加入。"
+          }
+        }
+      }
+    },
+    "The MFA_SYNC_TOKEN the server was started with.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器啟動時使用的 MFA_SYNC_TOKEN。"
+          }
+        }
+      }
+    },
+    "The app could not reach its shared storage. This build is missing the %@ app group entitlement.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 無法存取共用儲存空間。這個版本缺少 %@ App Group 權限。"
+          }
+        }
+      }
+    },
+    "The key file lets another device join. It is encrypted with your backup password, so publishing it is safe as long as that password is.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密鑰檔讓其他裝置可以加入。它以備份密碼加密，只要密碼夠安全，發布它就是安全的。"
+          }
+        }
+      }
+    },
+    "The keychain returned an error: %@ (%d).": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鑰匙圈回傳錯誤：%1$@（%2$d）。"
+          }
+        }
+      }
+    },
+    "The same password you use for encrypted backups. MFA will look for the key file on the targets you have set up.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與加密備份相同的密碼。MFA 會在你設定的目標上尋找密鑰檔。"
+          }
+        }
+      }
+    },
+    "The server answered %lld.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器回應 %lld。"
+          }
+        }
+      }
+    },
+    "The server answered %lld: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器回應 %1$lld：%2$@"
+          }
+        }
+      }
+    },
+    "The stored key is %lld bytes; it should be 32.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存的金鑰為 %lld 位元組，應為 32 位元組。"
+          }
+        }
+      }
+    },
+    "The vault is not open.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保險庫尚未開啟。"
+          }
+        }
+      }
+    },
+    "There is no MFA vault on this device yet.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部裝置上還沒有 MFA 保險庫。"
+          }
+        }
+      }
+    },
+    "This QR code contains the secret key for this account. Anyone who photographs it can generate your codes. Make sure nobody is looking, and that you are not sharing your screen.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個 QR 碼包含此帳號的密鑰。任何人拍下它就能產生你的驗證碼。請確認沒有人在看，而且你沒有在分享螢幕。"
+          }
+        }
+      }
+    },
+    "This device has joined": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部裝置已加入"
+          }
+        }
+      }
+    },
+    "This device has no passcode and no biometrics, so MFA cannot lock. Set a device passcode first.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部裝置沒有設定密碼或生物辨識，因此 MFA 無法鎖定。請先設定裝置密碼。"
+          }
+        }
+      }
+    },
+    "This site requires a key type MFA does not support.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個網站要求 MFA 不支援的金鑰類型。"
+          }
+        }
+      }
+    },
+    "This sync target is not set up properly: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個同步目標設定不正確：%@"
+          }
+        }
+      }
+    },
+    "This vault cannot be opened": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法開啟這個保險庫"
+          }
+        }
+      }
+    },
+    "Token": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "權杖"
+          }
+        }
+      }
+    },
+    "Try a different search.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請換個關鍵字搜尋。"
+          }
+        }
+      }
+    },
+    "Turn it on in Settings › General › AutoFill & Passwords, then add MFA under “Passwords from”.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請到「設定」›「一般」›「自動填寫與密碼」開啟，然後在「密碼來源」加入 MFA。"
+          }
+        }
+      }
+    },
+    "Turn it on in System Settings › General › AutoFill & Passwords, then add MFA under “Passwords from”.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請到「系統設定」›「一般」›「自動填寫與密碼」開啟，然後在「密碼來源」加入 MFA。"
+          }
+        }
+      }
+    },
+    "Unlock": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖"
+          }
+        }
+      }
+    },
+    "Unlock with %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 %@ 解鎖"
+          }
+        }
+      }
+    },
+    "Unlock your verification codes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖你的驗證碼"
+          }
+        }
+      }
+    },
+    "Use this target": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用這個目標"
+          }
+        }
+      }
+    },
+    "You already had that account": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個帳號已經存在"
+          }
+        }
+      }
+    },
+    "You will no longer be able to sign in to %@ with it from any of your devices. This cannot be undone.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你將無法再從任何裝置用它登入 %@。此動作無法復原。"
+          }
+        }
+      }
+    },
+    "You will not be able to sign in to this account with MFA again unless you add it back. Check you can still get in another way first.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除非重新加入，否則將無法再用 MFA 登入這個帳號。請先確認你還能用其他方式登入。"
+          }
+        }
+      }
+    },
+    "Your accounts are encrypted before they leave this device, so none of these can read them. Tokens and folder choices stay on this device and are not synced.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號在離開這部裝置前就已加密，以上任何目標都無法讀取。權杖與資料夾選擇只留在這部裝置，不會同步。"
+          }
+        }
+      }
+    },
+    "Your accounts will be gone from this device and cannot be recovered from it. Make sure you have a backup, or that another device has them.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號將從這部裝置刪除，且無法從這部裝置復原。請確認你有備份，或其他裝置上還有這些帳號。"
+          }
+        }
+      }
+    },
+    "Your verification codes, encrypted on this device.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的驗證碼，加密存放在這部裝置上。"
+          }
+        }
+      }
+    },
+    "biometrics": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生物辨識"
+          }
+        }
+      }
+    },
+    "otpauth://totp/…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otpauth://totp/…"
+          }
+        }
+      }
+    },
+    "you@example.com": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you@example.com"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

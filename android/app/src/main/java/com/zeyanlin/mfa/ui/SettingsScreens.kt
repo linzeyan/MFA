@@ -51,6 +51,17 @@ import com.zeyanlin.mfa.core.SyncTargetView
 import com.zeyanlin.mfa.core.libraryVersion
 import com.zeyanlin.mfa.platform.Biometrics
 import kotlinx.coroutines.launch
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
+import androidx.core.os.LocaleListCompat
+import androidx.appcompat.app.AppCompatDelegate
+import com.zeyanlin.mfa.R
+import androidx.compose.ui.res.stringResource
 
 /** Settings. Everything here lives in the vault, so it travels to the other devices. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,15 +82,15 @@ fun SettingsScreen(
         preferences = model.preferences()
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Settings") }, navigationIcon = { BackButton(onBack) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }, navigationIcon = { BackButton(onBack) }) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
         ) {
             lock?.let { current ->
                 ListItem(
-                    headlineContent = { Text("Lock MFA") },
+                    headlineContent = { Text(stringResource(R.string.settings_lock)) },
                     supportingContent = {
-                        Text("Your fingerprint or face, falling back to your device PIN.")
+                        Text(stringResource(R.string.settings_lock_desc))
                     },
                     trailingContent = {
                         Switch(
@@ -95,7 +106,7 @@ fun SettingsScreen(
 
                 if (current.biometricEnabled) {
                     SecondsChoice(
-                        label = "Lock after",
+                        label = stringResource(R.string.settings_lock_after),
                         options = listOf(0, 30, 60, 300),
                         selected = current.backgroundTimeoutSecs.toInt(),
                     ) { seconds ->
@@ -111,7 +122,7 @@ fun SettingsScreen(
 
             preferences?.let { current ->
                 SecondsChoice(
-                    label = "Clear the clipboard after",
+                    label = stringResource(R.string.settings_clear_clipboard),
                     options = listOf(15, 30, 60),
                     selected = current.clipboardClearSecs.toInt(),
                 ) { seconds ->
@@ -120,10 +131,14 @@ fun SettingsScreen(
                     model.setPreferences(updated)
                 }
                 ListItem(
-                    headlineContent = { Text("Order") },
+                    headlineContent = { Text(stringResource(R.string.settings_order)) },
                     supportingContent = {
-                        Text(if (current.sort == SortMode.MANUAL) "As I arranged them"
-                             else "By service name")
+                        Text(
+                            stringResource(
+                                if (current.sort == SortMode.MANUAL) R.string.settings_order_manual
+                                else R.string.settings_order_issuer,
+                            ),
+                        )
                     },
                     modifier = Modifier.clickableRow {
                         val updated = current.copy(
@@ -137,22 +152,25 @@ fun SettingsScreen(
             }
 
             HorizontalDivider()
-            ListItem(headlineContent = { Text("Sync") }, modifier = Modifier.clickableRow(onSync))
-            ListItem(headlineContent = { Text("Backup") }, modifier = Modifier.clickableRow(onBackup))
+            LanguageRow()
+
+            HorizontalDivider()
+            ListItem(headlineContent = { Text(stringResource(R.string.settings_sync)) }, modifier = Modifier.clickableRow(onSync))
+            ListItem(headlineContent = { Text(stringResource(R.string.settings_backup)) }, modifier = Modifier.clickableRow(onBackup))
 
             HorizontalDivider()
             ListItem(
-                headlineContent = { Text("Passkeys") },
+                headlineContent = { Text(stringResource(R.string.settings_passkeys)) },
                 supportingContent = {
-                    Text("Stored in the same vault as your codes, and synced with it.")
+                    Text(stringResource(R.string.settings_passkeys_desc))
                 },
                 modifier = Modifier.clickableRow(onPasskeys),
             )
 
             HorizontalDivider()
             ListItem(
-                headlineContent = { Text("Delete everything on this device…") },
-                supportingContent = { Text("MFA ${libraryVersion()}") },
+                headlineContent = { Text(stringResource(R.string.settings_delete_all)) },
+                supportingContent = { Text(stringResource(R.string.settings_version, libraryVersion())) },
                 modifier = Modifier.clickableRow { isConfirmingReset = true },
             )
         }
@@ -161,21 +179,18 @@ fun SettingsScreen(
     if (isConfirmingReset) {
         AlertDialog(
             onDismissRequest = { isConfirmingReset = false },
-            title = { Text("Delete everything on this device?") },
+            title = { Text(stringResource(R.string.settings_delete_all_title)) },
             text = {
-                Text(
-                    "Your accounts will be gone from this device and cannot be recovered " +
-                        "from it. Make sure you have a backup, or that another device has them.",
-                )
+                Text(stringResource(R.string.settings_delete_all_body))
             },
             confirmButton = {
                 TextButton(onClick = {
                     model.resetEverything()
                     isConfirmingReset = false
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.common_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { isConfirmingReset = false }) { Text("Cancel") }
+                TextButton(onClick = { isConfirmingReset = false }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
@@ -197,7 +212,8 @@ private fun SecondsChoice(
                 options.forEach { seconds ->
                     TextButton(onClick = { onSelect(seconds) }) {
                         Text(
-                            if (seconds == 0) "Immediately" else "${seconds}s",
+                            if (seconds == 0) stringResource(R.string.settings_immediately)
+                            else stringResource(R.string.settings_seconds, seconds),
                             color = if (seconds == selected) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -218,23 +234,20 @@ fun SyncSettingsScreen(model: AppViewModel, onBack: () -> Unit) {
     var isAdding by remember { mutableStateOf(false) }
     var passwordPrompt by remember { mutableStateOf<PasswordPurpose?>(null) }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Sync") }, navigationIcon = { BackButton(onBack) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.sync_title)) }, navigationIcon = { BackButton(onBack) }) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
         ) {
             if (!state.hasSyncKey) {
                 ListItem(
-                    headlineContent = { Text("Start syncing from this device") },
+                    headlineContent = { Text(stringResource(R.string.sync_start)) },
                     supportingContent = {
-                        Text(
-                            "One of your devices starts the sync set; the others join it with " +
-                                "your backup password.",
-                        )
+                        Text(stringResource(R.string.sync_start_desc))
                     },
                     modifier = Modifier.clickableRow(model::createSyncSet),
                 )
                 ListItem(
-                    headlineContent = { Text("Join a sync set already running") },
+                    headlineContent = { Text(stringResource(R.string.sync_join)) },
                     modifier = Modifier.clickableRow { passwordPrompt = PasswordPurpose.JOIN },
                 )
                 HorizontalDivider()
@@ -243,20 +256,20 @@ fun SyncSettingsScreen(model: AppViewModel, onBack: () -> Unit) {
             targets.forEach { target ->
                 ListItem(
                     headlineContent = { Text(target.label) },
-                    supportingContent = { Text("${describe(target.kind)} — ${target.location}") },
-                    trailingContent = { if (!target.enabled) Text("Off") },
+                    supportingContent = {
+                        Text(stringResource(R.string.sync_target_line, describe(target.kind), target.location))
+                    },
+                    trailingContent = { if (!target.enabled) Text(stringResource(R.string.common_off)) },
                     modifier = Modifier.clickableRow { editing = target },
                 )
             }
             ListItem(
-                headlineContent = { Text("Add a target…") },
+                headlineContent = { Text(stringResource(R.string.sync_add_target)) },
                 modifier = Modifier.clickableRow { isAdding = true },
             )
 
             Text(
-                "Your accounts are encrypted before they leave this device, so none of these " +
-                    "can read them. Tokens and folder choices stay on this device and are not " +
-                    "synced.",
+                stringResource(R.string.sync_privacy),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(16.dp),
             )
@@ -264,13 +277,13 @@ fun SyncSettingsScreen(model: AppViewModel, onBack: () -> Unit) {
             if (state.hasSyncKey && targets.isNotEmpty()) {
                 HorizontalDivider()
                 ListItem(
-                    headlineContent = { Text("Sync now") },
+                    headlineContent = { Text(stringResource(R.string.sync_now)) },
                     modifier = Modifier.clickableRow(model::syncNow),
                 )
                 ListItem(
-                    headlineContent = { Text("Publish the key file for a new device…") },
+                    headlineContent = { Text(stringResource(R.string.sync_publish_key)) },
                     supportingContent = {
-                        Text("Encrypted with your backup password, so publishing it is safe.")
+                        Text(stringResource(R.string.sync_publish_key_desc))
                     },
                     modifier = Modifier.clickableRow { passwordPrompt = PasswordPurpose.PUBLISH },
                 )
@@ -301,12 +314,15 @@ fun SyncSettingsScreen(model: AppViewModel, onBack: () -> Unit) {
 
 private enum class PasswordPurpose { JOIN, PUBLISH }
 
-private fun describe(kind: SyncKind) = when (kind) {
-    SyncKind.FOLDER -> "Folder"
-    SyncKind.GIT_HUB -> "GitHub"
-    SyncKind.GIT_LAB -> "GitLab"
-    SyncKind.SERVER -> "Server"
-}
+@Composable
+private fun describe(kind: SyncKind) = stringResource(
+    when (kind) {
+        SyncKind.FOLDER -> R.string.sync_kind_folder
+        SyncKind.GIT_HUB -> R.string.kind_github
+        SyncKind.GIT_LAB -> R.string.kind_gitlab
+        SyncKind.SERVER -> R.string.sync_kind_server
+    },
+)
 
 @Composable
 private fun SyncTargetDialog(
@@ -330,9 +346,11 @@ private fun SyncTargetDialog(
         }
     }
 
+    val defaultLabel = describe(kind)
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (target == null) "Add a target" else target.label) },
+        title = { Text(if (target == null) stringResource(R.string.sync_target_add_title) else target.label) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (target == null) {
@@ -351,35 +369,35 @@ private fun SyncTargetDialog(
                     }
                 }
 
-                OutlinedTextField(label, { label = it }, label = { Text("Name") })
+                OutlinedTextField(label, { label = it }, label = { Text(stringResource(R.string.sync_target_name)) })
 
                 when (kind) {
                     SyncKind.FOLDER -> Button(onClick = { pickFolder.launch(null) }) {
-                        Text(folderUri?.lastPathSegment ?: "Choose a folder…")
+                        Text(folderUri?.lastPathSegment ?: stringResource(R.string.sync_choose_folder))
                     }
                     SyncKind.GIT_HUB -> {
                         OutlinedTextField(location, { location = it },
-                                          label = { Text("Repository") },
-                                          placeholder = { Text("owner/repo/branch") })
-                        OutlinedTextField(token, { token = it }, label = { Text("Token") },
+                                          label = { Text(stringResource(R.string.sync_repository)) },
+                                          placeholder = { Text(stringResource(R.string.example_github_repo)) })
+                        OutlinedTextField(token, { token = it }, label = { Text(stringResource(R.string.sync_token)) },
                                           visualTransformation = PasswordVisualTransformation(),
-                                          supportingText = { Text("Needs contents: write.") })
+                                          supportingText = { Text(stringResource(R.string.sync_github_scope)) })
                     }
                     SyncKind.GIT_LAB -> {
                         OutlinedTextField(location, { location = it },
-                                          label = { Text("Project id") },
-                                          placeholder = { Text("12345678/main") })
-                        OutlinedTextField(token, { token = it }, label = { Text("Token") },
+                                          label = { Text(stringResource(R.string.sync_project_id)) },
+                                          placeholder = { Text(stringResource(R.string.example_gitlab_project)) })
+                        OutlinedTextField(token, { token = it }, label = { Text(stringResource(R.string.sync_token)) },
                                           visualTransformation = PasswordVisualTransformation(),
-                                          supportingText = { Text("Needs the api scope.") })
+                                          supportingText = { Text(stringResource(R.string.sync_gitlab_scope)) })
                     }
                     SyncKind.SERVER -> {
                         OutlinedTextField(location, { location = it },
-                                          label = { Text("Address") },
-                                          placeholder = { Text("https://mfa.example.com") })
-                        OutlinedTextField(token, { token = it }, label = { Text("Token") },
+                                          label = { Text(stringResource(R.string.sync_address)) },
+                                          placeholder = { Text(stringResource(R.string.example_server)) })
+                        OutlinedTextField(token, { token = it }, label = { Text(stringResource(R.string.sync_token)) },
                                           visualTransformation = PasswordVisualTransformation(),
-                                          supportingText = { Text("The MFA_SYNC_TOKEN the server uses.") })
+                                          supportingText = { Text(stringResource(R.string.sync_server_token_hint)) })
                     }
                 }
 
@@ -387,11 +405,11 @@ private fun SyncTargetDialog(
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 ) {
                     Switch(checked = enabled, onCheckedChange = { enabled = it })
-                    Text("Use this target", modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.sync_use_target), modifier = Modifier.padding(start = 8.dp))
                 }
 
                 Text(
-                    "Tokens are kept in this device's keystore, not in the vault.",
+                    stringResource(R.string.sync_token_storage),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -402,7 +420,7 @@ private fun SyncTargetDialog(
                     SyncTargetView(
                         id = target?.id.orEmpty(),
                         kind = kind,
-                        label = label.ifBlank { describe(kind) },
+                        label = label.ifBlank { defaultLabel },
                         location = location,
                         enabled = enabled,
                     ),
@@ -410,7 +428,7 @@ private fun SyncTargetDialog(
                     folderUri = folderUri,
                 )
                 onDismiss()
-            }) { Text("Save") }
+            }) { Text(stringResource(R.string.common_save)) }
         },
         dismissButton = {
             androidx.compose.foundation.layout.Row {
@@ -418,9 +436,9 @@ private fun SyncTargetDialog(
                     TextButton(onClick = {
                         model.removeSyncTarget(target.id)
                         onDismiss()
-                    }) { Text("Remove") }
+                    }) { Text(stringResource(R.string.common_remove)) }
                 }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
         },
     )
@@ -433,28 +451,32 @@ private fun SyncPasswordDialog(
     onDismiss: () -> Unit,
 ) {
     var password by remember { mutableStateOf("") }
-    var problem by remember { mutableStateOf<String?>(null) }
+    var problem by remember { mutableStateOf<UiText?>(null) }
     var isWorking by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(if (purpose == PasswordPurpose.JOIN) "Join a sync set" else "Publish the key file")
+            Text(
+                stringResource(
+                    if (purpose == PasswordPurpose.JOIN) R.string.sync_join_title
+                    else R.string.sync_publish_title,
+                ),
+            )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(password, { password = it },
-                                  label = { Text("Backup password") },
+                                  label = { Text(stringResource(R.string.sync_backup_password)) },
                                   visualTransformation = PasswordVisualTransformation())
                 Text(
-                    if (purpose == PasswordPurpose.JOIN)
-                        "The same password you use for encrypted backups."
-                    else
-                        "Choose a long one: this single password protects your backups and " +
-                            "the key file on every sync target.",
+                    stringResource(
+                        if (purpose == PasswordPurpose.JOIN) R.string.sync_join_password_hint
+                        else R.string.sync_publish_password_hint,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                 )
-                problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                problem?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
@@ -462,16 +484,23 @@ private fun SyncPasswordDialog(
                 enabled = password.length >= 8 && !isWorking,
                 onClick = {
                     isWorking = true
-                    val done = { failure: String? ->
+                    val done = { failure: UiText? ->
                         isWorking = false
                         if (failure == null) onDismiss() else problem = failure
                     }
                     if (purpose == PasswordPurpose.JOIN) model.joinSyncSet(password, done)
                     else model.publishKeyFile(password, done)
                 },
-            ) { Text(if (purpose == PasswordPurpose.JOIN) "Join" else "Publish") }
+            ) {
+                Text(
+                    stringResource(
+                        if (purpose == PasswordPurpose.JOIN) R.string.sync_join_action
+                        else R.string.sync_publish_action,
+                    ),
+                )
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 
@@ -487,6 +516,8 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
     var pending by remember { mutableStateOf<ByteArray?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val exportTitle = stringResource(R.string.backup_auth_title)
+    val exportSubtitle = stringResource(R.string.backup_auth_subtitle)
 
     val save = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
@@ -506,25 +537,23 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
         }
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Backup") }, navigationIcon = { BackButton(onBack) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.backup_title)) }, navigationIcon = { BackButton(onBack) }) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Export", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.backup_export), style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(exportPassword, { exportPassword = it },
-                              label = { Text("Backup password") },
+                              label = { Text(stringResource(R.string.backup_password)) },
                               visualTransformation = PasswordVisualTransformation(),
                               modifier = Modifier.fillMaxWidth())
             OutlinedTextField(exportAgain, { exportAgain = it },
-                              label = { Text("Password again") },
+                              label = { Text(stringResource(R.string.backup_password_again)) },
                               visualTransformation = PasswordVisualTransformation(),
                               modifier = Modifier.fillMaxWidth())
             Text(
-                "At least 8 characters, and worth making longer: this one password protects " +
-                    "the backup file wherever it ends up, and the key file on every sync " +
-                    "target. MFA cannot recover it for you.",
+                stringResource(R.string.backup_password_rules),
                 style = MaterialTheme.typography.bodySmall,
             )
             problem?.let {
@@ -548,8 +577,8 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
                         when (
                             val outcome = Biometrics.authorize(
                                 activity,
-                                title = "Export a backup",
-                                subtitle = "This writes every account to a file",
+                                title = exportTitle,
+                                subtitle = exportSubtitle,
                             )
                         ) {
                             Biometrics.Outcome.Succeeded ->
@@ -562,17 +591,17 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
                         }
                     }
                 },
-            ) { Text("Export…") }
+            ) { Text(stringResource(R.string.backup_export_action)) }
 
             HorizontalDivider()
 
-            Text("Import", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.backup_import), style = MaterialTheme.typography.titleMedium)
             Button(onClick = { open.launch(arrayOf("*/*")) }) {
-                Text(if (picked == null) "Choose a backup file…" else "Choose a different file…")
+                Text(stringResource(if (picked == null) R.string.backup_choose_file else R.string.backup_choose_other))
             }
             if (picked != null) {
                 OutlinedTextField(importPassword, { importPassword = it },
-                                  label = { Text("Backup password") },
+                                  label = { Text(stringResource(R.string.backup_password)) },
                                   visualTransformation = PasswordVisualTransformation(),
                                   modifier = Modifier.fillMaxWidth())
                 Button(
@@ -581,11 +610,10 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
                         picked?.let { model.importBackup(it, importPassword) }
                         onBack()
                     },
-                ) { Text("Import") }
+                ) { Text(stringResource(R.string.common_import)) }
             }
             Text(
-                "Importing merges: accounts already on this device are kept, and a wrong " +
-                    "password changes nothing.",
+                stringResource(R.string.backup_import_note),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -609,8 +637,10 @@ fun ShowQrScreen(
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val authTitle = stringResource(R.string.qr_auth_title)
+    val authSubtitle = stringResource(R.string.qr_auth_subtitle)
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Move this account") }, navigationIcon = { BackButton(onBack) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.qr_title)) }, navigationIcon = { BackButton(onBack) }) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -619,7 +649,7 @@ fun ShowQrScreen(
             bitmap?.let { image ->
                 Image(
                     bitmap = image.asImageBitmap(),
-                    contentDescription = "QR code for this account",
+                    contentDescription = stringResource(R.string.cd_qr_code),
                     modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                     // Nearest-neighbour: a blurred QR code is an unreadable one.
                     filterQuality = androidx.compose.ui.graphics.FilterQuality.None,
@@ -627,8 +657,7 @@ fun ShowQrScreen(
             }
 
             Text(
-                "This QR code contains the secret key for this account. Anyone who " +
-                    "photographs it can generate your codes. Make sure nobody is looking.",
+                stringResource(R.string.qr_warning),
                 style = MaterialTheme.typography.bodySmall,
             )
 
@@ -654,8 +683,8 @@ fun ShowQrScreen(
                     when (
                         val outcome = Biometrics.authorize(
                             activity,
-                            title = "Show the secret key",
-                            subtitle = "Anyone who photographs it can generate your codes",
+                            title = authTitle,
+                            subtitle = authSubtitle,
                         )
                     ) {
                         Biometrics.Outcome.Succeeded ->
@@ -665,7 +694,7 @@ fun ShowQrScreen(
                     }
                 }
             }) {
-                Text(if (bitmap == null) "Show the code" else "Hide")
+                Text(stringResource(if (bitmap == null) R.string.qr_show else R.string.qr_hide))
             }
         }
     }
@@ -693,5 +722,69 @@ private fun encodeQr(payload: String): Bitmap {
                 setPixel(x, y, if (matrix[x, y]) 0xFF000000.toInt() else 0xFFFFFFFF.toInt())
             }
         }
+    }
+}
+
+private enum class AppLanguage(val tag: String) { SYSTEM(""), ENGLISH("en"), CHINESE("zh-Hant-TW") }
+
+private fun currentLanguage(): AppLanguage {
+    val locales = AppCompatDelegate.getApplicationLocales()
+    if (locales.isEmpty) return AppLanguage.SYSTEM
+    return if (locales[0]?.language == "zh") AppLanguage.CHINESE else AppLanguage.ENGLISH
+}
+
+@Composable
+private fun AppLanguage.label(): String = when (this) {
+    AppLanguage.SYSTEM -> stringResource(R.string.language_system)
+    AppLanguage.ENGLISH -> stringResource(R.string.lang_english)
+    AppLanguage.CHINESE -> stringResource(R.string.lang_chinese)
+}
+
+@Composable
+private fun LanguageRow() {
+    var isChoosing by remember { mutableStateOf(false) }
+    val selected = currentLanguage()
+
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.language_title)) },
+        supportingContent = { Text(selected.label()) },
+        modifier = Modifier.clickableRow { isChoosing = true },
+    )
+
+    if (isChoosing) {
+        AlertDialog(
+            onDismissRequest = { isChoosing = false },
+            title = { Text(stringResource(R.string.language_title)) },
+            text = {
+                Column(modifier = Modifier.selectableGroup()) {
+                    AppLanguage.entries.forEach { option ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .selectable(
+                                    selected = option == selected,
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        isChoosing = false
+                                        AppCompatDelegate.setApplicationLocales(
+                                            LocaleListCompat.forLanguageTags(option.tag),
+                                        )
+                                    },
+                                ),
+                        ) {
+                            RadioButton(selected = option == selected, onClick = null)
+                            Text(option.label(), modifier = Modifier.padding(start = 16.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { isChoosing = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
     }
 }

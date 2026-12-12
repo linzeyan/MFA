@@ -49,6 +49,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zeyanlin.mfa.core.AccountView
+import androidx.compose.ui.res.stringResource
+import com.zeyanlin.mfa.R
 
 /** The main screen: every account, its code, and how long that code has left. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,20 +71,20 @@ fun AccountListScreen(
                 title = { Text("MFA") },
                 actions = {
                     IconButton(onClick = model::syncNow, enabled = state.hasSyncKey && !state.isSyncing) {
-                        Icon(Icons.Default.Sync, contentDescription = "Sync")
+                        Icon(Icons.Default.Sync, contentDescription = stringResource(R.string.cd_sync))
                     }
                     IconButton(onClick = onSettings) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.cd_settings))
                     }
                     IconButton(onClick = model::lock) {
-                        Icon(Icons.Default.Lock, contentDescription = "Lock")
+                        Icon(Icons.Default.Lock, contentDescription = stringResource(R.string.cd_lock))
                     }
                 },
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) {
-                Icon(Icons.Default.Add, contentDescription = "Add account")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_account))
             }
         },
     ) { padding ->
@@ -90,7 +92,7 @@ fun AccountListScreen(
             OutlinedTextField(
                 value = state.query,
                 onValueChange = model::onQueryChange,
-                placeholder = { Text("Search") },
+                placeholder = { Text(stringResource(R.string.list_search)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -123,7 +125,7 @@ fun AccountListScreen(
                             CircularProgressIndicator(modifier = Modifier.size(14.dp))
                         }
                         Text(
-                            state.status ?: "Syncing…",
+                            state.status?.asString() ?: stringResource(R.string.list_syncing),
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(start = if (state.isSyncing) 8.dp else 0.dp),
                         )
@@ -136,21 +138,18 @@ fun AccountListScreen(
     pendingDeletion?.let { account ->
         AlertDialog(
             onDismissRequest = { pendingDeletion = null },
-            title = { Text("Delete “${account.displayName}”?") },
+            title = { Text(stringResource(R.string.list_delete_title, account.displayName)) },
             text = {
-                Text(
-                    "You will not be able to sign in to this account with MFA again unless " +
-                        "you add it back. Check you can still get in another way first.",
-                )
+                Text(stringResource(R.string.list_delete_body))
             },
             confirmButton = {
                 TextButton(onClick = {
                     model.delete(account.id)
                     pendingDeletion = null
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.common_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDeletion = null }) { Text("Cancel") }
+                TextButton(onClick = { pendingDeletion = null }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
@@ -159,9 +158,14 @@ fun AccountListScreen(
         EditAccountDialog(
             account = account,
             onDismiss = { editing = null },
-            onSave = { issuer, name, note ->
+            onSave = { issuer, name, note, algorithm, digits, period ->
                 model.rename(account.id, issuer, name)
                 model.setNote(account.id, note)
+                if (algorithm != account.algorithm || digits != account.digits.toInt() ||
+                    period != account.period.toInt()
+                ) {
+                    model.setTotp(account.id, algorithm, digits, period)
+                }
                 editing = null
             },
         )
@@ -176,19 +180,18 @@ private fun EmptyState(hasQuery: Boolean, onAdd: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            if (hasQuery) "Nothing matches" else "No accounts yet",
+            stringResource(if (hasQuery) R.string.list_empty_no_match else R.string.list_empty_title),
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            if (hasQuery) "Try a different search."
-            else "Add your first account by scanning the QR code a website shows you.",
+            stringResource(if (hasQuery) R.string.list_empty_try_other else R.string.list_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
         )
         if (!hasQuery) {
             TextButton(onClick = onAdd, modifier = Modifier.padding(top = 16.dp)) {
-                Text("Add account")
+                Text(stringResource(R.string.add_account))
             }
         }
     }
@@ -239,16 +242,16 @@ private fun AccountRow(
 
         Box {
             IconButton(onClick = { isMenuOpen = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = "More")
+                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_more))
             }
             DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
-                DropdownMenuItem(text = { Text("Copy code") },
+                DropdownMenuItem(text = { Text(stringResource(R.string.menu_copy_code)) },
                                  onClick = { isMenuOpen = false; onCopy() })
-                DropdownMenuItem(text = { Text("Edit…") },
+                DropdownMenuItem(text = { Text(stringResource(R.string.menu_edit)) },
                                  onClick = { isMenuOpen = false; onEdit() })
-                DropdownMenuItem(text = { Text("Show QR code…") },
+                DropdownMenuItem(text = { Text(stringResource(R.string.menu_show_qr)) },
                                  onClick = { isMenuOpen = false; onShowQr() })
-                DropdownMenuItem(text = { Text("Delete…") },
+                DropdownMenuItem(text = { Text(stringResource(R.string.menu_delete)) },
                                  onClick = { isMenuOpen = false; onDelete() })
             }
         }

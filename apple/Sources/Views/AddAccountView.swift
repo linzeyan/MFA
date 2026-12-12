@@ -101,8 +101,8 @@ struct AddAccountView: View {
             if added > 0 { dismiss() }
         } catch {
             model.alert = AppModel.Alert(
-                title: "No code found",
-                message: "That image does not contain a QR code MFA can read."
+                title: localized("No code found"),
+                message: localized("That image does not contain a QR code MFA can read.")
             )
         }
     }

@@ -108,7 +108,7 @@ struct SyncCoordinator {
         if !pending.isEmpty {
             for entry in pending {
                 result.problems.append((entry.target.label,
-                                        "Another device kept writing first. It will try again on the next sync."))
+                                        String(localized: "Another device kept writing first. It will try again on the next sync.")))
             }
         }
         return result

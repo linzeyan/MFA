@@ -20,7 +20,7 @@ enum ScreenQR {
         panel.allowedContentTypes = [.png, .jpeg, .heic, .tiff, .gif, .bmp]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.message = "Choose a picture of the QR code"
+        panel.message = localized("Choose a picture of the QR code")
 
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         return try? Data(contentsOf: url)

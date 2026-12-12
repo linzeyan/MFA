@@ -86,10 +86,10 @@ struct SyncSettingsView: View {
 
     private func describe(_ target: SyncTargetView) -> String {
         switch target.kind {
-        case .folder: "Folder — \(target.location)"
+        case .folder: localized("Folder — \(target.location)")
         case .gitHub: "GitHub — \(target.location)"
         case .gitLab: "GitLab — \(target.location)"
-        case .server: "Server — \(target.location)"
+        case .server: localized("Server — \(target.location)")
         }
     }
 }
@@ -127,7 +127,7 @@ struct SyncTargetEditor: View {
 
                 switch kind {
                 case .folder:
-                    Button(folderURL?.lastPathComponent ?? "Choose a folder…") {
+                    Button(folderURL?.lastPathComponent ?? localized("Choose a folder…")) {
                         isPickingFolder = true
                     }
                 case .gitHub:
@@ -177,7 +177,7 @@ struct SyncTargetEditor: View {
         case .folder: "iCloud Drive"
         case .gitHub: "GitHub"
         case .gitLab: "GitLab"
-        case .server: "My server"
+        case .server: localized("My server")
         }
     }
 
@@ -189,19 +189,19 @@ struct SyncTargetEditor: View {
         }
     }
 
-    private func field(_ title: String, _ value: Binding<String>, _ prompt: String) -> some View {
-        TextField(title, text: value, prompt: Text(prompt))
+    private func field(_ title: LocalizedStringKey, _ value: Binding<String>, _ prompt: String) -> some View {
+        TextField(title, text: value, prompt: Text(verbatim: prompt))
             #if os(iOS)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             #endif
     }
 
-    private func secret(_ title: String, help: String) -> some View {
+    private func secret(_ title: LocalizedStringKey, help: LocalizedStringKey) -> some View {
         Section {
             SecureField(title, text: $token)
         } footer: {
-            Text("\(help) It is kept in this device's keychain, not in the vault.")
+            Text(help) + Text(verbatim: " ") + Text("It is kept in this device's keychain, not in the vault.")
         }
     }
 
@@ -278,7 +278,7 @@ private struct JoinSyncSetView: View {
         do {
             guard let keyFile = try await SyncCoordinator.fetchKeyFile(targets: model.syncTargets())
             else {
-                problem = "No key file was found. Publish one from the device that already syncs."
+                problem = localized("No key file was found. Publish one from the device that already syncs.")
                 return
             }
             model.joinSyncSet(keyFile: keyFile, password: password)

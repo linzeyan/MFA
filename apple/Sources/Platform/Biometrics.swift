@@ -73,7 +73,7 @@ enum Biometrics {
         do {
             let ok = try await context.evaluatePolicy(.deviceOwnerAuthentication,
                                                       localizedReason: reason)
-            return ok ? .succeeded : .failed("Authentication did not succeed.")
+            return ok ? .succeeded : .failed(localized("Authentication did not succeed."))
         } catch let error as LAError {
             switch error.code {
             case .userCancel, .appCancel, .systemCancel:
@@ -95,7 +95,7 @@ enum Biometrics {
         case .faceID: "Face ID"
         case .touchID: "Touch ID"
         case .opticID: "Optic ID"
-        default: "biometrics"
+        default: localized("biometrics")
         }
     }
 }

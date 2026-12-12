@@ -13,10 +13,10 @@ struct VaultStore {
         case noGroupContainer
 
         var errorDescription: String? {
-            """
+            localized("""
             The app could not reach its shared storage. This build is missing \
             the \(SharedContainer.appGroup) app group entitlement.
-            """
+            """)
         }
     }
 

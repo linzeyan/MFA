@@ -92,7 +92,7 @@ struct BackupView: View {
     /// a login rather than half of one — off the device in one file, so it
     /// asks who is asking (spec §4, question 10).
     private func export() async {
-        switch await Biometrics.authorize(reason: "Export a backup of your accounts") {
+        switch await Biometrics.authorize(reason: localized("Export a backup of your accounts")) {
         case .succeeded:
             guard let data = model.exportBackup(password: exportPassword) else { return }
             exported = ExportedBackup(data: data)

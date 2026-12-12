@@ -95,14 +95,14 @@ final class AppModel: ObservableObject {
 
     /// Asks the OS to authenticate, then opens the vault.
     func unlock() async {
-        let outcome = await Biometrics.authenticate(reason: "Unlock your verification codes")
+        let outcome = await Biometrics.authenticate(reason: localized("Unlock your verification codes"))
         switch outcome {
         case .succeeded:
             openVault()
         case .cancelled:
             break
         case let .failed(message):
-            alert = Alert(title: "Could not unlock", message: message)
+            alert = Alert(title: localized("Could not unlock"), message: message)
         }
     }
 
@@ -139,12 +139,12 @@ final class AppModel: ObservableObject {
                 // new device, or a keychain reset. The ciphertext is useless
                 // now, and saying so is better than an unexplained failure.
                 alert = Alert(
-                    title: "This vault cannot be opened",
-                    message: """
+                    title: localized("This vault cannot be opened"),
+                    message: localized("""
                     Its key was stored only on the device it was created on, and \
                     it is no longer there. Restore from an encrypted backup or a \
                     sync target to get your accounts back.
-                    """
+                    """)
                 )
                 phase = .needsSetup
                 return
@@ -207,7 +207,7 @@ final class AppModel: ObservableObject {
     ///
     /// Everything that writes goes through here: that is what guarantees a
     /// change is never left only in memory.
-    private func mutate(_ title: String, _ change: (VaultHandle) throws -> Void) {
+    private func mutate(_ title: LocalizedStringResource, _ change: (VaultHandle) throws -> Void) {
         guard let vault, let store else { return }
         do {
             try change(vault)
@@ -251,6 +251,13 @@ final class AppModel: ObservableObject {
 
     func setNote(id: String, note: String?) {
         mutate("Could not save the note") { try $0.setNote(id: id, note: note, nowMs: nowMs) }
+    }
+
+    func setTotp(id: String, algorithm: String, digits: Int, period: Int) {
+        mutate("Could not change the code settings") {
+            try $0.setTotp(id: id, algorithm: algorithm, digits: UInt8(digits),
+                           period: UInt32(period), nowMs: nowMs)
+        }
     }
 
     func rename(id: String, issuer: String?, account: String) {
@@ -367,7 +374,7 @@ final class AppModel: ObservableObject {
             refresh()
             show(summary.added == 0
                  ? "Nothing new in that backup"
-                 : "Restored \(summary.added) account\(summary.added == 1 ? "" : "s")")
+                 : "Restored \(summary.added) accounts")
         } catch {
             present(error, title: "Could not import")
         }
@@ -383,13 +390,13 @@ final class AppModel: ObservableObject {
             refresh()
 
             if result.skipped.isEmpty {
-                show("Imported \(result.summary.added) account\(result.summary.added == 1 ? "" : "s")")
+                show("Imported \(result.summary.added) accounts")
             } else {
                 // Never silent: a user told nothing will assume everything
                 // came across and find out when they cannot log in.
                 let names = result.skipped.map { "\($0.displayName) — \($0.reason)" }
                 alert = Alert(
-                    title: "Imported \(result.summary.added), skipped \(result.skipped.count)",
+                    title: localized("Imported \(result.summary.added), skipped \(result.skipped.count)"),
                     message: names.joined(separator: "\n")
                 )
             }
@@ -405,8 +412,8 @@ final class AppModel: ObservableObject {
         // `try?` already flattens the throw and the missing-key case into one
         // Optional, so there is a single level to unwrap, not two.
         guard let syncKey = try? KeychainStore.load(.sync) else {
-            alert = Alert(title: "Sync is not set up",
-                          message: "Add a sync target in Settings first.")
+            alert = Alert(title: localized("Sync is not set up"),
+                          message: localized("Add a sync target in Settings first."))
             return
         }
 
@@ -423,14 +430,14 @@ final class AppModel: ObservableObject {
         refresh()
 
         if let first = result.problems.first {
-            alert = Alert(title: "Sync had a problem",
+            alert = Alert(title: localized("Sync had a problem"),
                           message: result.problems.count == 1
                             ? "\(first.label): \(first.message)"
                             : result.problems.map { "\($0.label): \($0.message)" }
                                 .joined(separator: "\n"))
             return
         }
-        show(summaryLine(result.summary))
+        show(text: summaryLine(result.summary))
     }
 
     /// Mints this device's credential key if it does not have one.
@@ -496,11 +503,11 @@ final class AppModel: ObservableObject {
     /// Publishes the wrapped sync set keys to every enabled target, so another
     /// device can join. Returns a message when it could not.
     func publishKeyFile(password: String) async -> String? {
-        guard let vault else { return "The vault is not open." }
+        guard let vault else { return localized("The vault is not open.") }
         guard let key = ((try? KeychainStore.load(.sync)) ?? nil),
               let credential = ((try? KeychainStore.load(.credential)) ?? nil)
         else {
-            return "Sync is not set up on this device yet."
+            return localized("Sync is not set up on this device yet.")
         }
         do {
             try await SyncCoordinator(vault: vault, syncKey: key)
@@ -518,18 +525,20 @@ final class AppModel: ObservableObject {
     }
 
     private func summaryLine(_ summary: MergeSummary) -> String {
-        guard summary.changed else { return "Already up to date" }
+        guard summary.changed else { return localized("Already up to date") }
         var parts: [String] = []
-        if summary.added > 0 { parts.append("\(summary.added) added") }
-        if summary.updated > 0 { parts.append("\(summary.updated) updated") }
-        if summary.deleted > 0 { parts.append("\(summary.deleted) removed") }
-        if summary.deduped > 0 { parts.append("\(summary.deduped) duplicate\(summary.deduped == 1 ? "" : "s") merged") }
+        if summary.added > 0 { parts.append(localized("\(summary.added) added")) }
+        if summary.updated > 0 { parts.append(localized("\(summary.updated) updated")) }
+        if summary.deleted > 0 { parts.append(localized("\(summary.deleted) removed")) }
+        if summary.deduped > 0 { parts.append(localized("\(summary.deduped) duplicates merged")) }
         // Counted separately on purpose: the parts above are a sentence about
         // accounts, and a passkey folded into "2 added" would make it false.
         if summary.passkeysChanged > 0 {
-            parts.append("\(summary.passkeysChanged) passkey\(summary.passkeysChanged == 1 ? "" : "s")")
+            parts.append(localized("\(summary.passkeysChanged) passkeys"))
         }
-        return parts.isEmpty ? "Synced" : "Synced: " + parts.joined(separator: ", ")
+        return parts.isEmpty
+            ? localized("Synced")
+            : localized("Synced: \(parts.joined(separator: localized(", ")))")
     }
 
     // MARK: - reset
@@ -552,7 +561,11 @@ final class AppModel: ObservableObject {
 
     // MARK: - reporting
 
-    private func show(_ message: String) {
+    private func show(_ message: LocalizedStringResource) {
+        show(text: localized(message))
+    }
+
+    private func show(text message: String) {
         status = message
         statusReset?.cancel()
         statusReset = Task { [weak self] in
@@ -562,7 +575,8 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func present(_ error: Error, title: String) {
+    private func present(_ error: Error, title: LocalizedStringResource) {
+        let title = localized(title)
         if case let MfaError.Failed(kind, message) = error {
             alert = Alert(title: title, message: message, isWrongPassword: kind == .wrongPassword)
         } else {

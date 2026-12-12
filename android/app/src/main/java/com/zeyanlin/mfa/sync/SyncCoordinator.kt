@@ -2,6 +2,7 @@ package com.zeyanlin.mfa.sync
 
 import android.content.Context
 import android.net.Uri
+import com.zeyanlin.mfa.R
 import com.zeyanlin.mfa.core.MergeSummary
 import com.zeyanlin.mfa.core.MfaException
 import com.zeyanlin.mfa.core.RemoteFile
@@ -10,6 +11,8 @@ import com.zeyanlin.mfa.core.SyncTargetView
 import com.zeyanlin.mfa.core.VaultHandle
 import com.zeyanlin.mfa.platform.FolderChoices
 import com.zeyanlin.mfa.platform.KeystoreSecrets
+import com.zeyanlin.mfa.ui.UiText
+import com.zeyanlin.mfa.ui.uiText
 
 /**
  * Runs one sync round over every enabled target.
@@ -28,7 +31,7 @@ class SyncCoordinator(
     data class Result(
         val summary: MergeSummary,
         val written: List<String> = emptyList(),
-        val problems: List<Pair<String, String>> = emptyList(),
+        val problems: List<Pair<String, UiText>> = emptyList(),
     )
 
     /**
@@ -40,13 +43,13 @@ class SyncCoordinator(
     suspend fun run(): Result {
         var summary = MergeSummary(0u, 0u, 0u, 0u, 0u, false)
         val written = mutableListOf<String>()
-        val problems = mutableListOf<Pair<String, String>>()
+        val problems = mutableListOf<Pair<String, UiText>>()
 
         // Build the providers first, so a target with no token is reported
         // rather than silently skipped.
         var pending = vault.syncTargets().filter { it.enabled }.mapNotNull { target ->
             runCatching { target to provider(target) }
-                .onFailure { problems += target.label to (it.message ?: "could not be set up") }
+                .onFailure { problems += target.label to orFallback(it, R.string.sync_unset) }
                 .getOrNull()
         }
         if (pending.isEmpty()) return Result(summary, written, problems)
@@ -65,7 +68,7 @@ class SyncCoordinator(
                     revisions[target.id] = fetched?.revision
                     remotes += RemoteFile(target.id, fetched?.bytes)
                 } catch (error: Exception) {
-                    problems += target.label to (error.message ?: "could not be reached")
+                    problems += target.label to orFallback(error, R.string.sync_unreachable)
                 }
             }
             if (remotes.isEmpty()) break
@@ -74,7 +77,7 @@ class SyncCoordinator(
             val round = try {
                 vault.sync(remotes, syncKey)
             } catch (error: MfaException.Failed) {
-                problems += "sync" to error.detail
+                problems += "sync" to UiText.Raw(error.detail)
                 break
             }
             summary = summary.plus(round.summary)
@@ -82,7 +85,7 @@ class SyncCoordinator(
             round.failures.forEach { failure ->
                 val label = pending.firstOrNull { it.first.id == failure.target }?.first?.label
                     ?: failure.target
-                problems += label to failure.message
+                problems += label to UiText.Raw(failure.message)
             }
 
             // 3. Write back to whichever targets are behind.
@@ -102,7 +105,7 @@ class SyncCoordinator(
                         written += entry.first.label
                     }
                 } catch (error: Exception) {
-                    problems += entry.first.label to (error.message ?: "could not be written")
+                    problems += entry.first.label to orFallback(error, R.string.sync_unwritable)
                 }
             }
 
@@ -110,8 +113,7 @@ class SyncCoordinator(
         }
 
         pending.forEach { (target, _) ->
-            problems += target.label to
-                "Another device kept writing first. It will try again on the next sync."
+            problems += target.label to uiText(R.string.sync_contended)
         }
         return Result(summary, written, problems)
     }
@@ -158,6 +160,9 @@ class SyncCoordinator(
             )
         }
     }
+
+    private fun orFallback(error: Throwable, @androidx.annotation.StringRes fallback: Int): UiText =
+        error.message?.let(UiText::Raw) ?: uiText(fallback)
 
     private fun MergeSummary.plus(other: MergeSummary) = MergeSummary(
         added = added + other.added,

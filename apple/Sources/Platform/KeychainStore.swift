@@ -48,9 +48,9 @@ enum KeychainStore {
             switch self {
             case let .unexpectedStatus(status):
                 let message = SecCopyErrorMessageString(status, nil) as String? ?? "unknown"
-                return "The keychain returned an error: \(message) (\(status))."
+                return localized("The keychain returned an error: \(message) (\(status)).")
             case let .wrongSize(size):
-                return "The stored key is \(size) bytes; it should be 32."
+                return localized("The stored key is \(size) bytes; it should be 32.")
             }
         }
     }

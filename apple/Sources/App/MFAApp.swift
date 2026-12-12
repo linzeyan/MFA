@@ -9,6 +9,7 @@ struct MFAApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
+                .appLanguage()
                 .task { model.start() }
         }
         #if os(macOS)
@@ -27,6 +28,7 @@ struct MFAApp: App {
         Settings {
             SettingsView()
                 .environmentObject(model)
+                .appLanguage()
                 .frame(width: 460)
         }
         #endif

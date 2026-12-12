@@ -1,6 +1,244 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only the strings the platform itself needs are here; the rest are in the
-     Compose code, written to be extracted when the app is localised. -->
 <resources>
-    <string name="app_name">MFA</string>
+    <string name="app_name" translatable="false">MFA</string>
+    <string name="lang_english" translatable="false">English</string>
+    <string name="lang_chinese" translatable="false">正體中文</string>
+    <string name="example_service" translatable="false">GitHub</string>
+    <string name="example_account" translatable="false">you@example.com</string>
+    <string name="example_secret" translatable="false">JBSW Y3DP EHPK 3PXP</string>
+    <string name="example_otpauth" translatable="false">otpauth://totp/…</string>
+    <string name="example_github_repo" translatable="false">owner/repo/branch</string>
+    <string name="example_gitlab_project" translatable="false">12345678/main</string>
+    <string name="example_server" translatable="false">https://mfa.example.com</string>
+    <string name="kind_github" translatable="false">GitHub</string>
+    <string name="kind_gitlab" translatable="false">GitLab</string>
+
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_save">Save</string>
+    <string name="common_back">Back</string>
+    <string name="common_add">Add</string>
+    <string name="common_import">Import</string>
+    <string name="common_remove">Remove</string>
+    <string name="common_off">Off</string>
+    <string name="common_something_wrong">Something went wrong.</string>
+
+    <string name="cd_sync">Sync</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_lock">Lock</string>
+    <string name="cd_more">More</string>
+    <string name="cd_qr_code">QR code for this account</string>
+
+    <string name="list_search">Search</string>
+    <string name="list_syncing">Syncing…</string>
+    <string name="list_delete_title">Delete “%1$s”?</string>
+    <string name="list_delete_body">You will not be able to sign in to this account with MFA again unless you add it back. Check you can still get in another way first.</string>
+    <string name="list_empty_no_match">Nothing matches</string>
+    <string name="list_empty_try_other">Try a different search.</string>
+    <string name="list_empty_title">No accounts yet</string>
+    <string name="list_empty_body">Add your first account by scanning the QR code a website shows you.</string>
+    <string name="add_account">Add account</string>
+    <string name="menu_copy_code">Copy code</string>
+    <string name="menu_edit">Edit…</string>
+    <string name="menu_show_qr">Show QR code…</string>
+    <string name="menu_delete">Delete…</string>
+
+    <string name="add_scan_qr">Scan a QR code</string>
+    <string name="add_enter_key">Enter a key by hand</string>
+    <string name="add_import_google">Import from Google Authenticator</string>
+    <string name="add_authy_note">Authy cannot be imported: it has no export.</string>
+    <string name="add_paste_link">Or paste a setup link</string>
+    <string name="add_from_link">Add from link</string>
+
+    <string name="scan_title">Scan</string>
+    <string name="scan_camera_needed">MFA needs the camera to read a QR code. Allow it, or paste the setup link instead.</string>
+
+    <string name="manual_title">Enter a key</string>
+    <string name="field_service">Service</string>
+    <string name="field_account">Account name</string>
+    <string name="field_setup_key">Secret key</string>
+    <string name="field_note">Note</string>
+    <string name="manual_key_hint">Spaces and capitals do not matter.</string>
+    <string name="manual_advanced">Advanced</string>
+    <string name="manual_advanced_hint">Almost every site uses SHA1, 6 digits and 30 seconds. Only change these if the site told you to.</string>
+    <string name="totp_algorithm">Algorithm</string>
+    <string name="totp_digits">Digits</string>
+    <string name="totp_period">Changes every</string>
+    <string name="totp_period_option">%1$d s</string>
+
+    <string name="migration_title">Import</string>
+    <string name="migration_not_export">That is a normal QR code, not an export. Add it from the previous screen.</string>
+    <string name="migration_howto">In Google Authenticator, choose Transfer accounts → Export.</string>
+    <string name="migration_scanned">Scanned %1$d of %2$d</string>
+    <string name="migration_scan_next">Scan code %1$d next.</string>
+    <string name="migration_keep_scanning">Keep scanning.</string>
+
+    <string name="edit_title">Edit</string>
+    <string name="edit_note_hint">Notes are searchable.</string>
+    <string name="edit_totp_hint">Only change these if the codes here do not match what the site expects.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_lock">Lock MFA</string>
+    <string name="settings_lock_desc">Your fingerprint or face, falling back to your device PIN.</string>
+    <string name="settings_lock_after">Lock after</string>
+    <string name="settings_clear_clipboard">Clear the clipboard after</string>
+    <string name="settings_immediately">Immediately</string>
+    <string name="settings_seconds">%1$ds</string>
+    <string name="settings_order">Order</string>
+    <string name="settings_order_manual">As I arranged them</string>
+    <string name="settings_order_issuer">By service name</string>
+    <string name="settings_sync">Sync</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_passkeys">Passkeys</string>
+    <string name="settings_passkeys_desc">Stored in the same vault as your codes, and synced with it.</string>
+    <string name="settings_delete_all">Delete everything on this device…</string>
+    <string name="settings_version">MFA %1$s</string>
+    <string name="settings_delete_all_title">Delete everything on this device?</string>
+    <string name="settings_delete_all_body">Your accounts will be gone from this device and cannot be recovered from it. Make sure you have a backup, or that another device has them.</string>
+
+    <string name="language_title">Language</string>
+    <string name="language_system">Follow system</string>
+
+    <string name="sync_title">Sync</string>
+    <string name="sync_start">Start syncing from this device</string>
+    <string name="sync_start_desc">One of your devices starts the sync set; the others join it with your backup password.</string>
+    <string name="sync_join">Join a sync set already running</string>
+    <string name="sync_kind_folder">Folder</string>
+    <string name="sync_kind_server">Server</string>
+    <string name="sync_target_line">%1$s — %2$s</string>
+    <string name="sync_add_target">Add a target…</string>
+    <string name="sync_privacy">Your accounts are encrypted before they leave this device, so none of these can read them. Tokens and folder choices stay on this device and are not synced.</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_publish_key">Publish the key file for a new device…</string>
+    <string name="sync_publish_key_desc">Encrypted with your backup password, so publishing it is safe.</string>
+    <string name="sync_target_add_title">Add a target</string>
+    <string name="sync_target_name">Name</string>
+    <string name="sync_choose_folder">Choose a folder…</string>
+    <string name="sync_repository">Repository</string>
+    <string name="sync_token">Token</string>
+    <string name="sync_github_scope">Needs contents: write.</string>
+    <string name="sync_project_id">Project id</string>
+    <string name="sync_gitlab_scope">Needs the api scope.</string>
+    <string name="sync_address">Address</string>
+    <string name="sync_server_token_hint">The MFA_SYNC_TOKEN the server uses.</string>
+    <string name="sync_use_target">Use this target</string>
+    <string name="sync_token_storage">Tokens are kept in this device\'s keystore, not in the vault.</string>
+    <string name="sync_join_title">Join a sync set</string>
+    <string name="sync_publish_title">Publish the key file</string>
+    <string name="sync_backup_password">Backup password</string>
+    <string name="sync_join_password_hint">The same password you use for encrypted backups.</string>
+    <string name="sync_publish_password_hint">Choose a long one: this single password protects your backups and the key file on every sync target.</string>
+    <string name="sync_join_action">Join</string>
+    <string name="sync_publish_action">Publish</string>
+
+    <string name="backup_title">Backup</string>
+    <string name="backup_export">Export</string>
+    <string name="backup_password">Backup password</string>
+    <string name="backup_password_again">Password again</string>
+    <string name="backup_password_rules">At least 8 characters, and worth making longer: this one password protects the backup file wherever it ends up, and the key file on every sync target. MFA cannot recover it for you.</string>
+    <string name="backup_auth_title">Export a backup</string>
+    <string name="backup_auth_subtitle">This writes every account to a file</string>
+    <string name="backup_export_action">Export…</string>
+    <string name="backup_import">Import</string>
+    <string name="backup_choose_file">Choose a backup file…</string>
+    <string name="backup_choose_other">Choose a different file…</string>
+    <string name="backup_import_note">Importing merges: accounts already on this device are kept, and a wrong password changes nothing.</string>
+
+    <string name="qr_title">Move this account</string>
+    <string name="qr_warning">This QR code contains the secret key for this account. Anyone who photographs it can generate your codes. Make sure nobody is looking.</string>
+    <string name="qr_auth_title">Show the secret key</string>
+    <string name="qr_auth_subtitle">Anyone who photographs it can generate your codes</string>
+    <string name="qr_show">Show QR code</string>
+    <string name="qr_hide">Hide</string>
+
+    <string name="passkeys_title">Passkeys</string>
+    <string name="passkeys_unsupported_title">This device cannot use passkeys</string>
+    <string name="passkeys_unsupported_body">Android 14 or newer is needed to offer passkeys to apps and websites. Passkeys in your vault still sync to this device, and your other devices can use them.</string>
+    <string name="passkeys_empty_title">No passkeys yet.</string>
+    <string name="passkeys_empty_body">Passkeys are created by websites, not here. When a site offers to create one, choose MFA.</string>
+    <string name="passkeys_added">%1$s · added %2$s</string>
+    <string name="passkeys_delete_title">Delete this passkey?</string>
+    <string name="passkeys_delete_body">You will no longer be able to sign in to %1$s with it from any of your devices. This cannot be undone.</string>
+
+    <string name="setup_tagline">Your verification codes, encrypted on this device.</string>
+    <string name="setup_start_fresh">Start fresh</string>
+    <string name="setup_restore">Restore from a backup</string>
+    <string name="lock_prompt_title">Unlock MFA</string>
+    <string name="lock_prompt_subtitle">Your verification codes are locked</string>
+    <string name="lock_locked">MFA is locked</string>
+    <string name="lock_unlock">Unlock</string>
+
+    <string name="passkey_create_title">Create a passkey</string>
+    <string name="passkey_sign_in_title">Sign in</string>
+    <string name="passkey_sign_in_site_fallback">A site is asking MFA to sign in</string>
+
+    <string name="clipboard_label">Verification code</string>
+
+    <string name="vm_create_failed">Could not create your vault</string>
+    <string name="vm_open_failed">Could not open your vault</string>
+    <string name="vm_unopenable_title">This vault cannot be opened</string>
+    <string name="vm_unopenable_body">Its key was stored only on the device it was created on, and it is no longer there. Restore from an encrypted backup or a sync target to get your accounts back.</string>
+    <string name="vm_add_failed">Could not add that account</string>
+    <string name="vm_already_had">You already had that account</string>
+    <string name="vm_added">Added</string>
+    <string name="vm_delete_failed">Could not delete that account</string>
+    <string name="vm_note_failed">Could not save the note</string>
+    <string name="vm_rename_failed">Could not rename that account</string>
+    <string name="vm_totp_failed">Could not save the code settings</string>
+    <string name="vm_reorder_failed">Could not reorder</string>
+    <string name="vm_copied">Copied</string>
+    <string name="vm_passkey_delete_failed">Could not delete that passkey</string>
+    <string name="vm_lock_save_failed">Could not save the lock settings</string>
+    <string name="vm_settings_save_failed">Could not save your settings</string>
+    <string name="vm_target_save_failed">Could not save that sync target</string>
+    <string name="vm_target_remove_failed">Could not remove that sync target</string>
+    <string name="vm_export_failed">Could not export</string>
+    <string name="vm_import_failed">Could not import</string>
+    <string name="vm_nothing_new">Nothing new in that backup</string>
+    <string name="vm_imported_skipped">Imported %1$d, skipped %2$d</string>
+    <string name="vm_skipped_line">%1$s — %2$s</string>
+    <string name="vm_sync_not_set_up">Sync is not set up</string>
+    <string name="vm_sync_not_set_up_body">Add a sync target in Settings first.</string>
+    <string name="vm_synced_save_failed">Synced, but could not save locally</string>
+    <string name="vm_sync_problem">Sync had a problem</string>
+    <string name="vm_problem_line">%1$s: %2$s</string>
+    <string name="vm_sync_setup_failed">Could not set up sync</string>
+    <string name="vm_sync_set_up">Sync set up on this device</string>
+    <string name="vm_vault_not_open">The vault is not open.</string>
+    <string name="vm_sync_not_set_up_here">Sync is not set up on this device yet.</string>
+    <string name="vm_key_published">Key file published</string>
+    <string name="vm_publish_failed">Could not publish the key file.</string>
+    <string name="vm_no_key_file">No key file was found. Publish one from the device that already syncs.</string>
+    <string name="vm_joined">This device has joined</string>
+    <string name="vm_join_failed">Could not join.</string>
+    <string name="vm_up_to_date">Already up to date</string>
+    <string name="vm_synced">Synced</string>
+    <string name="vm_synced_with">Synced: %1$s</string>
+    <string name="vm_summary_added">%1$d added</string>
+    <string name="vm_summary_updated">%1$d updated</string>
+    <string name="vm_summary_removed">%1$d removed</string>
+    <string name="vm_list_separator">, </string>
+
+    <string name="sync_unreachable">could not be reached</string>
+    <string name="sync_unwritable">could not be written</string>
+    <string name="sync_unset">could not be set up</string>
+    <string name="sync_contended">Another device kept writing first. It will try again on the next sync.</string>
+
+    <plurals name="vm_restored">
+        <item quantity="one">Restored %1$d account</item>
+        <item quantity="other">Restored %1$d accounts</item>
+    </plurals>
+    <plurals name="vm_imported">
+        <item quantity="one">Imported %1$d account</item>
+        <item quantity="other">Imported %1$d accounts</item>
+    </plurals>
+    <plurals name="vm_summary_deduped">
+        <item quantity="one">%1$d duplicate merged</item>
+        <item quantity="other">%1$d duplicates merged</item>
+    </plurals>
+    <plurals name="vm_summary_passkeys">
+        <item quantity="one">%1$d passkey</item>
+        <item quantity="other">%1$d passkeys</item>
+    </plurals>
 </resources>

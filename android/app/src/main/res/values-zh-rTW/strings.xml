@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_ok">好</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_delete">刪除</string>
+    <string name="common_save">儲存</string>
+    <string name="common_back">返回</string>
+    <string name="common_add">新增</string>
+    <string name="common_import">匯入</string>
+    <string name="common_remove">移除</string>
+    <string name="common_off">關閉</string>
+    <string name="common_something_wrong">發生未知錯誤。</string>
+
+    <string name="cd_sync">同步</string>
+    <string name="cd_settings">設定</string>
+    <string name="cd_lock">鎖定</string>
+    <string name="cd_more">更多</string>
+    <string name="cd_qr_code">此帳號的 QR 碼</string>
+
+    <string name="list_search">搜尋</string>
+    <string name="list_syncing">同步中…</string>
+    <string name="list_delete_title">要刪除「%1$s」嗎？</string>
+    <string name="list_delete_body">刪除後就無法再用 MFA 登入這個帳號，除非重新新增。請先確認你還能用其他方式登入。</string>
+    <string name="list_empty_no_match">找不到符合的帳號</string>
+    <string name="list_empty_try_other">換個關鍵字試試。</string>
+    <string name="list_empty_title">還沒有帳號</string>
+    <string name="list_empty_body">掃描網站顯示的 QR 碼，新增第一個帳號。</string>
+    <string name="add_account">新增帳號</string>
+    <string name="menu_copy_code">複製驗證碼</string>
+    <string name="menu_edit">編輯…</string>
+    <string name="menu_show_qr">顯示 QR 碼…</string>
+    <string name="menu_delete">刪除…</string>
+
+    <string name="add_scan_qr">掃描 QR 碼</string>
+    <string name="add_enter_key">手動輸入密鑰</string>
+    <string name="add_import_google">從 Google Authenticator 匯入</string>
+    <string name="add_authy_note">Authy 無法匯入，因為它不提供匯出。</string>
+    <string name="add_paste_link">或貼上設定連結</string>
+    <string name="add_from_link">從連結新增</string>
+
+    <string name="scan_title">掃描</string>
+    <string name="scan_camera_needed">MFA 需要使用相機來讀取 QR 碼。請允許相機權限，或改為貼上設定連結。</string>
+
+    <string name="manual_title">輸入密鑰</string>
+    <string name="field_service">服務</string>
+    <string name="field_account">帳號名稱</string>
+    <string name="field_setup_key">密鑰</string>
+    <string name="field_note">備註</string>
+    <string name="manual_key_hint">空格與大小寫都不影響。</string>
+    <string name="manual_advanced">進階</string>
+    <string name="manual_advanced_hint">幾乎所有網站都使用 SHA1、6 位數、每 30 秒更新。只有網站要求時才需要更改。</string>
+    <string name="totp_algorithm">演算法</string>
+    <string name="totp_digits">位數</string>
+    <string name="totp_period">更新間隔</string>
+    <string name="totp_period_option">%1$d 秒</string>
+
+    <string name="migration_title">匯入</string>
+    <string name="migration_not_export">這是一般的 QR 碼，不是匯出檔。請回到上一頁新增。</string>
+    <string name="migration_howto">在 Google Authenticator 中選擇「轉移帳號」→「匯出」。</string>
+    <string name="migration_scanned">已掃描 %1$d／%2$d</string>
+    <string name="migration_scan_next">接著請掃描第 %1$d 個 QR 碼。</string>
+    <string name="migration_keep_scanning">請繼續掃描。</string>
+
+    <string name="edit_title">編輯</string>
+    <string name="edit_note_hint">備註可以用來搜尋。</string>
+    <string name="edit_totp_hint">只有在這裡的驗證碼與網站預期的不符時，才需要更改這些設定。</string>
+
+    <string name="settings_title">設定</string>
+    <string name="settings_lock">鎖定 MFA</string>
+    <string name="settings_lock_desc">使用指紋或臉部辨識，失敗時改用裝置 PIN 碼。</string>
+    <string name="settings_lock_after">鎖定時間</string>
+    <string name="settings_clear_clipboard">清除剪貼簿的時間</string>
+    <string name="settings_immediately">立即</string>
+    <string name="settings_seconds">%1$d 秒</string>
+    <string name="settings_order">排序</string>
+    <string name="settings_order_manual">依我的排列</string>
+    <string name="settings_order_issuer">依服務名稱</string>
+    <string name="settings_sync">同步</string>
+    <string name="settings_backup">備份</string>
+    <string name="settings_passkeys">通行密鑰</string>
+    <string name="settings_passkeys_desc">與驗證碼存放在同一個保險庫，並一起同步。</string>
+    <string name="settings_delete_all">刪除此裝置上的所有資料…</string>
+    <string name="settings_version">MFA %1$s</string>
+    <string name="settings_delete_all_title">要刪除此裝置上的所有資料嗎？</string>
+    <string name="settings_delete_all_body">此裝置上的帳號將會消失且無法復原。請確認你已有備份，或其他裝置上還有這些帳號。</string>
+
+    <string name="language_title">語言</string>
+    <string name="language_system">跟隨系統</string>
+
+    <string name="sync_title">同步</string>
+    <string name="sync_start">從此裝置開始同步</string>
+    <string name="sync_start_desc">由其中一台裝置建立同步組，其他裝置再用備份密碼加入。</string>
+    <string name="sync_join">加入已在運作的同步組</string>
+    <string name="sync_kind_folder">資料夾</string>
+    <string name="sync_kind_server">伺服器</string>
+    <string name="sync_target_line">%1$s — %2$s</string>
+    <string name="sync_add_target">新增同步目標…</string>
+    <string name="sync_privacy">帳號資料在離開此裝置前就已加密，因此這些目標都無法讀取內容。權杖與資料夾選擇只留在此裝置，不會同步。</string>
+    <string name="sync_now">立即同步</string>
+    <string name="sync_publish_key">為新裝置發佈密鑰檔…</string>
+    <string name="sync_publish_key_desc">此檔以備份密碼加密，可以安全發佈。</string>
+    <string name="sync_target_add_title">新增同步目標</string>
+    <string name="sync_target_name">名稱</string>
+    <string name="sync_choose_folder">選擇資料夾…</string>
+    <string name="sync_repository">儲存庫</string>
+    <string name="sync_token">權杖</string>
+    <string name="sync_github_scope">需要 contents: write 權限。</string>
+    <string name="sync_project_id">專案 ID</string>
+    <string name="sync_gitlab_scope">需要 api 範圍。</string>
+    <string name="sync_address">位址</string>
+    <string name="sync_server_token_hint">伺服器使用的 MFA_SYNC_TOKEN。</string>
+    <string name="sync_use_target">啟用此目標</string>
+    <string name="sync_token_storage">權杖存放在此裝置的 Keystore，不會放進保險庫。</string>
+    <string name="sync_join_title">加入同步組</string>
+    <string name="sync_publish_title">發佈密鑰檔</string>
+    <string name="sync_backup_password">備份密碼</string>
+    <string name="sync_join_password_hint">與加密備份使用的密碼相同。</string>
+    <string name="sync_publish_password_hint">請設定較長的密碼：這組密碼同時保護你的備份，以及每個同步目標上的密鑰檔。</string>
+    <string name="sync_join_action">加入</string>
+    <string name="sync_publish_action">發佈</string>
+
+    <string name="backup_title">備份</string>
+    <string name="backup_export">匯出</string>
+    <string name="backup_password">備份密碼</string>
+    <string name="backup_password_again">再輸入一次密碼</string>
+    <string name="backup_password_rules">至少 8 個字元，建議設長一點：這組密碼保護備份檔，不論它存放在哪裡，也保護每個同步目標上的密鑰檔。MFA 無法幫你找回密碼。</string>
+    <string name="backup_auth_title">匯出備份</string>
+    <string name="backup_auth_subtitle">這會把所有帳號寫入一個檔案</string>
+    <string name="backup_export_action">匯出…</string>
+    <string name="backup_import">匯入</string>
+    <string name="backup_choose_file">選擇備份檔…</string>
+    <string name="backup_choose_other">選擇其他檔案…</string>
+    <string name="backup_import_note">匯入會合併資料：此裝置上已有的帳號會保留，密碼錯誤則不會變更任何內容。</string>
+
+    <string name="qr_title">轉移此帳號</string>
+    <string name="qr_warning">這個 QR 碼包含此帳號的密鑰。任何人拍下它，就能產生你的驗證碼。請確認沒有人在看。</string>
+    <string name="qr_auth_title">顯示密鑰</string>
+    <string name="qr_auth_subtitle">任何人拍下它，就能產生你的驗證碼</string>
+    <string name="qr_show">顯示 QR 碼</string>
+    <string name="qr_hide">隱藏</string>
+
+    <string name="passkeys_title">通行密鑰</string>
+    <string name="passkeys_unsupported_title">此裝置無法使用通行密鑰</string>
+    <string name="passkeys_unsupported_body">需要 Android 14 以上，才能把通行密鑰提供給 App 與網站使用。保險庫中的通行密鑰仍會同步到此裝置，你的其他裝置也能使用。</string>
+    <string name="passkeys_empty_title">還沒有通行密鑰。</string>
+    <string name="passkeys_empty_body">通行密鑰由網站建立，無法在這裡建立。網站詢問要在哪裡建立時，請選擇 MFA。</string>
+    <string name="passkeys_added">%1$s · 加入於 %2$s</string>
+    <string name="passkeys_delete_title">要刪除這個通行密鑰嗎？</string>
+    <string name="passkeys_delete_body">刪除後，你的所有裝置都無法再用它登入 %1$s。此動作無法復原。</string>
+
+    <string name="setup_tagline">你的驗證碼，加密保存在此裝置上。</string>
+    <string name="setup_start_fresh">全新開始</string>
+    <string name="setup_restore">從備份還原</string>
+    <string name="lock_prompt_title">解鎖 MFA</string>
+    <string name="lock_prompt_subtitle">你的驗證碼已鎖定</string>
+    <string name="lock_locked">MFA 已鎖定</string>
+    <string name="lock_unlock">解鎖</string>
+
+    <string name="passkey_create_title">建立通行密鑰</string>
+    <string name="passkey_sign_in_title">登入</string>
+    <string name="passkey_sign_in_site_fallback">有網站要求 MFA 登入</string>
+
+    <string name="clipboard_label">驗證碼</string>
+
+    <string name="vm_create_failed">無法建立保險庫</string>
+    <string name="vm_open_failed">無法開啟保險庫</string>
+    <string name="vm_unopenable_title">無法開啟此保險庫</string>
+    <string name="vm_unopenable_body">密鑰只存放在建立它的那台裝置上，而現在已不存在。請從加密備份或同步目標還原，找回你的帳號。</string>
+    <string name="vm_add_failed">無法新增該帳號</string>
+    <string name="vm_already_had">這個帳號已經存在</string>
+    <string name="vm_added">已新增</string>
+    <string name="vm_delete_failed">無法刪除該帳號</string>
+    <string name="vm_note_failed">無法儲存備註</string>
+    <string name="vm_rename_failed">無法重新命名該帳號</string>
+    <string name="vm_totp_failed">無法儲存驗證碼設定</string>
+    <string name="vm_reorder_failed">無法重新排序</string>
+    <string name="vm_copied">已複製</string>
+    <string name="vm_passkey_delete_failed">無法刪除該通行密鑰</string>
+    <string name="vm_lock_save_failed">無法儲存鎖定設定</string>
+    <string name="vm_settings_save_failed">無法儲存設定</string>
+    <string name="vm_target_save_failed">無法儲存該同步目標</string>
+    <string name="vm_target_remove_failed">無法移除該同步目標</string>
+    <string name="vm_export_failed">無法匯出</string>
+    <string name="vm_import_failed">無法匯入</string>
+    <string name="vm_nothing_new">備份中沒有新的內容</string>
+    <string name="vm_imported_skipped">已匯入 %1$d 個，略過 %2$d 個</string>
+    <string name="vm_skipped_line">%1$s — %2$s</string>
+    <string name="vm_sync_not_set_up">尚未設定同步</string>
+    <string name="vm_sync_not_set_up_body">請先到設定新增同步目標。</string>
+    <string name="vm_synced_save_failed">已同步，但無法儲存到本機</string>
+    <string name="vm_sync_problem">同步時發生問題</string>
+    <string name="vm_problem_line">%1$s：%2$s</string>
+    <string name="vm_sync_setup_failed">無法設定同步</string>
+    <string name="vm_sync_set_up">已在此裝置設定同步</string>
+    <string name="vm_vault_not_open">保險庫尚未開啟。</string>
+    <string name="vm_sync_not_set_up_here">此裝置尚未設定同步。</string>
+    <string name="vm_key_published">已發佈密鑰檔</string>
+    <string name="vm_publish_failed">無法發佈密鑰檔。</string>
+    <string name="vm_no_key_file">找不到密鑰檔。請從已在同步的裝置發佈一個。</string>
+    <string name="vm_joined">此裝置已加入</string>
+    <string name="vm_join_failed">無法加入。</string>
+    <string name="vm_up_to_date">已是最新</string>
+    <string name="vm_synced">已同步</string>
+    <string name="vm_synced_with">已同步：%1$s</string>
+    <string name="vm_summary_added">新增 %1$d 個</string>
+    <string name="vm_summary_updated">更新 %1$d 個</string>
+    <string name="vm_summary_removed">移除 %1$d 個</string>
+    <string name="vm_list_separator">、</string>
+
+    <string name="sync_unreachable">無法連線</string>
+    <string name="sync_unwritable">無法寫入</string>
+    <string name="sync_unset">無法設定</string>
+    <string name="sync_contended">另一台裝置先一步寫入。下次同步時會再試一次。</string>
+
+    <plurals name="vm_restored">
+        <item quantity="other">已還原 %1$d 個帳號</item>
+    </plurals>
+    <plurals name="vm_imported">
+        <item quantity="other">已匯入 %1$d 個帳號</item>
+    </plurals>
+    <plurals name="vm_summary_deduped">
+        <item quantity="other">合併 %1$d 個重複項目</item>
+    </plurals>
+    <plurals name="vm_summary_passkeys">
+        <item quantity="other">%1$d 個通行密鑰</item>
+    </plurals>
+</resources>

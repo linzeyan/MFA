@@ -10,6 +10,8 @@ struct SettingsView: View {
                                          backgroundTimeoutSecs: 30)
     @State private var preferences = Preferences(clipboardClearSecs: 30, sort: .manual)
     @State private var isConfirmingReset = false
+    @AppStorage(AppLanguage.defaultsKey, store: AppLanguage.defaults)
+    private var language = AppLanguage.system
 
     var body: some View {
         Form {
@@ -56,6 +58,17 @@ struct SettingsView: View {
                 #else
                 Text("On iPhone and iPad the system clears it, even if MFA is closed.")
                 #endif
+            }
+
+            Section {
+                Picker("Language", selection: $language) {
+                    Text("Follow system").tag(AppLanguage.system)
+                    Text(verbatim: "English").tag(AppLanguage.english)
+                    Text(verbatim: "正體中文").tag(AppLanguage.traditionalChinese)
+                }
+                .onChange(of: language) { _, new in new.applyToSystemStrings() }
+            } footer: {
+                Text("Buttons and messages drawn by the system follow the new language the next time MFA opens.")
             }
 
             Section("Sync and backup") {
@@ -108,11 +121,11 @@ struct SettingsView: View {
     private var lockFooter: String {
         switch model.lockCapability {
         case let .biometrics(name):
-            "MFA asks for \(name), or your device passcode if that does not work."
+            localized("MFA asks for \(name), or your device passcode if that does not work.")
         case .passcodeOnly:
-            "MFA asks for your device passcode. Set up Face ID or Touch ID for something quicker."
+            localized("MFA asks for your device passcode. Set up Face ID or Touch ID for something quicker.")
         case .none:
-            "This device has no passcode and no biometrics, so MFA cannot lock. Set a device passcode first."
+            localized("This device has no passcode and no biometrics, so MFA cannot lock. Set a device passcode first.")
         }
     }
 

@@ -49,9 +49,9 @@ struct LockView: View {
 
     private var buttonTitle: String {
         switch model.lockCapability {
-        case let .biometrics(name): "Unlock with \(name)"
-        case .passcodeOnly: "Unlock"
-        case .none: "Open"
+        case let .biometrics(name): localized("Unlock with \(name)")
+        case .passcodeOnly: localized("Unlock")
+        case .none: localized("Open")
         }
     }
 }

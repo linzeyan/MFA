@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.zeyanlin.mfa.R
 import com.zeyanlin.mfa.core.AccountDraft
 import com.zeyanlin.mfa.core.AccountView
 import com.zeyanlin.mfa.core.LockConfig
@@ -46,13 +47,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     enum class Phase { LOADING, NEEDS_SETUP, LOCKED, UNLOCKED }
 
-    data class Message(val title: String, val body: String)
+    data class Message(val title: UiText, val body: UiText)
 
     data class UiState(
         val phase: Phase = Phase.LOADING,
         val accounts: List<AccountView> = emptyList(),
         val query: String = "",
-        val status: String? = null,
+        val status: UiText? = null,
         val message: Message? = null,
         val isSyncing: Boolean = false,
         val hasSyncKey: Boolean = false,
@@ -90,7 +91,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** First run: make a key, store it, and write an empty vault. */
-    fun createVault() = report("Could not create your vault") {
+    fun createVault() = report(uiText(R.string.vm_create_failed)) {
         val key = generateDataKey()
         // Store the key before sealing anything with it: the other order
         // leaves a vault file nothing can read.
@@ -125,7 +126,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (away >= lockPreferences.backgroundTimeoutSeconds) lock()
     }
 
-    private fun openVault() = report("Could not open your vault") {
+    private fun openVault() = report(uiText(R.string.vm_open_failed)) {
         val key = secrets.dataKey()
         if (key == null) {
             // The file is here but the key is gone: a restore onto another
@@ -135,10 +136,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 it.copy(
                     phase = Phase.NEEDS_SETUP,
                     message = Message(
-                        "This vault cannot be opened",
-                        "Its key was stored only on the device it was created on, and it is " +
-                            "no longer there. Restore from an encrypted backup or a sync " +
-                            "target to get your accounts back.",
+                        uiText(R.string.vm_unopenable_title),
+                        uiText(R.string.vm_unopenable_body),
                     ),
                 )
             }
@@ -201,7 +200,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * Everything that writes goes through here: that is what guarantees a
      * change is never left only in memory.
      */
-    private fun mutate(title: String, change: (VaultHandle) -> Unit) {
+    private fun mutate(title: UiText, change: (VaultHandle) -> Unit) {
         val vault = vault ?: return
         report(title) {
             change(vault)
@@ -218,33 +217,38 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val vault = vault ?: return false
         val existing = runCatching { vault.duplicateOfUri(uri) }.getOrNull()
         var ok = false
-        mutate("Could not add that account") {
+        mutate(uiText(R.string.vm_add_failed)) {
             it.addUri(uri, nowMs())
             ok = true
         }
-        if (ok) show(if (existing != null) "You already had that account" else "Added")
+        if (ok) show(uiText(if (existing != null) R.string.vm_already_had else R.string.vm_added))
         return ok && existing == null
     }
 
     fun add(draft: AccountDraft) {
-        mutate("Could not add that account") { it.addManual(draft, nowMs()) }
-        show("Added")
+        mutate(uiText(R.string.vm_add_failed)) { it.addManual(draft, nowMs()) }
+        show(uiText(R.string.vm_added))
     }
 
-    fun delete(id: String) = mutate("Could not delete that account") { it.delete(id, nowMs()) }
+    fun delete(id: String) = mutate(uiText(R.string.vm_delete_failed)) { it.delete(id, nowMs()) }
 
     fun setNote(id: String, note: String?) =
-        mutate("Could not save the note") { it.setNote(id, note, nowMs()) }
+        mutate(uiText(R.string.vm_note_failed)) { it.setNote(id, note, nowMs()) }
 
     fun rename(id: String, issuer: String?, account: String) =
-        mutate("Could not rename that account") { it.rename(id, issuer, account, nowMs()) }
+        mutate(uiText(R.string.vm_rename_failed)) { it.rename(id, issuer, account, nowMs()) }
 
-    fun reorder(ids: List<String>) = mutate("Could not reorder") { it.reorder(ids, nowMs()) }
+    fun setTotp(id: String, algorithm: String, digits: Int, period: Int) =
+        mutate(uiText(R.string.vm_totp_failed)) {
+            it.setTotp(id, algorithm, digits.toUByte(), period.toUInt(), nowMs())
+        }
+
+    fun reorder(ids: List<String>) = mutate(uiText(R.string.vm_reorder_failed)) { it.reorder(ids, nowMs()) }
 
     fun copy(account: AccountView) {
         val seconds = vault?.preferences()?.clipboardClearSecs?.toInt() ?: 30
         clipboard.copy(account.code, seconds)
-        show("Copied")
+        show(uiText(R.string.vm_copied))
     }
 
     /**
@@ -282,13 +286,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * sign in with it again from any device.
      */
     fun deletePasskey(id: String) =
-        mutate("Could not delete that passkey") { it.deletePasskey(id, nowMs()) }
+        mutate(uiText(R.string.vm_passkey_delete_failed)) { it.deletePasskey(id, nowMs()) }
 
     fun setLockConfig(config: LockConfig) =
-        mutate("Could not save the lock settings") { it.setLockConfig(config, nowMs()) }
+        mutate(uiText(R.string.vm_lock_save_failed)) { it.setLockConfig(config, nowMs()) }
 
     fun setPreferences(preferences: Preferences) =
-        mutate("Could not save your settings") { it.setPreferences(preferences, nowMs()) }
+        mutate(uiText(R.string.vm_settings_save_failed)) { it.setPreferences(preferences, nowMs()) }
 
     fun upsertSyncTarget(
         target: SyncTargetView,
@@ -296,7 +300,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         folderUri: Uri?,
     ) {
         val vault = vault ?: return
-        report("Could not save that sync target") {
+        report(uiText(R.string.vm_target_save_failed)) {
             val id = vault.upsertSyncTarget(target, nowMs())
             store.write(vault.seal())
             if (!token.isNullOrEmpty()) secrets.putToken(id, token)
@@ -306,7 +310,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun removeSyncTarget(id: String) {
-        mutate("Could not remove that sync target") { it.removeSyncTarget(id, nowMs()) }
+        mutate(uiText(R.string.vm_target_remove_failed)) { it.removeSyncTarget(id, nowMs()) }
         secrets.deleteToken(id)
         folders.forget(id)
     }
@@ -318,7 +322,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return try {
             vault.exportBackup(password)
         } catch (error: MfaException.Failed) {
-            present("Could not export", error)
+            present(uiText(R.string.vm_export_failed), error)
             null
         }
     }
@@ -332,11 +336,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             store.write(vault.seal())
             refresh()
             show(
-                if (summary.added == 0u) "Nothing new in that backup"
-                else "Restored ${summary.added} account${plural(summary.added)}",
+                if (summary.added == 0u) uiText(R.string.vm_nothing_new)
+                else UiText.Plural(R.plurals.vm_restored, summary.added.toInt()),
             )
         } catch (error: MfaException.Failed) {
-            present("Could not import", error)
+            present(uiText(R.string.vm_import_failed), error)
         }
     }
 
@@ -353,23 +357,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             refresh()
 
             if (result.skipped.isEmpty()) {
-                show("Imported ${result.summary.added} account${plural(result.summary.added)}")
+                show(UiText.Plural(R.plurals.vm_imported, result.summary.added.toInt()))
             } else {
                 // Never silent: a user told nothing will assume everything came
                 // across and find out when they cannot log in.
                 _state.update {
                     it.copy(
                         message = Message(
-                            "Imported ${result.summary.added}, skipped ${result.skipped.size}",
-                            result.skipped.joinToString("\n") { skipped ->
-                                "${skipped.displayName} — ${skipped.reason}"
-                            },
+                            uiText(
+                                R.string.vm_imported_skipped,
+                                result.summary.added.toInt(),
+                                result.skipped.size,
+                            ),
+                            UiText.Join(
+                                result.skipped.map { skipped ->
+                                    uiText(R.string.vm_skipped_line, skipped.displayName, skipped.reason)
+                                },
+                            ),
                         ),
                     )
                 }
             }
         } catch (error: MfaException.Failed) {
-            present("Could not import", error)
+            present(uiText(R.string.vm_import_failed), error)
         }
     }
 
@@ -380,7 +390,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val key = secrets.syncKey()
         if (key == null) {
             _state.update {
-                it.copy(message = Message("Sync is not set up", "Add a sync target in Settings first."))
+                it.copy(
+                    message = Message(
+                        uiText(R.string.vm_sync_not_set_up),
+                        uiText(R.string.vm_sync_not_set_up_body),
+                    ),
+                )
             }
             return
         }
@@ -396,7 +411,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 _state.update {
                     it.copy(
                         isSyncing = false,
-                        message = Message("Synced, but could not save locally", error.message.orEmpty()),
+                        message = Message(uiText(R.string.vm_synced_save_failed), UiText.Raw(error.message.orEmpty())),
                     )
                 }
                 return@launch
@@ -408,8 +423,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 _state.update {
                     it.copy(
                         message = Message(
-                            "Sync had a problem",
-                            result.problems.joinToString("\n") { (label, text) -> "$label: $text" },
+                            uiText(R.string.vm_sync_problem),
+                            UiText.Join(
+                                result.problems.map { (label, text) ->
+                                    UiText.Format(R.string.vm_problem_line, listOf(UiText.Raw(label), text))
+                                },
+                            ),
                         ),
                     )
                 }
@@ -443,7 +462,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * again. The other order would leave a stored key that does not match the
      * file.
      */
-    fun createSyncSet() = report("Could not set up sync") {
+    fun createSyncSet() = report(uiText(R.string.vm_sync_setup_failed)) {
         val vault = vault ?: return@report
         val keys = newSetKeys()
         secrets.credentialKey()?.let { current ->
@@ -453,15 +472,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         secrets.putSyncKey(keys.sync)
         secrets.putCredentialKey(keys.credential)
         _state.update { it.copy(hasSyncKey = true) }
-        show("Sync set up on this device")
+        show(uiText(R.string.vm_sync_set_up))
     }
 
     /** Publishes the wrapped keys so another device can join. */
-    fun publishKeyFile(password: String, onDone: (String?) -> Unit) {
-        val vault = vault ?: return onDone("The vault is not open.")
-        val key = secrets.syncKey() ?: return onDone("Sync is not set up on this device yet.")
+    fun publishKeyFile(password: String, onDone: (UiText?) -> Unit) {
+        val vault = vault ?: return onDone(uiText(R.string.vm_vault_not_open))
+        val key = secrets.syncKey() ?: return onDone(uiText(R.string.vm_sync_not_set_up_here))
         val credential =
-            secrets.credentialKey() ?: return onDone("Sync is not set up on this device yet.")
+            secrets.credentialKey() ?: return onDone(uiText(R.string.vm_sync_not_set_up_here))
 
         viewModelScope.launch {
             try {
@@ -470,12 +489,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 // they have already decided can sign with their passkeys.
                 val wrapped = wrapSetKeys(SyncSetKeys(key, credential), password)
                 SyncCoordinator(getApplication(), secrets, vault, key).publishKeyFile(wrapped)
-                show("Key file published")
+                show(uiText(R.string.vm_key_published))
                 onDone(null)
             } catch (error: MfaException.Failed) {
-                onDone(error.detail)
+                onDone(UiText.Raw(error.detail))
             } catch (error: Exception) {
-                onDone(error.message ?: "Could not publish the key file.")
+                onDone(error.message?.let(UiText::Raw) ?: uiText(R.string.vm_publish_failed))
             }
         }
     }
@@ -485,8 +504,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      *
      * Same ordering as [createSyncSet], for the same reason.
      */
-    fun joinSyncSet(password: String, onDone: (String?) -> Unit) {
-        val vault = vault ?: return onDone("The vault is not open.")
+    fun joinSyncSet(password: String, onDone: (UiText?) -> Unit) {
+        val vault = vault ?: return onDone(uiText(R.string.vm_vault_not_open))
 
         viewModelScope.launch {
             try {
@@ -496,7 +515,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val keyFile = SyncCoordinator(getApplication(), secrets, vault, placeholder)
                     .fetchKeyFile()
                 if (keyFile == null) {
-                    onDone("No key file was found. Publish one from the device that already syncs.")
+                    onDone(uiText(R.string.vm_no_key_file))
                     return@launch
                 }
                 val keys = unwrapSetKeys(keyFile, password)
@@ -507,31 +526,34 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 secrets.putSyncKey(keys.sync)
                 secrets.putCredentialKey(keys.credential)
                 _state.update { it.copy(hasSyncKey = true) }
-                show("This device has joined")
+                show(uiText(R.string.vm_joined))
                 onDone(null)
             } catch (error: MfaException.Failed) {
-                onDone(error.detail)
+                onDone(UiText.Raw(error.detail))
             } catch (error: Exception) {
-                onDone(error.message ?: "Could not join.")
+                onDone(error.message?.let(UiText::Raw) ?: uiText(R.string.vm_join_failed))
             }
         }
     }
 
-    private fun summaryLine(summary: MergeSummary): String {
-        if (!summary.changed) return "Already up to date"
+    private fun summaryLine(summary: MergeSummary): UiText {
+        if (!summary.changed) return uiText(R.string.vm_up_to_date)
         val parts = buildList {
-            if (summary.added > 0u) add("${summary.added} added")
-            if (summary.updated > 0u) add("${summary.updated} updated")
-            if (summary.deleted > 0u) add("${summary.deleted} removed")
-            if (summary.deduped > 0u) add("${summary.deduped} duplicate${plural(summary.deduped)} merged")
+            if (summary.added > 0u) add(uiText(R.string.vm_summary_added, summary.added.toInt()))
+            if (summary.updated > 0u) add(uiText(R.string.vm_summary_updated, summary.updated.toInt()))
+            if (summary.deleted > 0u) add(uiText(R.string.vm_summary_removed, summary.deleted.toInt()))
+            if (summary.deduped > 0u) {
+                add(UiText.Plural(R.plurals.vm_summary_deduped, summary.deduped.toInt()))
+            }
             // Counted separately on purpose: the parts above are a sentence
             // about accounts, and a passkey folded into "2 added" would make
             // it false.
             if (summary.passkeysChanged > 0u) {
-                add("${summary.passkeysChanged} passkey${plural(summary.passkeysChanged)}")
+                add(UiText.Plural(R.plurals.vm_summary_passkeys, summary.passkeysChanged.toInt()))
             }
         }
-        return if (parts.isEmpty()) "Synced" else "Synced: ${parts.joinToString(", ")}"
+        return if (parts.isEmpty()) uiText(R.string.vm_synced)
+        else UiText.Format(R.string.vm_synced_with, listOf(UiText.Join(parts, R.string.vm_list_separator)))
     }
 
     // --- reset -----------------------------------------------------------
@@ -553,9 +575,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dismissMessage() = _state.update { it.copy(message = null) }
 
-    private fun plural(count: UInt) = if (count == 1u) "" else "s"
-
-    private fun show(text: String) {
+    private fun show(text: UiText) {
         _state.update { it.copy(status = text) }
         statusReset?.cancel()
         statusReset = viewModelScope.launch {
@@ -564,19 +584,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun present(title: String, error: MfaException.Failed) {
-        _state.update { it.copy(message = Message(title, error.detail)) }
+    private fun present(title: UiText, error: MfaException.Failed) {
+        _state.update { it.copy(message = Message(title, UiText.Raw(error.detail))) }
     }
 
     /** Runs a block, turning any failure into something the user can read. */
-    private inline fun report(title: String, block: () -> Unit) {
+    private inline fun report(title: UiText, block: () -> Unit) {
         try {
             block()
         } catch (error: MfaException.Failed) {
             present(title, error)
         } catch (error: Exception) {
             _state.update {
-                it.copy(message = Message(title, error.message ?: "Something went wrong."))
+                it.copy(message = Message(
+                    title,
+                    error.message?.let(UiText::Raw) ?: uiText(R.string.common_something_wrong),
+                ))
             }
         }
     }

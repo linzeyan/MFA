@@ -36,11 +36,13 @@ enum SyncProviderError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case let .notConfigured(detail):
-            "This sync target is not set up properly: \(detail)"
+            String(localized: "This sync target is not set up properly: \(detail)")
         case let .missingCredential(label):
-            "No token is saved for “\(label)”. Add it again in Settings."
+            String(localized: "No token is saved for “\(label)”. Add it again in Settings.")
         case let .server(status, detail):
-            detail.isEmpty ? "The server answered \(status)." : "The server answered \(status): \(detail)"
+            detail.isEmpty
+                ? String(localized: "The server answered \(status).")
+                : String(localized: "The server answered \(status): \(detail)")
         }
     }
 }

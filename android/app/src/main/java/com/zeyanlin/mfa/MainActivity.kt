@@ -5,15 +5,15 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zeyanlin.mfa.ui.AppViewModel
 import com.zeyanlin.mfa.ui.MfaApp
 import com.zeyanlin.mfa.ui.theme.MfaTheme
+import androidx.appcompat.app.AppCompatActivity
 
 /**
- * `FragmentActivity` because `BiometricPrompt` requires one.
+ * `AppCompatActivity` (a `FragmentActivity`) because `BiometricPrompt` requires one.
  *
  * Two things here that are easy to miss and matter:
  *
@@ -25,7 +25,7 @@ import com.zeyanlin.mfa.ui.theme.MfaTheme
  *   password manager should add an account to the running app, not start a
  *   second copy of it.
  */
-class MainActivity : FragmentActivity() {
+class MainActivity : AppCompatActivity() {
 
     private var pendingUri: String? = null
 

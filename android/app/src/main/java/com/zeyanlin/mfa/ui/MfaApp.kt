@@ -32,6 +32,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Fingerprint
 import com.zeyanlin.mfa.platform.Biometrics
+import com.zeyanlin.mfa.R
+import androidx.compose.ui.res.stringResource
 
 /** Where the app is. Simple enough not to need a navigation library. */
 sealed interface Route {
@@ -69,9 +71,11 @@ fun MfaApp(
     state.message?.let { message ->
         AlertDialog(
             onDismissRequest = model::dismissMessage,
-            title = { Text(message.title) },
-            text = { Text(message.body) },
-            confirmButton = { TextButton(onClick = model::dismissMessage) { Text("OK") } },
+            title = { Text(message.title.asString()) },
+            text = { Text(message.body.asString()) },
+            confirmButton = {
+                TextButton(onClick = model::dismissMessage) { Text(stringResource(R.string.common_ok)) }
+            },
         )
     }
 
@@ -160,16 +164,16 @@ fun SetupScreen(onStartFresh: () -> Unit, onRestore: () -> Unit) {
         Text("MFA", style = MaterialTheme.typography.headlineLarge,
              modifier = Modifier.padding(top = 16.dp))
         Text(
-            "Your verification codes, encrypted on this device.",
+            stringResource(R.string.setup_tagline),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
         )
         Button(onClick = onStartFresh, modifier = Modifier.padding(top = 24.dp)) {
-            Text("Start fresh")
+            Text(stringResource(R.string.setup_start_fresh))
         }
         OutlinedButton(onClick = onRestore, modifier = Modifier.padding(top = 8.dp)) {
-            Text("Restore from a backup")
+            Text(stringResource(R.string.setup_restore))
         }
     }
 }
@@ -188,14 +192,16 @@ fun LockScreen(model: AppViewModel, activity: FragmentActivity) {
     var attempt by remember { mutableIntStateOf(0) }
     var isWorking by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
+    val promptTitle = stringResource(R.string.lock_prompt_title)
+    val promptSubtitle = stringResource(R.string.lock_prompt_subtitle)
 
     LaunchedEffect(attempt) {
         isWorking = true
         problem = null
         val outcome = Biometrics.authenticate(
             activity,
-            title = "Unlock MFA",
-            subtitle = "Your verification codes are locked",
+            title = promptTitle,
+            subtitle = promptSubtitle,
         )
         when (outcome) {
             Biometrics.Outcome.Succeeded -> model.onUnlocked()
@@ -213,7 +219,7 @@ fun LockScreen(model: AppViewModel, activity: FragmentActivity) {
             tint = MaterialTheme.colorScheme.primary,
         )
         Text(
-            "MFA is locked",
+            stringResource(R.string.lock_locked),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(vertical = 16.dp),
         )
@@ -231,7 +237,7 @@ fun LockScreen(model: AppViewModel, activity: FragmentActivity) {
         if (isWorking) {
             CircularProgressIndicator()
         } else {
-            Button(onClick = { attempt++ }) { Text("Unlock") }
+            Button(onClick = { attempt++ }) { Text(stringResource(R.string.lock_unlock)) }
         }
     }
 }

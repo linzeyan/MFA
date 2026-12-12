@@ -77,7 +77,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
             .relyingPartyIdentifier ?? "this site"
 
         Task {
-            let outcome = await Biometrics.authenticate(reason: "Sign in to \(name)")
+            let outcome = await Biometrics.authenticate(reason: localized("Sign in to \(name)"))
             switch outcome {
             case .succeeded:
                 do {
@@ -160,7 +160,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
 
     private func sign(_ passkey: PasskeyView, relyingParty: String, clientDataHash: Data) {
         Task {
-            let outcome = await Biometrics.authenticate(reason: "Sign in to \(relyingParty)")
+            let outcome = await Biometrics.authenticate(reason: localized("Sign in to \(relyingParty)"))
             guard case .succeeded = outcome else {
                 fail(outcome.isCancellation ? .userCanceled : .failed)
                 return
@@ -210,7 +210,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         // ES256 is the only algorithm we have. A site that will not take it
         // is told so, rather than handed a credential it cannot verify.
         guard request.supportedAlgorithms.contains(.ES256) else {
-            fail(.failed, message: "This site requires a key type MFA does not support.")
+            fail(.failed, message: localized("This site requires a key type MFA does not support."))
             return
         }
 
@@ -226,7 +226,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
                           identity: ASPasskeyCredentialIdentity) {
         Task {
             let outcome = await Biometrics.authenticate(
-                reason: "Create a passkey for \(identity.relyingPartyIdentifier)"
+                reason: localized("Create a passkey for \(identity.relyingPartyIdentifier)")
             )
             guard case .succeeded = outcome else {
                 fail(outcome.isCancellation ? .userCanceled : .failed)
@@ -282,7 +282,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
 
     /// Puts a SwiftUI view on screen, filling the sheet the OS gave us.
     private func present(_ content: some View) {
-        let hosting = PlatformHostingController(rootView: content)
+        let hosting = PlatformHostingController(rootView: content.appLanguage())
         addChild(hosting)
         view.addSubview(hosting.view)
         hosting.view.translatesAutoresizingMaskIntoConstraints = false

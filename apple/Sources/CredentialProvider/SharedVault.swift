@@ -19,11 +19,11 @@ enum SharedVault {
         var errorDescription: String? {
             switch self {
             case .noVault:
-                return "There is no MFA vault on this device yet."
+                return localized("There is no MFA vault on this device yet.")
             case .noKey:
-                return "MFA's vault key is not available to the extension."
+                return localized("MFA's vault key is not available to the extension.")
             case .noCredentialKey:
-                return "MFA's passkey key is not available. Open MFA once, then try again."
+                return localized("MFA's passkey key is not available. Open MFA once, then try again.")
             }
         }
     }

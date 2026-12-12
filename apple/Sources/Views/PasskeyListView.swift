@@ -118,15 +118,15 @@ struct PasskeyListView: View {
     /// the user turns it on, and nothing in the app can turn it on for them.
     private var enableInstructions: String {
         #if os(macOS)
-        return """
+        return localized("""
         Turn it on in System Settings › General › AutoFill & Passwords, then \
         add MFA under “Passwords from”.
-        """
+        """)
         #else
-        return """
+        return localized("""
         Turn it on in Settings › General › AutoFill & Passwords, then add MFA \
         under “Passwords from”.
-        """
+        """)
         #endif
     }
 }

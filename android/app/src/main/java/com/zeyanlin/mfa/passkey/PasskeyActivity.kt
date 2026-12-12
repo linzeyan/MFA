@@ -13,7 +13,6 @@ import androidx.credentials.exceptions.CreateCredentialUnknownException
 import androidx.credentials.exceptions.GetCredentialUnknownException
 import androidx.credentials.provider.PendingIntentHandler
 import androidx.credentials.provider.ProviderCreateCredentialRequest
-import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.zeyanlin.mfa.core.PasskeyRequest
 import com.zeyanlin.mfa.core.VaultHandle
@@ -24,6 +23,8 @@ import com.zeyanlin.mfa.platform.VaultStore
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import android.util.Base64
+import com.zeyanlin.mfa.R
+import androidx.appcompat.app.AppCompatActivity
 
 /**
  * Where a passkey request is actually answered.
@@ -33,7 +34,7 @@ import android.util.Base64
  * draws the chooser, and the provider cannot show a prompt from inside a
  * service callback.
  *
- * A [FragmentActivity] because `BiometricPrompt` needs one. It has no UI of
+ * An [AppCompatActivity] because `BiometricPrompt` needs one. It has no UI of
  * its own — no layout is set — so the only thing the user sees is the system's
  * biometric prompt over whatever app asked.
  *
@@ -42,7 +43,7 @@ import android.util.Base64
  * calling app waiting on a request that will never be answered.
  */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-class PasskeyActivity : FragmentActivity() {
+class PasskeyActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,7 +79,7 @@ class PasskeyActivity : FragmentActivity() {
         lifecycleScope.launch {
             val confirmed = Biometrics.authenticate(
                 this@PasskeyActivity,
-                title = "Create a passkey",
+                title = getString(R.string.passkey_create_title),
                 subtitle = details.relyingPartyName ?: details.relyingParty,
             )
             if (confirmed !is Biometrics.Outcome.Succeeded) {
@@ -173,8 +174,8 @@ class PasskeyActivity : FragmentActivity() {
             val site = relyingPartyOf(option.requestJson)
             val confirmed = Biometrics.authenticate(
                 this@PasskeyActivity,
-                title = "Sign in",
-                subtitle = site ?: "A site is asking MFA to sign in",
+                title = getString(R.string.passkey_sign_in_title),
+                subtitle = site ?: getString(R.string.passkey_sign_in_site_fallback),
             )
             if (confirmed !is Biometrics.Outcome.Succeeded) {
                 fail("the user did not confirm")

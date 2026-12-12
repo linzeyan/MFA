@@ -16,6 +16,7 @@ options:
     iOS: "17.0"
     macOS: "14.0"
   createIntermediateGroups: true
+  developmentLanguage: en
 
 settings:
   base:
@@ -27,6 +28,8 @@ settings:
     # to leave actor isolation unchecked.
     SWIFT_STRICT_CONCURRENCY: complete
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 
 packages: {}
 
@@ -39,6 +42,7 @@ targetTemplates:
       - path: Sources/Sync
       - path: Sources/Views
       - path: Resources/Assets.xcassets
+      - path: Resources/Localizable.xcstrings
       # The generated Swift bindings are compiled into the app target rather
       # than imported as a module: UniFFI emits the error enum without
       # `public`, so from a separate module `MfaError` would be invisible and
@@ -66,7 +70,10 @@ targetTemplates:
       - path: Sources/Platform/KeychainStore.swift
       - path: Sources/Platform/Biometrics.swift
       - path: Sources/Platform/CredentialIdentities.swift
+      - path: Sources/Platform/AppLanguage.swift
       - path: Resources/Assets.xcassets
+      - path: Resources/Localizable.xcstrings
+      - path: Resources/Localization/CredentialProvider/InfoPlist.xcstrings
       - path: ../build/apple/Sources/MfaCore.swift
         optional: true
     dependencies:
@@ -82,6 +89,7 @@ targets:
     platform: iOS
     sources:
       - path: Sources/iOS
+      - path: Resources/Localization/iOS/InfoPlist.xcstrings
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa
@@ -97,6 +105,7 @@ targets:
     platform: macOS
     sources:
       - path: Sources/macOS
+      - path: Resources/Localization/macOS/InfoPlist.xcstrings
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa

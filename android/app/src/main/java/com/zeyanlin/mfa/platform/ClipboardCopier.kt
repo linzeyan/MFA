@@ -9,6 +9,7 @@ import android.os.PersistableBundle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.zeyanlin.mfa.R
 
 /**
  * Copying a code, and clearing it again (spec §4).
@@ -32,7 +33,7 @@ class ClipboardCopier(
 
     /** Returns whether the code will really be cleared. */
     fun copy(code: String, clearAfterSeconds: Int): Boolean {
-        val clip = ClipData.newPlainText("Verification code", code).apply {
+        val clip = ClipData.newPlainText(context.getString(R.string.clipboard_label), code).apply {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 description.extras = PersistableBundle().apply {
                     putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
