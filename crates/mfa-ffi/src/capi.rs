@@ -268,6 +268,10 @@ fn dispatch(request: Request) -> crate::error::Result<Value> {
             let p: RenameParams = take(params)?;
             value(vault.rename(p.id, p.issuer, p.account, p.now_ms)?)
         }
+        "set_totp" => {
+            let p: SetTotpParams = take(params)?;
+            value(vault.set_totp(p.id, p.algorithm, p.digits, p.period, p.now_ms)?)
+        }
         "delete" => {
             let p: IdAtParams = take(params)?;
             value(vault.delete(p.id, p.now_ms)?)
@@ -479,6 +483,14 @@ struct RenameParams {
     #[serde(default)]
     issuer: Option<String>,
     account: String,
+    now_ms: i64,
+}
+#[derive(Deserialize)]
+struct SetTotpParams {
+    id: String,
+    algorithm: String,
+    digits: u8,
+    period: u32,
     now_ms: i64,
 }
 #[derive(Deserialize)]

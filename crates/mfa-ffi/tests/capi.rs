@@ -70,6 +70,41 @@ fn a_whole_session_goes_through_json() {
     assert_eq!(again, accounts);
 }
 
+/// The Windows shell edits an account's parameters through this bus too.
+#[test]
+fn set_totp_goes_through_json_and_refuses_bad_values() {
+    let (handle, _) = open_vault();
+    let id = ok(json!({
+        "method": "add_uri", "handle": handle,
+        "params": {"uri": URI, "now_ms": T0}
+    }));
+
+    ok(json!({
+        "method": "set_totp", "handle": handle,
+        "params": {"id": id, "algorithm": "SHA512", "digits": 8, "period": 60, "now_ms": T0 + 1}
+    }));
+    let account = &ok(json!({
+        "method": "accounts", "handle": handle,
+        "params": {"now_secs": 59}
+    }))[0];
+    assert_eq!(
+        (
+            &account["algorithm"],
+            &account["digits"],
+            &account["period"]
+        ),
+        (&json!("SHA512"), &json!(8), &json!(60))
+    );
+
+    assert_eq!(
+        error_kind(json!({
+            "method": "set_totp", "handle": handle,
+            "params": {"id": id, "algorithm": "SHA1", "digits": 12, "period": 30, "now_ms": T0 + 2}
+        })),
+        "BadAccount"
+    );
+}
+
 #[test]
 fn a_handle_can_be_closed_and_is_then_refused() {
     let (handle, _) = open_vault();

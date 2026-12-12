@@ -114,6 +114,47 @@ fn the_ui_can_ask_before_adding_a_duplicate() {
     assert_eq!(vault.duplicate_of_uri(URI.to_owned()).unwrap(), Some(id));
 }
 
+/// RFC 6238 appendix B: the SHA-1 seed "12345678901234567890" gives
+/// 94287082 at T = 59 with eight digits. An account that a site described
+/// wrongly has to be fixable in place, without re-entering the secret.
+#[test]
+fn changing_digits_and_algorithm_changes_the_code_and_nothing_else() {
+    let (vault, _) = opened();
+    let id = vault
+        .add_uri(
+            "otpauth://totp/Site:dave?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Site"
+                .to_owned(),
+            T0,
+        )
+        .unwrap();
+    assert_eq!(vault.code(id.clone(), 59).unwrap(), "287082");
+
+    vault
+        .set_totp(id.clone(), "SHA1".to_owned(), 8, 30, T0 + 1_000)
+        .unwrap();
+    assert_eq!(vault.code(id.clone(), 59).unwrap(), "94287082");
+    let account = &vault.accounts(59).unwrap()[0];
+    assert_eq!(
+        (account.digits, account.display_name.as_str()),
+        (8, "Site (dave)")
+    );
+
+    vault
+        .set_totp(id.clone(), "sha-256".to_owned(), 8, 30, T0 + 2_000)
+        .unwrap();
+    assert_eq!(vault.accounts(59).unwrap()[0].algorithm, "SHA256");
+
+    for (algorithm, digits, period) in [("MD5", 8, 30), ("SHA1", 3, 30), ("SHA1", 6, 0)] {
+        let refused = vault.set_totp(id.clone(), algorithm.to_owned(), digits, period, T0 + 3_000);
+        assert_eq!(refused.unwrap_err().kind(), ErrorKind::BadAccount);
+    }
+    let account = &vault.accounts(59).unwrap()[0];
+    assert_eq!(
+        (account.algorithm.as_str(), account.digits, account.period),
+        ("SHA256", 8, 30)
+    );
+}
+
 #[test]
 fn editing_searching_and_reordering() {
     let (vault, _) = opened();

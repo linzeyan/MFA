@@ -176,6 +176,27 @@ impl VaultHandle {
         })?)
     }
 
+    /// Changes how an account's codes are generated. The secret stays as it
+    /// is; values no code can be generated with are refused and change nothing.
+    pub fn set_totp(
+        &self,
+        id: String,
+        algorithm: String,
+        digits: u8,
+        period: u32,
+        now_ms: i64,
+    ) -> Result<()> {
+        use core::str::FromStr as _;
+        use mfa_core::totp::{Algorithm, TotpParams};
+
+        let id = parse_id(&id)?;
+        let params = TotpParams::new(Algorithm::from_str(&algorithm)?, digits, period)?;
+        let mut state = self.lock();
+        Ok(state
+            .vault
+            .update(id, now_ms, |account| account.totp = params)?)
+    }
+
     /// Deletes an account.
     ///
     /// A tombstone stays behind so that the next sync does not bring it back
