@@ -8,21 +8,34 @@
         <StackPanel Padding="16" Spacing="16" MaxWidth="560">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Content="&#xE72B;" FontFamily="Segoe Fluent Icons"
-                        AutomationProperties.Name="Back" Click="OnBackClick" />
-                <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
+                        x:Uid="Settings_Back" Click="OnBackClick" />
+                <TextBlock x:Uid="Settings_Title" Style="{StaticResource TitleTextBlockStyle}" />
+            </StackPanel>
+
+            <!-- Language -->
+            <StackPanel Spacing="8">
+                <TextBlock x:Uid="Settings_LanguageHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <ComboBox x:Name="LanguageBox" x:Uid="Settings_LanguageBox"
+                          SelectionChanged="OnLanguageChanged">
+                    <ComboBoxItem x:Uid="Settings_LanguageFollow" />
+                    <ComboBoxItem Content="English" />
+                    <ComboBoxItem Content="正體中文" />
+                </ComboBox>
+                <InfoBar x:Name="LanguageRestart" x:Uid="Settings_LanguageRestart"
+                         IsOpen="False" IsClosable="False" Severity="Informational" />
             </StackPanel>
 
             <!-- Lock -->
             <StackPanel Spacing="8">
-                <TextBlock Text="Lock" Style="{StaticResource SubtitleTextBlockStyle}" />
-                <ToggleSwitch x:Name="LockToggle" Header="Lock MFA"
+                <TextBlock x:Uid="Settings_LockHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <ToggleSwitch x:Name="LockToggle" x:Uid="Settings_LockToggle"
                               Toggled="OnLockToggled" />
-                <ComboBox x:Name="TimeoutBox" Header="Lock after"
+                <ComboBox x:Name="TimeoutBox" x:Uid="Settings_TimeoutBox"
                           SelectionChanged="OnTimeoutChanged">
-                    <x:String>Immediately</x:String>
-                    <x:String>30 seconds</x:String>
-                    <x:String>1 minute</x:String>
-                    <x:String>5 minutes</x:String>
+                    <ComboBoxItem x:Uid="Settings_Timeout0" />
+                    <ComboBoxItem x:Uid="Settings_Timeout1" />
+                    <ComboBoxItem x:Uid="Settings_Timeout2" />
+                    <ComboBoxItem x:Uid="Settings_Timeout3" />
                 </ComboBox>
                 <TextBlock x:Name="LockNote" TextWrapping="Wrap"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -30,57 +43,54 @@
 
             <!-- List -->
             <StackPanel Spacing="8">
-                <TextBlock Text="List" Style="{StaticResource SubtitleTextBlockStyle}" />
-                <ComboBox x:Name="ClipboardBox" Header="Clear the clipboard after"
+                <TextBlock x:Uid="Settings_ListHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <ComboBox x:Name="ClipboardBox" x:Uid="Settings_ClipboardBox"
                           SelectionChanged="OnClipboardChanged">
-                    <x:String>15 seconds</x:String>
-                    <x:String>30 seconds</x:String>
-                    <x:String>1 minute</x:String>
+                    <ComboBoxItem x:Uid="Settings_Clip0" />
+                    <ComboBoxItem x:Uid="Settings_Clip1" />
+                    <ComboBoxItem x:Uid="Settings_Clip2" />
                 </ComboBox>
-                <ComboBox x:Name="SortBox" Header="Order" SelectionChanged="OnSortChanged">
-                    <x:String>As I arranged them</x:String>
-                    <x:String>By service name</x:String>
+                <ComboBox x:Name="SortBox" x:Uid="Settings_SortBox" SelectionChanged="OnSortChanged">
+                    <ComboBoxItem x:Uid="Settings_SortManual" />
+                    <ComboBoxItem x:Uid="Settings_SortName" />
                 </ComboBox>
-                <TextBlock TextWrapping="Wrap"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           Text="MFA clears the clipboard itself, so it only happens while MFA is still running. The code is kept out of clipboard history either way." />
+                <TextBlock x:Uid="Settings_ClipboardNote" TextWrapping="Wrap"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
 
             <!-- Sync -->
             <StackPanel Spacing="8">
-                <TextBlock Text="Sync" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock x:Uid="Settings_SyncHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
                 <StackPanel x:Name="SyncSetup" Spacing="8">
-                    <Button Content="Start syncing from this machine" Click="OnCreateSyncSetClick" />
-                    <Button Content="Join a sync set already running" Click="OnJoinClick" />
+                    <Button x:Uid="Settings_StartSync" Click="OnCreateSyncSetClick" />
+                    <Button x:Uid="Settings_JoinSync" Click="OnJoinClick" />
                 </StackPanel>
                 <ListView x:Name="Targets" SelectionMode="None" IsItemClickEnabled="True"
                           ItemClick="OnTargetClick" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Add a target…" Click="OnAddTargetClick" />
-                    <Button x:Name="PublishButton" Content="Publish the key file…"
+                    <Button x:Uid="Settings_AddTarget" Click="OnAddTargetClick" />
+                    <Button x:Name="PublishButton" x:Uid="Settings_Publish"
                             Click="OnPublishClick" />
                 </StackPanel>
-                <TextBlock TextWrapping="Wrap"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           Text="Your accounts are encrypted before they leave this machine, so no target can read them. Tokens stay on this machine and are not synced." />
+                <TextBlock x:Uid="Settings_SyncNote" TextWrapping="Wrap"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
 
             <!-- Backup -->
             <StackPanel Spacing="8">
-                <TextBlock Text="Backup" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock x:Uid="Settings_BackupHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Export…" Click="OnExportClick" />
-                    <Button Content="Import…" Click="OnImportClick" />
+                    <Button x:Uid="Settings_Export" Click="OnExportClick" />
+                    <Button x:Uid="Settings_Import" Click="OnImportClick" />
                 </StackPanel>
-                <TextBlock TextWrapping="Wrap"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           Text="One password protects the backup file and the key file on every sync target. Make it long: MFA cannot recover it for you." />
+                <TextBlock x:Uid="Settings_BackupNote" TextWrapping="Wrap"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
 
             <!-- Reset -->
             <StackPanel Spacing="8">
-                <TextBlock Text="Reset" Style="{StaticResource SubtitleTextBlockStyle}" />
-                <Button Content="Delete everything on this machine…" Click="OnResetClick" />
+                <TextBlock x:Uid="Settings_ResetHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <Button x:Uid="Settings_ResetButton" Click="OnResetClick" />
                 <TextBlock x:Name="VersionLabel"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>

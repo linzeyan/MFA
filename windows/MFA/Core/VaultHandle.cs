@@ -77,6 +77,9 @@ internal sealed class VaultHandle : IDisposable
     internal void Rename(string id, string? issuer, string account, long nowMs) =>
         Invoke("rename", new { id, issuer, account, now_ms = nowMs });
 
+    internal void SetTotp(string id, string algorithm, byte digits, uint period, long nowMs) =>
+        Invoke("set_totp", new { id, algorithm, digits, period, now_ms = nowMs });
+
     internal void Delete(string id, long nowMs) =>
         Invoke("delete", new { id, now_ms = nowMs });
 

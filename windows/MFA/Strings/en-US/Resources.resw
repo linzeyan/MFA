@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CommonCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CommonDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="CommonDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="CommonSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="CommonAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="CommonContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="CommonOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="CommonRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>{0} seconds</value>
+  </data>
+  <data name="FieldService" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="FieldAccount" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="FieldNote" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="FieldSecret" xml:space="preserve">
+    <value>Setup key</value>
+  </data>
+  <data name="FieldAlgorithm" xml:space="preserve">
+    <value>Algorithm</value>
+  </data>
+  <data name="FieldDigits" xml:space="preserve">
+    <value>Digits</value>
+  </data>
+  <data name="FieldPeriod" xml:space="preserve">
+    <value>Changes every</value>
+  </data>
+  <data name="NeedName" xml:space="preserve">
+    <value>Give the account a service name or an account name, so you can tell it apart later.</value>
+  </data>
+  <data name="Main_LockedTitle.Text" xml:space="preserve">
+    <value>MFA is locked</value>
+  </data>
+  <data name="Main_UnlockButton.Content" xml:space="preserve">
+    <value>Unlock</value>
+  </data>
+  <data name="Main_SetupTagline.Text" xml:space="preserve">
+    <value>Your verification codes, encrypted on this machine.</value>
+  </data>
+  <data name="Main_StartFresh.Content" xml:space="preserve">
+    <value>Start fresh</value>
+  </data>
+  <data name="Main_Restore.Content" xml:space="preserve">
+    <value>Restore from a backup</value>
+  </data>
+  <data name="HelloUnlock" xml:space="preserve">
+    <value>Unlock your verification codes</value>
+  </data>
+  <data name="HelloUnavailable" xml:space="preserve">
+    <value>Windows Hello is not set up on this machine, so MFA cannot verify who you are. Set up Hello, or turn the lock off from another device that syncs.</value>
+  </data>
+  <data name="HelloFailed" xml:space="preserve">
+    <value>Windows could not verify you. Try again.</value>
+  </data>
+  <data name="List_AddButton.Label" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="List_SyncButton.Label" xml:space="preserve">
+    <value>Sync</value>
+  </data>
+  <data name="List_SettingsButton.Label" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="List_LockButton.Label" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="List_SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="List_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="RowSpoken" xml:space="preserve">
+    <value>{0}, code {1}</value>
+  </data>
+  <data name="EmptyNoMatchTitle" xml:space="preserve">
+    <value>Nothing matches</value>
+  </data>
+  <data name="EmptyNoMatchBody" xml:space="preserve">
+    <value>Try a different search.</value>
+  </data>
+  <data name="EmptyTitle" xml:space="preserve">
+    <value>No accounts yet</value>
+  </data>
+  <data name="EmptyBody" xml:space="preserve">
+    <value>Add your first account by pasting the setup link, or reading the QR code from a picture.</value>
+  </data>
+  <data name="StatusSyncing" xml:space="preserve">
+    <value>Syncing…</value>
+  </data>
+  <data name="MenuCopyCode" xml:space="preserve">
+    <value>Copy code</value>
+  </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>Edit…</value>
+  </data>
+  <data name="MenuShowLink" xml:space="preserve">
+    <value>Show the setup link…</value>
+  </data>
+  <data name="MenuDelete" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="HelloShowSecret" xml:space="preserve">
+    <value>Show the secret key for {0}</value>
+  </data>
+  <data name="MoveTitle" xml:space="preserve">
+    <value>Move “{0}”</value>
+  </data>
+  <data name="MoveBody" xml:space="preserve">
+    <value>This link contains the secret key for this account. Anyone who reads it can generate your codes.</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>Delete “{0}”?</value>
+  </data>
+  <data name="DeleteBody" xml:space="preserve">
+    <value>You will not be able to sign in to this account with MFA again unless you add it back. Check you can still get in another way first.</value>
+  </data>
+  <data name="AddTitle" xml:space="preserve">
+    <value>Add account</value>
+  </data>
+  <data name="AddFromPicture" xml:space="preserve">
+    <value>Read a QR code from a picture…</value>
+  </data>
+  <data name="AddPaste" xml:space="preserve">
+    <value>Or paste the setup link:</value>
+  </data>
+  <data name="AddFromLink" xml:space="preserve">
+    <value>Add from link</value>
+  </data>
+  <data name="AddManualHelp" xml:space="preserve">
+    <value>Or type the key by hand. Almost every site uses SHA1, 6 digits and 30 seconds — only change those if told to.</value>
+  </data>
+  <data name="AddNoQr" xml:space="preserve">
+    <value>That picture does not contain a QR code MFA can read.</value>
+  </data>
+  <data name="EditTitle" xml:space="preserve">
+    <value>Edit account</value>
+  </data>
+  <data name="EditTotpHelp" xml:space="preserve">
+    <value>Only change these if the codes here do not match what the site expects.</value>
+  </data>
+  <data name="ErrCreateVault" xml:space="preserve">
+    <value>Could not create your vault</value>
+  </data>
+  <data name="ErrOpenVault" xml:space="preserve">
+    <value>Could not open your vault</value>
+  </data>
+  <data name="VaultForeignTitle" xml:space="preserve">
+    <value>This vault cannot be opened</value>
+  </data>
+  <data name="VaultForeignBody" xml:space="preserve">
+    <value>Its key was protected for the Windows user that created it, and this is not that user. Restore from an encrypted backup or a sync target to get your accounts back.</value>
+  </data>
+  <data name="ErrReadAccounts" xml:space="preserve">
+    <value>Could not read your accounts</value>
+  </data>
+  <data name="ErrAdd" xml:space="preserve">
+    <value>Could not add that account</value>
+  </data>
+  <data name="StatusAdded" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="StatusDuplicate" xml:space="preserve">
+    <value>You already had that account</value>
+  </data>
+  <data name="ErrDelete" xml:space="preserve">
+    <value>Could not delete that account</value>
+  </data>
+  <data name="ErrSaveNote" xml:space="preserve">
+    <value>Could not save the note</value>
+  </data>
+  <data name="ErrRename" xml:space="preserve">
+    <value>Could not rename that account</value>
+  </data>
+  <data name="ErrSetTotp" xml:space="preserve">
+    <value>Could not change the code settings</value>
+  </data>
+  <data name="ErrReorder" xml:space="preserve">
+    <value>Could not reorder</value>
+  </data>
+  <data name="StatusCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="ErrReadAccount" xml:space="preserve">
+    <value>Could not read that account</value>
+  </data>
+  <data name="ErrSaveLock" xml:space="preserve">
+    <value>Could not save the lock settings</value>
+  </data>
+  <data name="ErrSavePrefs" xml:space="preserve">
+    <value>Could not save your settings</value>
+  </data>
+  <data name="ErrSaveTarget" xml:space="preserve">
+    <value>Could not save that sync target</value>
+  </data>
+  <data name="ErrRemoveTarget" xml:space="preserve">
+    <value>Could not remove that sync target</value>
+  </data>
+  <data name="ErrExport" xml:space="preserve">
+    <value>Could not export</value>
+  </data>
+  <data name="ErrImport" xml:space="preserve">
+    <value>Could not import</value>
+  </data>
+  <data name="BackupNothingNew" xml:space="preserve">
+    <value>Nothing new in that backup</value>
+  </data>
+  <data name="BackupRestoredOne" xml:space="preserve">
+    <value>Restored {0} account</value>
+  </data>
+  <data name="BackupRestoredMany" xml:space="preserve">
+    <value>Restored {0} accounts</value>
+  </data>
+  <data name="ImportedOne" xml:space="preserve">
+    <value>Imported {0} account</value>
+  </data>
+  <data name="ImportedMany" xml:space="preserve">
+    <value>Imported {0} accounts</value>
+  </data>
+  <data name="ImportPartialTitle" xml:space="preserve">
+    <value>Imported {0}, skipped {1}</value>
+  </data>
+  <data name="SyncNotSetTitle" xml:space="preserve">
+    <value>Sync is not set up</value>
+  </data>
+  <data name="SyncNotSetBody" xml:space="preserve">
+    <value>Add a sync target in Settings first.</value>
+  </data>
+  <data name="SyncProblemTitle" xml:space="preserve">
+    <value>Sync had a problem</value>
+  </data>
+  <data name="SyncFailedTitle" xml:space="preserve">
+    <value>Sync failed</value>
+  </data>
+  <data name="ErrSetupSync" xml:space="preserve">
+    <value>Could not set up sync</value>
+  </data>
+  <data name="StatusSyncSetUp" xml:space="preserve">
+    <value>Sync set up on this device</value>
+  </data>
+  <data name="VaultNotOpen" xml:space="preserve">
+    <value>The vault is not open.</value>
+  </data>
+  <data name="SyncNotSetHere" xml:space="preserve">
+    <value>Sync is not set up on this device yet.</value>
+  </data>
+  <data name="StatusKeyPublished" xml:space="preserve">
+    <value>Key file published</value>
+  </data>
+  <data name="NoKeyFile" xml:space="preserve">
+    <value>No key file was found. Publish one from the device that already syncs.</value>
+  </data>
+  <data name="StatusJoined" xml:space="preserve">
+    <value>This device has joined</value>
+  </data>
+  <data name="SummaryUpToDate" xml:space="preserve">
+    <value>Already up to date</value>
+  </data>
+  <data name="SummaryAdded" xml:space="preserve">
+    <value>{0} added</value>
+  </data>
+  <data name="SummaryUpdated" xml:space="preserve">
+    <value>{0} updated</value>
+  </data>
+  <data name="SummaryRemoved" xml:space="preserve">
+    <value>{0} removed</value>
+  </data>
+  <data name="SummaryMergedOne" xml:space="preserve">
+    <value>{0} duplicate merged</value>
+  </data>
+  <data name="SummaryMergedMany" xml:space="preserve">
+    <value>{0} duplicates merged</value>
+  </data>
+  <data name="SummarySynced" xml:space="preserve">
+    <value>Synced</value>
+  </data>
+  <data name="SummarySyncedWith" xml:space="preserve">
+    <value>Synced: {0}</value>
+  </data>
+  <data name="SummarySeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="SyncLabel" xml:space="preserve">
+    <value>sync</value>
+  </data>
+  <data name="SyncRaced" xml:space="preserve">
+    <value>Another device kept writing first. It will try again on the next sync.</value>
+  </data>
+  <data name="SyncFolderGone" xml:space="preserve">
+    <value>the folder is no longer there; choose it again</value>
+  </data>
+  <data name="SyncNoToken" xml:space="preserve">
+    <value>no token is saved for “{0}”; add it again in Settings</value>
+  </data>
+  <data name="HttpNoEtag" xml:space="preserve">
+    <value>the server's response had no ETag</value>
+  </data>
+  <data name="HttpNotUrl" xml:space="preserve">
+    <value>“{0}” is not a URL</value>
+  </data>
+  <data name="HttpEmpty" xml:space="preserve">
+    <value>the file came back empty</value>
+  </data>
+  <data name="HttpEncoding" xml:space="preserve">
+    <value>the file came back in an unexpected encoding</value>
+  </data>
+  <data name="HttpNeedRepo" xml:space="preserve">
+    <value>expected owner/repo or owner/repo/branch</value>
+  </data>
+  <data name="HttpNeedProject" xml:space="preserve">
+    <value>expected a project id, optionally /branch</value>
+  </data>
+  <data name="HttpAnswered" xml:space="preserve">
+    <value>the server answered {0}</value>
+  </data>
+  <data name="Settings_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Settings_Title.Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_LanguageHeading.Text" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_LanguageBox.Header" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_LanguageFollow.Content" xml:space="preserve">
+    <value>Follow system</value>
+  </data>
+  <data name="Settings_LanguageRestart.Message" xml:space="preserve">
+    <value>Restart MFA to apply the language</value>
+  </data>
+  <data name="Settings_LockHeading.Text" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="Settings_LockToggle.Header" xml:space="preserve">
+    <value>Lock MFA</value>
+  </data>
+  <data name="Settings_TimeoutBox.Header" xml:space="preserve">
+    <value>Lock after</value>
+  </data>
+  <data name="Settings_Timeout0.Content" xml:space="preserve">
+    <value>Immediately</value>
+  </data>
+  <data name="Settings_Timeout1.Content" xml:space="preserve">
+    <value>30 seconds</value>
+  </data>
+  <data name="Settings_Timeout2.Content" xml:space="preserve">
+    <value>1 minute</value>
+  </data>
+  <data name="Settings_Timeout3.Content" xml:space="preserve">
+    <value>5 minutes</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>MFA asks Windows Hello, which falls back to your account password, so you always have a way in.</value>
+  </data>
+  <data name="Settings_ListHeading.Text" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="Settings_ClipboardBox.Header" xml:space="preserve">
+    <value>Clear the clipboard after</value>
+  </data>
+  <data name="Settings_Clip0.Content" xml:space="preserve">
+    <value>15 seconds</value>
+  </data>
+  <data name="Settings_Clip1.Content" xml:space="preserve">
+    <value>30 seconds</value>
+  </data>
+  <data name="Settings_Clip2.Content" xml:space="preserve">
+    <value>1 minute</value>
+  </data>
+  <data name="Settings_SortBox.Header" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="Settings_SortManual.Content" xml:space="preserve">
+    <value>As I arranged them</value>
+  </data>
+  <data name="Settings_SortName.Content" xml:space="preserve">
+    <value>By service name</value>
+  </data>
+  <data name="Settings_ClipboardNote.Text" xml:space="preserve">
+    <value>MFA clears the clipboard itself, so it only happens while MFA is still running. The code is kept out of clipboard history either way.</value>
+  </data>
+  <data name="Settings_SyncHeading.Text" xml:space="preserve">
+    <value>Sync</value>
+  </data>
+  <data name="Settings_StartSync.Content" xml:space="preserve">
+    <value>Start syncing from this machine</value>
+  </data>
+  <data name="Settings_JoinSync.Content" xml:space="preserve">
+    <value>Join a sync set already running</value>
+  </data>
+  <data name="Settings_AddTarget.Content" xml:space="preserve">
+    <value>Add a target…</value>
+  </data>
+  <data name="Settings_Publish.Content" xml:space="preserve">
+    <value>Publish the key file…</value>
+  </data>
+  <data name="Settings_SyncNote.Text" xml:space="preserve">
+    <value>Your accounts are encrypted before they leave this machine, so no target can read them. Tokens stay on this machine and are not synced.</value>
+  </data>
+  <data name="Settings_BackupHeading.Text" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Settings_Export.Content" xml:space="preserve">
+    <value>Export…</value>
+  </data>
+  <data name="Settings_Import.Content" xml:space="preserve">
+    <value>Import…</value>
+  </data>
+  <data name="Settings_BackupNote.Text" xml:space="preserve">
+    <value>One password protects the backup file and the key file on every sync target. Make it long: MFA cannot recover it for you.</value>
+  </data>
+  <data name="Settings_ResetHeading.Text" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Settings_ResetButton.Content" xml:space="preserve">
+    <value>Delete everything on this machine…</value>
+  </data>
+  <data name="TargetOff" xml:space="preserve">
+    <value> (off)</value>
+  </data>
+  <data name="KindFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="KindGitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="KindGitLab" xml:space="preserve">
+    <value>GitLab</value>
+  </data>
+  <data name="KindServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="TargetKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="TargetName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="TargetWhere" xml:space="preserve">
+    <value>Where</value>
+  </data>
+  <data name="TargetWherePlaceholder" xml:space="preserve">
+    <value>https://mfa.example.com, owner/repo/branch, project-id/branch, or a folder path</value>
+  </data>
+  <data name="TargetToken" xml:space="preserve">
+    <value>Token (left blank to keep the saved one)</value>
+  </data>
+  <data name="TargetEnabled" xml:space="preserve">
+    <value>Use this target</value>
+  </data>
+  <data name="TargetAddTitle" xml:space="preserve">
+    <value>Add a target</value>
+  </data>
+  <data name="PasswordField" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="PasswordAgain" xml:space="preserve">
+    <value>Password again</value>
+  </data>
+  <data name="PasswordMin" xml:space="preserve">
+    <value>At least {0} characters.</value>
+  </data>
+  <data name="PasswordMismatch" xml:space="preserve">
+    <value>The two do not match.</value>
+  </data>
+  <data name="JoinTitle" xml:space="preserve">
+    <value>Join a sync set</value>
+  </data>
+  <data name="JoinBody" xml:space="preserve">
+    <value>The same password you use for encrypted backups. MFA will look for the key file on the targets you have set up.</value>
+  </data>
+  <data name="ErrJoin" xml:space="preserve">
+    <value>Could not join</value>
+  </data>
+  <data name="PublishTitle" xml:space="preserve">
+    <value>Publish the key file</value>
+  </data>
+  <data name="PublishBody" xml:space="preserve">
+    <value>Choose a long one: this single password protects your backups and the key file on every sync target.</value>
+  </data>
+  <data name="ErrPublish" xml:space="preserve">
+    <value>Could not publish</value>
+  </data>
+  <data name="HelloExport" xml:space="preserve">
+    <value>Export a backup of your accounts</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Export a backup</value>
+  </data>
+  <data name="ExportBody" xml:space="preserve">
+    <value>At least 8 characters, and worth making longer. MFA cannot recover it for you.</value>
+  </data>
+  <data name="BackupFileType" xml:space="preserve">
+    <value>MFA backup</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Import a backup</value>
+  </data>
+  <data name="ImportBody" xml:space="preserve">
+    <value>Importing merges: accounts already here are kept, and a wrong password changes nothing.</value>
+  </data>
+  <data name="ResetTitle" xml:space="preserve">
+    <value>Delete everything on this machine?</value>
+  </data>
+  <data name="ResetBody" xml:space="preserve">
+    <value>Your accounts will be gone from this machine and cannot be recovered from it. Make sure you have a backup, or that another device has them.</value>
+  </data>
+</root>

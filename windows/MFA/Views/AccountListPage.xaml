@@ -14,15 +14,15 @@
         </Grid.RowDefinitions>
 
         <CommandBar Grid.Row="0" DefaultLabelPosition="Right" HorizontalAlignment="Left">
-            <AppBarButton Icon="Add" Label="Add" Click="OnAddClick" />
-            <AppBarButton x:Name="SyncButton" Icon="Sync" Label="Sync" Click="OnSyncClick" />
-            <AppBarButton Icon="Setting" Label="Settings" Click="OnSettingsClick" />
-            <AppBarButton Icon="Permissions" Label="Lock" Click="OnLockClick" />
+            <AppBarButton x:Uid="List_AddButton" Icon="Add" Click="OnAddClick" />
+            <AppBarButton x:Name="SyncButton" x:Uid="List_SyncButton" Icon="Sync" Click="OnSyncClick" />
+            <AppBarButton x:Uid="List_SettingsButton" Icon="Setting" Click="OnSettingsClick" />
+            <AppBarButton x:Uid="List_LockButton" Icon="Permissions" Click="OnLockClick" />
         </CommandBar>
 
         <TextBox Grid.Row="1"
                  x:Name="SearchBox"
-                 PlaceholderText="Search"
+                 x:Uid="List_SearchBox"
                  TextChanged="OnSearchChanged" />
 
         <ListView Grid.Row="2"
@@ -65,7 +65,7 @@
                                 VerticalAlignment="Center"
                                 Content="&#xE712;"
                                 FontFamily="Segoe Fluent Icons"
-                                AutomationProperties.Name="More"
+                                x:Uid="List_MoreButton"
                                 Tag="{x:Bind Id}"
                                 Click="OnMoreClick" />
                     </Grid>

@@ -111,7 +111,7 @@ internal sealed class AppModel : INotifyPropertyChanged
     }
 
     /// <summary>First run: make a key, store it, and write an empty vault.</summary>
-    internal void CreateVault() => Report("Could not create your vault", () =>
+    internal void CreateVault() => Report(Strings.Get("ErrCreateVault"), () =>
     {
         var key = Mfa.GenerateDataKey();
         // Store the key before sealing anything with it: the other order
@@ -150,7 +150,7 @@ internal sealed class AppModel : INotifyPropertyChanged
         }
     }
 
-    private void OpenVault() => Report("Could not open your vault", () =>
+    private void OpenVault() => Report(Strings.Get("ErrOpenVault"), () =>
     {
         var key = ProtectedSecrets.Load(ProtectedSecrets.VaultKeyName);
         if (key is null)
@@ -159,10 +159,8 @@ internal sealed class AppModel : INotifyPropertyChanged
             // Windows account, or a copied profile. The ciphertext is useless
             // now, and saying so beats an unexplained failure.
             PendingNotice = new Notice(
-                "This vault cannot be opened",
-                "Its key was protected for the Windows account that created it, and this is " +
-                "not that account. Restore from an encrypted backup or a sync target to get " +
-                "your accounts back.");
+                Strings.Get("VaultForeignTitle"),
+                Strings.Get("VaultForeignBody"));
             Current = Phase.NeedsSetup;
             return;
         }
@@ -229,7 +227,7 @@ internal sealed class AppModel : INotifyPropertyChanged
         }
         catch (MfaException exception)
         {
-            PendingNotice = new Notice("Could not read your accounts", exception.Message);
+            PendingNotice = new Notice(Strings.Get("ErrReadAccounts"), exception.Message);
         }
     }
 
@@ -261,38 +259,42 @@ internal sealed class AppModel : INotifyPropertyChanged
         }
         catch (MfaException exception)
         {
-            PendingNotice = new Notice("Could not add that account", exception.Message);
+            PendingNotice = new Notice(Strings.Get("ErrAdd"), exception.Message);
             return false;
         }
 
-        Mutate("Could not add that account", vault => vault.AddUri(uri, NowMs));
-        Show(existing is null ? "Added" : "You already had that account");
+        Mutate(Strings.Get("ErrAdd"), vault => vault.AddUri(uri, NowMs));
+        Show(Strings.Get(existing is null ? "StatusAdded" : "StatusDuplicate"));
         return existing is null;
     }
 
     internal void Add(AccountDraft draft)
     {
-        Mutate("Could not add that account", vault => vault.AddManual(draft, NowMs));
-        Show("Added");
+        Mutate(Strings.Get("ErrAdd"), vault => vault.AddManual(draft, NowMs));
+        Show(Strings.Get("StatusAdded"));
     }
 
     internal void Delete(string id) =>
-        Mutate("Could not delete that account", vault => vault.Delete(id, NowMs));
+        Mutate(Strings.Get("ErrDelete"), vault => vault.Delete(id, NowMs));
 
     internal void SetNote(string id, string? note) =>
-        Mutate("Could not save the note", vault => vault.SetNote(id, note, NowMs));
+        Mutate(Strings.Get("ErrSaveNote"), vault => vault.SetNote(id, note, NowMs));
 
     internal void Rename(string id, string? issuer, string account) =>
-        Mutate("Could not rename that account", vault => vault.Rename(id, issuer, account, NowMs));
+        Mutate(Strings.Get("ErrRename"), vault => vault.Rename(id, issuer, account, NowMs));
+
+    internal void SetTotp(string id, string algorithm, byte digits, uint period) =>
+        Mutate(Strings.Get("ErrSetTotp"),
+               vault => vault.SetTotp(id, algorithm, digits, period, NowMs));
 
     internal void Reorder(IEnumerable<string> ids) =>
-        Mutate("Could not reorder", vault => vault.Reorder(ids, NowMs));
+        Mutate(Strings.Get("ErrReorder"), vault => vault.Reorder(ids, NowMs));
 
     internal void Copy(AccountView account)
     {
         var seconds = _vault?.Preferences().ClipboardClearSecs ?? 30;
         ClipboardCopier.Copy(account.Code, seconds);
-        Show("Copied");
+        Show(Strings.Get("StatusCopied"));
     }
 
     /// <summary>
@@ -307,7 +309,7 @@ internal sealed class AppModel : INotifyPropertyChanged
         }
         catch (MfaException exception)
         {
-            PendingNotice = new Notice("Could not read that account", exception.Message);
+            PendingNotice = new Notice(Strings.Get("ErrReadAccount"), exception.Message);
             return null;
         }
     }
@@ -319,15 +321,15 @@ internal sealed class AppModel : INotifyPropertyChanged
     internal SyncTargetView[] SyncTargets() => _vault?.SyncTargets() ?? [];
 
     internal void SetLockConfig(LockConfig config) =>
-        Mutate("Could not save the lock settings", vault => vault.SetLockConfig(config, NowMs));
+        Mutate(Strings.Get("ErrSaveLock"), vault => vault.SetLockConfig(config, NowMs));
 
     internal void SetPreferences(Preferences preferences) =>
-        Mutate("Could not save your settings", vault => vault.SetPreferences(preferences, NowMs));
+        Mutate(Strings.Get("ErrSavePrefs"), vault => vault.SetPreferences(preferences, NowMs));
 
     internal void UpsertSyncTarget(SyncTargetView target, string? token)
     {
         if (_vault is null) return;
-        Report("Could not save that sync target", () =>
+        Report(Strings.Get("ErrSaveTarget"), () =>
         {
             var id = _vault.UpsertSyncTarget(target, NowMs);
             _store.Write(_vault.Seal());
@@ -338,7 +340,7 @@ internal sealed class AppModel : INotifyPropertyChanged
 
     internal void RemoveSyncTarget(string id)
     {
-        Mutate("Could not remove that sync target", vault => vault.RemoveSyncTarget(id, NowMs));
+        Mutate(Strings.Get("ErrRemoveTarget"), vault => vault.RemoveSyncTarget(id, NowMs));
         ProtectedSecrets.DeleteToken(id);
     }
 
@@ -352,7 +354,7 @@ internal sealed class AppModel : INotifyPropertyChanged
         }
         catch (MfaException exception)
         {
-            PendingNotice = new Notice("Could not export", exception.Message);
+            PendingNotice = new Notice(Strings.Get("ErrExport"), exception.Message);
             return null;
         }
     }
@@ -368,12 +370,12 @@ internal sealed class AppModel : INotifyPropertyChanged
             _store.Write(_vault.Seal());
             Refresh();
             Show(summary.Added == 0
-                ? "Nothing new in that backup"
-                : $"Restored {summary.Added} account{(summary.Added == 1 ? "" : "s")}");
+                ? Strings.Get("BackupNothingNew")
+                : Strings.Count("BackupRestored", (int)summary.Added, summary.Added));
         }
         catch (MfaException exception)
         {
-            PendingNotice = new Notice("Could not import", exception.Message);
+            PendingNotice = new Notice(Strings.Get("ErrImport"), exception.Message);
         }
     }
 
@@ -390,21 +392,20 @@ internal sealed class AppModel : INotifyPropertyChanged
 
             if (result.Skipped.Length == 0)
             {
-                Show($"Imported {result.Summary.Added} " +
-                     $"account{(result.Summary.Added == 1 ? "" : "s")}");
+                Show(Strings.Count("Imported", (int)result.Summary.Added, result.Summary.Added));
             }
             else
             {
                 // Never silent: a user told nothing will assume everything
                 // came across and find out when they cannot log in.
                 PendingNotice = new Notice(
-                    $"Imported {result.Summary.Added}, skipped {result.Skipped.Length}",
+                    Strings.Format("ImportPartialTitle", result.Summary.Added, result.Skipped.Length),
                     string.Join("\n", result.Skipped.Select(s => $"{s.DisplayName} — {s.Reason}")));
             }
         }
         catch (MfaException exception)
         {
-            PendingNotice = new Notice("Could not import", exception.Message);
+            PendingNotice = new Notice(Strings.Get("ErrImport"), exception.Message);
         }
     }
 
@@ -417,7 +418,7 @@ internal sealed class AppModel : INotifyPropertyChanged
         var key = ProtectedSecrets.Load(ProtectedSecrets.SyncKeyName);
         if (key is null)
         {
-            PendingNotice = new Notice("Sync is not set up", "Add a sync target in Settings first.");
+            PendingNotice = new Notice(Strings.Get("SyncNotSetTitle"), Strings.Get("SyncNotSetBody"));
             return;
         }
 
@@ -430,7 +431,7 @@ internal sealed class AppModel : INotifyPropertyChanged
 
             if (result.Problems.Count > 0)
             {
-                PendingNotice = new Notice("Sync had a problem",
+                PendingNotice = new Notice(Strings.Get("SyncProblemTitle"),
                     string.Join("\n", result.Problems.Select(p => $"{p.Label}: {p.Message}")));
             }
             else
@@ -440,7 +441,7 @@ internal sealed class AppModel : INotifyPropertyChanged
         }
         catch (Exception exception)
         {
-            PendingNotice = new Notice("Sync failed", exception.Message);
+            PendingNotice = new Notice(Strings.Get("SyncFailedTitle"), exception.Message);
         }
         finally
         {
@@ -457,7 +458,7 @@ internal sealed class AppModel : INotifyPropertyChanged
     /// vault is written before the stored keys are replaced: if the write
     /// fails, nothing has changed and the user can try again.
     /// </remarks>
-    internal void CreateSyncSet() => Report("Could not set up sync", () =>
+    internal void CreateSyncSet() => Report(Strings.Get("ErrSetupSync"), () =>
     {
         if (_vault is null) return;
         var keys = Mfa.NewSetKeys();
@@ -469,20 +470,20 @@ internal sealed class AppModel : INotifyPropertyChanged
         }
         ProtectedSecrets.Store(ProtectedSecrets.SyncKeyName, keys.Sync);
         ProtectedSecrets.Store(ProtectedSecrets.CredentialKeyName, keys.Credential);
-        Show("Sync set up on this device");
+        Show(Strings.Get("StatusSyncSetUp"));
     });
 
     internal async Task<string?> PublishKeyFileAsync(string password)
     {
-        if (_vault is null) return "The vault is not open.";
+        if (_vault is null) return Strings.Get("VaultNotOpen");
         var key = ProtectedSecrets.Load(ProtectedSecrets.SyncKeyName);
         var credential = ProtectedSecrets.Load(ProtectedSecrets.CredentialKeyName);
-        if (key is null || credential is null) return "Sync is not set up on this device yet.";
+        if (key is null || credential is null) return Strings.Get("SyncNotSetHere");
 
         try
         {
             await new SyncCoordinator(_vault, key).PublishKeyFileAsync(credential, password);
-            Show("Key file published");
+            Show(Strings.Get("StatusKeyPublished"));
             return null;
         }
         catch (Exception exception)
@@ -497,7 +498,7 @@ internal sealed class AppModel : INotifyPropertyChanged
     /// </summary>
     internal async Task<string?> JoinSyncSetAsync(string password)
     {
-        if (_vault is null) return "The vault is not open.";
+        if (_vault is null) return Strings.Get("VaultNotOpen");
 
         try
         {
@@ -507,7 +508,7 @@ internal sealed class AppModel : INotifyPropertyChanged
             var keyFile = await new SyncCoordinator(_vault, placeholder).FetchKeyFileAsync();
             if (keyFile is null)
             {
-                return "No key file was found. Publish one from the device that already syncs.";
+                return Strings.Get("NoKeyFile");
             }
 
             var keys = Mfa.UnwrapSetKeys(keyFile, password);
@@ -519,7 +520,7 @@ internal sealed class AppModel : INotifyPropertyChanged
             }
             ProtectedSecrets.Store(ProtectedSecrets.SyncKeyName, keys.Sync);
             ProtectedSecrets.Store(ProtectedSecrets.CredentialKeyName, keys.Credential);
-            Show("This device has joined");
+            Show(Strings.Get("StatusJoined"));
             return null;
         }
         catch (Exception exception)
@@ -530,17 +531,19 @@ internal sealed class AppModel : INotifyPropertyChanged
 
     private static string SummaryLine(MergeSummary summary)
     {
-        if (!summary.Changed) return "Already up to date";
+        if (!summary.Changed) return Strings.Get("SummaryUpToDate");
 
         var parts = new List<string>();
-        if (summary.Added > 0) parts.Add($"{summary.Added} added");
-        if (summary.Updated > 0) parts.Add($"{summary.Updated} updated");
-        if (summary.Deleted > 0) parts.Add($"{summary.Deleted} removed");
+        if (summary.Added > 0) parts.Add(Strings.Format("SummaryAdded", summary.Added));
+        if (summary.Updated > 0) parts.Add(Strings.Format("SummaryUpdated", summary.Updated));
+        if (summary.Deleted > 0) parts.Add(Strings.Format("SummaryRemoved", summary.Deleted));
         if (summary.Deduped > 0)
         {
-            parts.Add($"{summary.Deduped} duplicate{(summary.Deduped == 1 ? "" : "s")} merged");
+            parts.Add(Strings.Count("SummaryMerged", (int)summary.Deduped, summary.Deduped));
         }
-        return parts.Count == 0 ? "Synced" : "Synced: " + string.Join(", ", parts);
+        return parts.Count == 0
+            ? Strings.Get("SummarySynced")
+            : Strings.Format("SummarySyncedWith", string.Join(Strings.Get("SummarySeparator"), parts));
     }
 
     // --- reset -----------------------------------------------------------
@@ -625,6 +628,11 @@ internal static class LocalSetting
             ? parsed : fallback;
 
     internal static void SetInt(string name, int value) => Write(name, value.ToString());
+
+    internal static string GetString(string name, string fallback) =>
+        Read().TryGetValue(name, out var value) ? value : fallback;
+
+    internal static void SetString(string name, string value) => Write(name, value);
 
     private static Dictionary<string, string> Read()
     {
