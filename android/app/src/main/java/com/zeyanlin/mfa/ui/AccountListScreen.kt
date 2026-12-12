@@ -1,6 +1,7 @@
 package com.zeyanlin.mfa.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
@@ -31,9 +33,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,12 +50,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.zeyanlin.mfa.core.AccountView
-import androidx.compose.ui.res.stringResource
 import com.zeyanlin.mfa.R
+import com.zeyanlin.mfa.core.AccountView
 
 /** The main screen: every account, its code, and how long that code has left. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,13 +107,15 @@ fun AccountListScreen(
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(state.accounts, key = { it.id }) { account ->
-                        AccountRow(
-                            account = account,
-                            onCopy = { model.copy(account) },
-                            onEdit = { editing = account },
-                            onShowQr = { onShowQr(account.id) },
-                            onDelete = { pendingDeletion = account },
-                        )
+                        SwipeToEdit(onEdit = { editing = account }) {
+                            AccountRow(
+                                account = account,
+                                onCopy = { model.copy(account) },
+                                onEdit = { editing = account },
+                                onShowQr = { onShowQr(account.id) },
+                                onDelete = { pendingDeletion = account },
+                            )
+                        }
                         HorizontalDivider()
                     }
                 }
@@ -194,6 +201,37 @@ private fun EmptyState(hasQuery: Boolean, onAdd: () -> Unit) {
                 Text(stringResource(R.string.add_account))
             }
         }
+    }
+}
+
+@Composable
+private fun SwipeToEdit(onEdit: () -> Unit, content: @Composable () -> Unit) {
+    val state = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.StartToEnd) onEdit()
+            false
+        },
+    )
+    SwipeToDismissBox(
+        state = state,
+        enableDismissFromEndToStart = false,
+        backgroundContent = {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Icon(
+                    Icons.Default.Edit,
+                    contentDescription = stringResource(R.string.menu_edit),
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+        },
+    ) {
+        Surface(color = MaterialTheme.colorScheme.surface) { content() }
     }
 }
 

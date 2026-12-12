@@ -63,8 +63,16 @@ struct AccountListView: View {
                         Divider()
                         Button("Delete…", role: .destructive) { pendingDeletion = account }
                     }
+                    .swipeActions(edge: .leading) {
+                        Button { editing = account } label: {
+                            Label { Text("Edit") } icon: { SwipeIcon(name: "pencil") }
+                        }
+                        .tint(.blue)
+                    }
                     .swipeActions(edge: .trailing) {
-                        Button("Delete", role: .destructive) { pendingDeletion = account }
+                        Button(role: .destructive) { pendingDeletion = account } label: {
+                            Label { Text("Delete") } icon: { SwipeIcon(name: "trash.fill") }
+                        }
                     }
             }
             .onMove(perform: reorder)
@@ -165,5 +173,19 @@ extension View {
                                    set: { if !$0 { item.wrappedValue = nil } })) {
             if let value = item.wrappedValue { content(value) }
         }
+    }
+}
+
+private struct SwipeIcon: View {
+    let name: String
+
+    var body: some View {
+        #if os(iOS)
+        Image(uiImage: UIImage(systemName: name,
+                               withConfiguration: UIImage.SymbolConfiguration(weight: .bold))
+            ?? UIImage())
+        #else
+        Image(systemName: name).fontWeight(.bold)
+        #endif
     }
 }
