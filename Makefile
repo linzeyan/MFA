@@ -18,7 +18,7 @@ LIB_EXT  := $(shell [ "$$(uname)" = "Darwin" ] && echo dylib || echo so)
 FFI_LIB  := target/debug/libmfa_ffi.$(LIB_EXT)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup build run server bindings test lint fmt fmt-check check fuzz fixtures clean
+.PHONY: help setup build run server bindings test lint fmt fmt-check check fuzz fixtures archive ipa clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -92,6 +92,20 @@ fuzz: ## Fuzz one parser, e.g. make fuzz TARGET=otpauth_uri SECONDS=300
 fixtures: ## Regenerate test fixtures from the reference scripts
 	python3 -I tools/ga_encode.py
 	python3 -I tools/totp_ref.py
+
+ARCHIVE := $(OUT)/apple/MFA-iOS.xcarchive
+
+archive: ## Archive a signed Release build of the iOS app
+	./scripts/build-apple.sh --release
+	cd apple && xcodegen generate
+	xcodebuild -project apple/MFA.xcodeproj -scheme MFA-iOS -configuration Release \
+		-destination 'generic/platform=iOS' -archivePath $(ARCHIVE) \
+		-allowProvisioningUpdates archive
+
+ipa: ## Export an uploadable iOS .ipa from the archive (run make archive first)
+	PATH="/usr/bin:/bin:/usr/sbin:/sbin:$$PATH" xcodebuild -exportArchive \
+		-archivePath $(ARCHIVE) -exportOptionsPlist apple/exportOptions.plist \
+		-exportPath $(OUT)/ipa -allowProvisioningUpdates
 
 clean: ## Remove build output
 	$(CARGO) clean

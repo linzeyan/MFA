@@ -33,6 +33,16 @@ struct AccountListView: View {
             #endif
         }
         .sheet(item: $editing) { EditAccountView(account: $0) }
+        #if DEBUG
+        .task {
+            try? await Task.sleep(for: .seconds(1.5))
+            switch StoreDemo.screen {
+            case "edit": editing = model.accounts.first
+            case "settings": isShowingSettings = true
+            default: break
+            }
+        }
+        #endif
         .sheet(item: $sharing) { ShowQRView(account: $0) }
         .confirmationDialog(
             "Delete “\(pendingDeletion?.displayName ?? "")”?",

@@ -55,6 +55,15 @@ final class AppModel: ObservableObject {
         do {
             let store = try VaultStore()
             self.store = store
+            #if DEBUG
+            if StoreDemo.screen != nil {
+                try? store.removeFile()
+                createVault()
+                for uri in StoreDemo.uris { add(uri: uri) }
+                status = nil
+                return
+            }
+            #endif
 
             guard store.exists else {
                 phase = .needsSetup

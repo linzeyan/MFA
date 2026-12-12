@@ -43,6 +43,7 @@ targetTemplates:
       - path: Sources/Views
       - path: Resources/Assets.xcassets
       - path: Resources/Localizable.xcstrings
+      - path: Resources/PrivacyInfo.xcprivacy
       # The generated Swift bindings are compiled into the app target rather
       # than imported as a module: UniFFI emits the error enum without
       # `public`, so from a separate module `MfaError` would be invisible and
@@ -73,6 +74,7 @@ targetTemplates:
       - path: Sources/Platform/AppLanguage.swift
       - path: Resources/Assets.xcassets
       - path: Resources/Localizable.xcstrings
+      - path: Resources/PrivacyInfo.xcprivacy
       - path: Resources/Localization/CredentialProvider/InfoPlist.xcstrings
       - path: ../build/apple/Sources/MfaCore.swift
         optional: true
