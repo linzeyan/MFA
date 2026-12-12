@@ -37,6 +37,10 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Assets\*.png" />
+  </ItemGroup>
+
   <PropertyGroup>
     <RustTarget Condition="'$(Platform)' == 'arm64'">aarch64-pc-windows-msvc</RustTarget>
     <RustTarget Condition="'$(RustTarget)' == ''">x86_64-pc-windows-msvc</RustTarget>
