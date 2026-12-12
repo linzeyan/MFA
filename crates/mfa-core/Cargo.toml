@@ -35,4 +35,4 @@ qr-image = ["dep:rqrr", "dep:image"]
 [dev-dependencies]
 image = { version = "0.25.6", default-features = false, features = ["png"] }
 proptest = "1.12.0"
-qrcode = { version = "0.14.1", features = ["image"] }
+qrcode = { version = "0.15.0", features = ["image"] }
