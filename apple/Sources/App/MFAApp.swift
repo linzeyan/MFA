@@ -19,7 +19,12 @@ struct MFAApp: App {
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active: model.enteredForeground()
+            #if os(iOS)
+            case .background: model.enteredBackground()
+            case .inactive: break
+            #else
             case .inactive, .background: model.enteredBackground()
+            #endif
             @unknown default: break
             }
         }

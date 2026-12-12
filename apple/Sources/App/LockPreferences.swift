@@ -24,8 +24,8 @@ enum LockPreferences {
 
     static var backgroundTimeout: TimeInterval {
         get {
-            let stored = UserDefaults.standard.integer(forKey: timeoutKey)
-            return stored > 0 ? TimeInterval(stored) : 30
+            let stored = UserDefaults.standard.object(forKey: timeoutKey) as? Int
+            return TimeInterval(stored ?? 30)
         }
         set { UserDefaults.standard.set(Int(newValue), forKey: timeoutKey) }
     }
