@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隱私權政策 Privacy Policy — MFA</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: #1D1A17; --muted: #5F5750; --rule: #E8E1D9; --ground: #FFFFFF; --accent: #B8300F;
+      --serif: "Noto Serif TC", "Songti TC", "Source Han Serif TC", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #F2ECE6; --muted: #B3A99F; --rule: #2E2723; --ground: #171311; --accent: #F2643A; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+    .top { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .top img { width: 44px; height: 44px; border-radius: 22.5%; }
+    h1 { margin: 0; font: 600 30px/1.3 var(--serif); }
+    .updated { color: var(--muted); margin: 0 0 32px; }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; border-top: 1px solid var(--rule); padding: 24px 0; }
+    .pair > div > :first-child { margin-top: 0; }
+    h2 { font-size: 18px; margin: 0 0 8px; }
+    p, ul { margin: 0 0 10px; text-wrap: pretty; }
+    ul { padding-left: 1.2em; }
+    [lang="en"] { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .back { margin-top: 24px; }
+    @media (max-width: 760px) {
+      .pair { grid-template-columns: 1fr; gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <img src="icon.svg" width="44" height="44" alt="">
+    <h1>隱私權政策 <span lang="en">Privacy Policy</span></h1>
+  </div>
+  <p class="updated">適用於 MFA（iOS、iPadOS、macOS、Android、Windows）。最後更新：2026 年 12 月 12 日。<br>
+    <span lang="en">Applies to MFA on iOS, iPadOS, macOS, Android and Windows. Last updated 12 December 2026.</span></p>
+
+  <div class="pair">
+    <div>
+      <h2>我們不收集任何資料</h2>
+      <p>MFA 不需要帳號，不收集、不儲存、不傳送任何可以識別你的資料。沒有廣告、分析工具、當機回報或任何追蹤。開發者看不到你的帳號、驗證碼或使用方式。</p>
+    </div>
+    <div lang="en">
+      <h2>We collect nothing</h2>
+      <p>MFA needs no account. It does not collect, store or send any data that identifies you. There are no ads, no analytics, no crash reporting and no tracking of any kind. The developer cannot see your accounts, your codes or how you use the app.</p>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h2>資料存在你的裝置上</h2>
+      <p>你加入的帳號、密鑰、備註與通行密鑰存在裝置上的保險庫，整份以 XChaCha20-Poly1305 加密。加密金鑰由系統保管：Apple 鑰匙圈、Android Keystore 或 Windows DPAPI。</p>
+    </div>
+    <div lang="en">
+      <h2>Your data stays on your device</h2>
+      <p>The accounts, secret keys, notes and passkeys you add are kept in a vault on the device, encrypted as a whole with XChaCha20-Poly1305. The encryption key is held by the operating system: the Apple Keychain, the Android Keystore or Windows DPAPI.</p>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h2>相機</h2>
+      <p>只在你掃描 QR 碼時使用。影像在裝置上解讀，不會錄製、儲存或傳送。</p>
+    </div>
+    <div lang="en">
+      <h2>Camera</h2>
+      <p>Used only while you scan a QR code. The image is read on the device and is never recorded, stored or sent.</p>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h2>Face ID、Touch ID、指紋與 Windows Hello</h2>
+      <p>驗證由作業系統處理。MFA 只會收到「成功」或「失敗」，拿不到你的生物特徵資料。</p>
+    </div>
+    <div lang="en">
+      <h2>Face ID, Touch ID, fingerprint and Windows Hello</h2>
+      <p>The operating system performs the check. MFA only learns whether it succeeded and never receives biometric data.</p>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h2>剪貼簿</h2>
+      <p>你點一下複製驗證碼時，驗證碼會放進剪貼簿，並在你設定的秒數後清除。</p>
+    </div>
+    <div lang="en">
+      <h2>Clipboard</h2>
+      <p>When you tap to copy a code, the code is placed on the clipboard and cleared after the number of seconds you chose.</p>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h2>網路連線</h2>
+      <p>MFA 只在你自己設定同步或備份目標時連上網路，而且只連到你指定的地方：</p>
+      <ul>
+        <li>雲端硬碟資料夾（例如 iCloud 雲碟、Google 雲端硬碟、OneDrive）：檔案由你的系統與該服務同步，適用該服務的隱私權政策。</li>
+        <li>GitHub 或 GitLab：使用你提供的存取權杖寫入你指定的儲存庫或專案。</li>
+        <li>自架伺服器：你自己架設的伺服器。</li>
+      </ul>
+      <p>上傳的內容在離開裝置前就已加密，這些服務都無法讀取。存取權杖只存在你的裝置上，不會同步。沒有設定同步就不會有任何網路連線。</p>
+    </div>
+    <div lang="en">
+      <h2>Network</h2>
+      <p>MFA goes online only for sync or backup targets you set up yourself, and only to the place you name:</p>
+      <ul>
+        <li>A cloud drive folder (such as iCloud Drive, Google Drive or OneDrive): your system syncs the file with that service, under that service's privacy policy.</li>
+        <li>GitHub or GitLab: MFA writes to the repository or project you name, using the access token you provide.</li>
+        <li>A self-hosted server: a server you run yourself.</li>
+      </ul>
+      <p>Everything is encrypted before it leaves the device, so none of these services can read it. Access tokens stay on your device and are not synced. Without a sync target, MFA makes no network connections at all.</p>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h2>備份檔</h2>
+      <p>匯出的備份檔以你設定的密碼加密，存到你選擇的位置。MFA 不會替你上傳，也無法找回這組密碼。</p>
+    </div>
+    <div lang="en">
+      <h2>Backup files</h2>
+      <p>An exported backup is encrypted with a password you choose and saved where you choose. MFA does not upload it for you and cannot recover the password.</p>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h2>刪除資料</h2>
+      <p>在「設定」選擇「刪除這部裝置上的所有資料」，會刪除這部裝置上的保險庫與金鑰。其他裝置、同步目標與備份檔裡的資料由你自行管理。</p>
+    </div>
+    <div lang="en">
+      <h2>Deleting your data</h2>
+      <p>Choose “Delete everything on this device” in Settings to delete the vault and its key from that device. Copies on your other devices, sync targets and backup files remain under your control.</p>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h2>聯絡</h2>
+      <p>有任何問題請到 <a href="https://github.com/linzeyan/MFA/issues">GitHub Issues</a> 回報。</p>
+    </div>
+    <div lang="en">
+      <h2>Contact</h2>
+      <p>Questions are welcome on <a href="https://github.com/linzeyan/MFA/issues">GitHub Issues</a>.</p>
+    </div>
+  </div>
+
+  <p class="back"><a href="./">← 回到首頁 <span lang="en">Back to the home page</span></a></p>
+</main>
+</body>
+</html>

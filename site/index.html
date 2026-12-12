@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MFA — 兩步驟驗證碼</title>
+  <meta name="description" content="兩步驟驗證碼 App。在你的裝置上產生，加密後才離開。支援 iPhone、iPad、Mac、Android 與 Windows。">
+  <meta property="og:title" content="MFA — 兩步驟驗證碼">
+  <meta property="og:description" content="在你的裝置上產生，加密後才離開。">
+  <meta property="og:image" content="https://linzeyan.github.io/MFA/icon-512.png">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#B8300F">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --cinnabar: #B8300F;
+      --cinnabar-deep: #8A2209;
+      --paper: #FBEEDC;
+      --ground: #FFFFFF;
+      --ink: #1D1A17;
+      --muted: #5F5750;
+      --rule: #E8E1D9;
+      --accent: #B8300F;
+      --serif: "Noto Serif TC", "Songti TC", "Source Han Serif TC", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #171311;
+        --ink: #F2ECE6;
+        --muted: #B3A99F;
+        --rule: #2E2723;
+        --accent: #F2643A;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--ink);
+      font: 17px/1.7 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    .hero {
+      background: radial-gradient(120% 140% at 30% 15%, #E2532A 0%, var(--cinnabar) 45%, var(--cinnabar-deep) 100%);
+      color: var(--paper);
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 56px;
+      align-items: center;
+      padding-top: 88px;
+      padding-bottom: 96px;
+    }
+    .seal {
+      width: min(100%, 360px);
+      aspect-ratio: 1;
+      border-radius: 22.5%;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 24px 48px -12px rgba(40, 8, 0, 0.55), 0 2px 6px rgba(40, 8, 0, 0.35);
+      height: auto;
+      justify-self: center;
+    }
+    h1 {
+      margin: 0;
+      font: 600 clamp(48px, 8vw, 80px)/1 var(--serif);
+      letter-spacing: 0.02em;
+    }
+    .lede {
+      margin: 20px 0 0;
+      font: 500 clamp(21px, 2.6vw, 26px)/1.5 var(--serif);
+      text-wrap: balance;
+    }
+    .platforms { margin: 12px 0 0; color: rgba(251, 238, 220, 0.82); }
+
+    .demo {
+      margin-top: 36px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 24px;
+      max-width: 420px;
+      border-radius: 20px;
+      background: rgba(251, 238, 220, 0.96);
+      color: #1D1A17;
+      box-shadow: 0 12px 32px -12px rgba(40, 8, 0, 0.6);
+    }
+    .demo-text { flex: 1; min-width: 0; }
+    .demo-issuer { font-weight: 600; font-size: 15px; }
+    .demo-account { font-size: 14px; color: #5F5750; }
+    .code {
+      font: 600 34px/1.2 var(--mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+    .ring { width: 40px; height: 40px; flex: none; }
+    .ring circle { fill: none; stroke-width: 4; }
+    .ring .track { stroke: rgba(29, 26, 23, 0.12); }
+    .ring .left { stroke: var(--cinnabar); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1s linear; }
+    .ring.ending .left { stroke: #8A817A; }
+    .ring text { font: 600 13px var(--sans); fill: #1D1A17; font-variant-numeric: tabular-nums; }
+    .demo-note { margin: 12px 0 0; font-size: 14px; color: rgba(251, 238, 220, 0.82); max-width: 420px; }
+
+    section { padding: 80px 0; border-top: 1px solid var(--rule); }
+    section:first-of-type { border-top: 0; }
+    h2 { margin: 0 0 32px; font: 600 30px/1.3 var(--serif); }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 40px 48px;
+      margin: 0; padding: 0; list-style: none;
+    }
+    .features h3 { margin: 0 0 6px; font-size: 18px; }
+    .features p { margin: 0; color: var(--muted); text-wrap: pretty; }
+
+    .facts { margin: 0; padding: 0; list-style: none; max-width: 720px; }
+    .facts li { padding: 14px 0; border-top: 1px solid var(--rule); text-wrap: pretty; }
+    .facts li:first-child { border-top: 0; padding-top: 0; }
+    .facts strong { display: block; }
+    .facts span { color: var(--muted); }
+
+    .get p { max-width: 640px; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+    .chips li { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--rule); font-size: 15px; }
+
+    .glyph { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 32px; align-items: start; max-width: 760px; }
+    .glyph img { width: 120px; height: 120px; border-radius: 22.5%; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+    .glyph p { margin: 0 0 12px; text-wrap: pretty; }
+    .glyph .quote { font-family: var(--serif); font-size: 19px; }
+    .glyph small { color: var(--muted); font-size: 14px; }
+
+    footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; color: var(--muted); font-size: 15px; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+    footer nav { margin: -10px 0; }
+    footer a { color: inherit; display: inline-block; padding: 10px 0; }
+
+    @media (max-width: 760px) {
+      .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 56px; padding-bottom: 64px; }
+      .seal { width: 180px; justify-self: start; }
+      .features { grid-template-columns: 1fr; gap: 28px; }
+      .glyph { grid-template-columns: 1fr; gap: 20px; }
+      section { padding: 56px 0; }
+    }
+    @media (min-width: 761px) and (max-width: 960px) {
+      .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ring .left { transition: none; }
+    }
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <img class="seal" src="icon.svg" width="360" height="360" alt="MFA 的圖示：朱紅底上的小篆「門龠」字">
+    <div>
+      <h1>MFA</h1>
+      <p class="lede">兩步驟驗證碼。<br>在你的裝置上產生，加密後才離開。</p>
+      <p class="platforms">iPhone、iPad、Mac、Android、Windows 共用一個保險庫。</p>
+
+      <div class="demo" aria-live="off">
+        <div class="demo-text">
+          <div class="demo-issuer">示範帳號</div>
+          <div class="demo-account">範例密鑰 JBSW Y3DP EHPK 3PXP</div>
+          <div class="code" id="code">··· ···</div>
+        </div>
+        <svg class="ring" id="ring" viewBox="0 0 40 40" role="img" aria-label="剩下的秒數">
+          <circle class="track" cx="20" cy="20" r="17"></circle>
+          <circle class="left" id="arc" cx="20" cy="20" r="17" stroke-dasharray="106.8" stroke-dashoffset="0"></circle>
+          <text id="secs" x="20" y="24.5" text-anchor="middle"></text>
+        </svg>
+      </div>
+      <p class="demo-note">這組驗證碼是你的瀏覽器現在算出來的，和 App 用同一套演算法（RFC 6238）。</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="features">
+    <h2 id="features">能做什麼</h2>
+    <ul class="features">
+      <li>
+        <h3>掃描或貼上</h3>
+        <p>掃描網站顯示的 QR 碼、貼上設定連結，或手動輸入密鑰。也能從 Google Authenticator 一次匯入全部帳號。</p>
+      </li>
+      <li>
+        <h3>點一下就複製</h3>
+        <p>驗證碼複製後，剪貼簿會在你設定的秒數後自動清除。</p>
+      </li>
+      <li>
+        <h3>鎖住 App</h3>
+        <p>用 Face ID、Touch ID、指紋或 Windows Hello 解鎖，沒有生物辨識時改用裝置密碼。</p>
+      </li>
+      <li>
+        <h3>同步到你選的地方</h3>
+        <p>雲端硬碟資料夾、GitHub、GitLab 或自架伺服器，可以同時用好幾個。上傳前就已經加密。</p>
+      </li>
+      <li>
+        <h3>通行密鑰</h3>
+        <p>和驗證碼放在同一個保險庫、一起同步。iPhone、iPad、Mac 與 Android 14 以上可以用來登入；Windows 目前只保存與同步。</p>
+      </li>
+      <li>
+        <h3>加密備份</h3>
+        <p>匯出一個用你的密碼加密的檔案，換新裝置時匯入。匯入會合併，不會覆蓋已有的帳號。</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="security">
+    <h2 id="security">資料怎麼保存</h2>
+    <ul class="facts">
+      <li><strong>保險庫整份加密</strong><span>帳號、密鑰與備註都以 XChaCha20-Poly1305 加密後才寫進裝置。</span></li>
+      <li><strong>金鑰交給系統保管</strong><span>加密金鑰存放在 Apple 鑰匙圈、Android Keystore 或 Windows DPAPI。在 Apple 裝置上，金鑰只留在這一台，不會進 iCloud 備份。</span></li>
+      <li><strong>密碼保護備份與同步</strong><span>備份檔與同步用的密鑰檔，以你的密碼經 Argon2id 推導出金鑰後加密。MFA 無法幫你找回這組密碼。</span></li>
+      <li><strong>不需要帳號，不追蹤</strong><span>沒有廣告、沒有分析工具。唯一的網路連線，是你自己設定的同步目標。</span></li>
+      <li><strong>原始碼公開</strong><span>可以在 <a href="https://github.com/linzeyan/MFA">GitHub</a> 上看到每一行。</span></li>
+    </ul>
+  </section>
+
+  <section class="get" aria-labelledby="get">
+    <h2 id="get">下載</h2>
+    <p>還在測試中，正式上架後會在這裡放連結。</p>
+    <ul class="chips" aria-label="支援的平台">
+      <li>iPhone・iPad（App Store）</li>
+      <li>Mac（App Store）</li>
+      <li>Android</li>
+      <li>Windows</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="glyph">
+    <h2 id="glyph">圖示上的字</h2>
+    <div class="glyph">
+      <img src="icon.svg" width="120" height="120" alt="">
+      <div>
+        <p>圖示是「門」裡面一個「龠」的小篆，是「鑰」字出現以前，鑰匙原本的寫法。</p>
+        <p class="quote">「關下牡也。从門，龠聲。」</p>
+        <small>《說文解字・門部》。篆形來自 Wikimedia Commons 的公眾領域字形。</small>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="頁尾">
+      <a href="privacy.html">隱私權政策 Privacy Policy</a>
+      <a href="https://github.com/linzeyan/MFA/issues">問題回報與支援</a>
+      <a href="https://github.com/linzeyan/MFA">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const SECRET = "JBSWY3DPEHPK3PXP";
+  const PERIOD = 30;
+  const C = 2 * Math.PI * 17;
+  const codeEl = document.getElementById("code");
+  const ring = document.getElementById("ring");
+  const arc = document.getElementById("arc");
+  const secs = document.getElementById("secs");
+
+  const base32 = (s) => {
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    let bits = "";
+    for (const c of s) bits += alphabet.indexOf(c).toString(2).padStart(5, "0");
+    const out = [];
+    for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
+    return new Uint8Array(out);
+  };
+
+  if (!window.crypto || !crypto.subtle) return;
+  const keyPromise = crypto.subtle.importKey("raw", base32(SECRET), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+
+  const code = async (counter) => {
+    const msg = new DataView(new ArrayBuffer(8));
+    msg.setUint32(0, Math.floor(counter / 2 ** 32));
+    msg.setUint32(4, counter >>> 0);
+    const h = new Uint8Array(await crypto.subtle.sign("HMAC", await keyPromise, msg.buffer));
+    const o = h[19] & 15;
+    const n = (((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6;
+    const s = String(n).padStart(6, "0");
+    return s.slice(0, 3) + " " + s.slice(3);
+  };
+
+  let shown = -1;
+  const tick = async () => {
+    const now = Date.now() / 1000;
+    const counter = Math.floor(now / PERIOD);
+    const left = PERIOD - Math.floor(now % PERIOD);
+    if (counter !== shown) {
+      shown = counter;
+      codeEl.textContent = await code(counter);
+    }
+    secs.textContent = left;
+    arc.style.strokeDashoffset = String(C * (1 - left / PERIOD));
+    ring.classList.toggle("ending", left <= 5);
+    ring.setAttribute("aria-label", `剩下 ${left} 秒`);
+  };
+  arc.setAttribute("stroke-dasharray", C.toFixed(1));
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
