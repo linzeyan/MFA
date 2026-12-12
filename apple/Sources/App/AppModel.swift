@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 import SwiftUI
 
 /// The one piece of state the whole app reads.
@@ -38,6 +39,7 @@ final class AppModel: ObservableObject {
 
     /// `nil` until the vault is open.
     private var vault: VaultHandle?
+    private var dataKey: Data?
     private var store: VaultStore?
     private var ticker: Task<Void, Never>?
     private var statusReset: Task<Void, Never>?
@@ -83,7 +85,8 @@ final class AppModel: ObservableObject {
             let key = generateDataKey()
             // Store the key before sealing anything with it: the other order
             // leaves a vault file nothing can read.
-            try KeychainStore.store(.vaultData, key)
+            try KeychainStore.storeVaultKey(key, requirePresence: vaultKeyNeedsPresence)
+            dataKey = key
 
             let vault = try VaultHandle.create(dataKey: key)
             try store.write(try vault.seal())
@@ -97,8 +100,8 @@ final class AppModel: ObservableObject {
     func unlock() async {
         let outcome = await Biometrics.authenticate(reason: localized("Unlock your verification codes"))
         switch outcome {
-        case .succeeded:
-            openVault()
+        case let .succeeded(context):
+            openVault(context: context)
         case .cancelled:
             break
         case let .failed(message):
@@ -109,6 +112,7 @@ final class AppModel: ObservableObject {
     func lock() {
         ticker?.cancel()
         ticker = nil
+        dataKey = nil
         accounts = []
         query = ""
         vault = nil
@@ -131,10 +135,10 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func openVault() {
+    private func openVault(context: LAContext? = nil) {
         guard let store else { return }
         do {
-            guard let key = try KeychainStore.load(.vaultData) else {
+            guard let key = try KeychainStore.load(.vaultData, context: context) else {
                 // The file is there but the key is gone: an OS restore onto a
                 // new device, or a keychain reset. The ciphertext is useless
                 // now, and saying so is better than an unexplained failure.
@@ -153,6 +157,7 @@ final class AppModel: ObservableObject {
                 phase = .needsSetup
                 return
             }
+            dataKey = key
             adopt(try VaultHandle.open(dataKey: key, file: file))
         } catch {
             present(error, title: "Could not open your vault")
@@ -163,6 +168,7 @@ final class AppModel: ObservableObject {
         self.vault = vault
         ensureCredentialKey()
         LockPreferences.mirror(vault.lockConfig())
+        protectVaultKey()
         phase = .unlocked
         refresh()
         startTicking()
@@ -213,9 +219,30 @@ final class AppModel: ObservableObject {
             try change(vault)
             try store.write(try vault.seal())
             LockPreferences.mirror(vault.lockConfig())
+            protectVaultKey()
             refresh()
         } catch {
             present(error, title: title)
+        }
+    }
+
+    private var vaultKeyNeedsPresence: Bool {
+        #if os(iOS)
+        if case .none = Biometrics.capability() { return false }
+        return LockPreferences.isLockEnabled
+        #else
+        return false
+        #endif
+    }
+
+    private func protectVaultKey() {
+        let wanted = vaultKeyNeedsPresence
+        guard let dataKey, KeychainStore.vaultKeyRequiresPresence != wanted else { return }
+        do {
+            try KeychainStore.storeVaultKey(dataKey, requirePresence: wanted)
+        } catch {
+            try? KeychainStore.storeVaultKey(dataKey, requirePresence: false)
+            present(error, title: "Could not protect the vault key")
         }
     }
 

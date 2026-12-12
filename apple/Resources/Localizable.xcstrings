@@ -723,6 +723,16 @@
         }
       }
     },
+    "Could not protect the vault key": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法保護保險庫金鑰"
+          }
+        }
+      }
+    },
     "Could not read that account": {
       "localizations": {
         "zh-Hant": {
@@ -2405,6 +2415,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "解鎖"
+          }
+        }
+      }
+    },
+    "Unlock MFA to continue.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先解鎖 MFA 再繼續。"
           }
         }
       }

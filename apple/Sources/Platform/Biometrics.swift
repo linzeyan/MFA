@@ -22,7 +22,7 @@ enum Biometrics {
     }
 
     enum Outcome {
-        case succeeded
+        case succeeded(LAContext)
         /// The user dismissed the prompt. Not a failure; do not nag.
         case cancelled
         /// Authentication failed or is locked out, with something to show.
@@ -58,7 +58,7 @@ enum Biometrics {
     /// guards the whole session, this guards one action inside an unlocked
     /// one.
     static func authorize(reason: String) async -> Outcome {
-        if case .none = capability() { return .succeeded }
+        if case .none = capability() { return .succeeded(LAContext()) }
         return await authenticate(reason: reason)
     }
 
@@ -73,7 +73,7 @@ enum Biometrics {
         do {
             let ok = try await context.evaluatePolicy(.deviceOwnerAuthentication,
                                                       localizedReason: reason)
-            return ok ? .succeeded : .failed(localized("Authentication did not succeed."))
+            return ok ? .succeeded(context) : .failed(localized("Authentication did not succeed."))
         } catch let error as LAError {
             switch error.code {
             case .userCancel, .appCancel, .systemCancel:

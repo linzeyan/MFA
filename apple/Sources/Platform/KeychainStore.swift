@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 import Security
 
 /// The Keychain, holding the two 32-byte keys the core needs.
@@ -13,18 +14,8 @@ import Security
 /// want: moving to a new device goes through the encrypted backup file or a
 /// sync target, both of which ask for the password.
 ///
-/// There is deliberately no `SecAccessControl` on the items, and the reason is
-/// not the obvious one. `.biometryCurrentSet` does lose the vault when a user
-/// adds a fingerprint, so that one is out. But `.userPresence` would **not**
-/// mean a prompt on every save, which is what this comment used to claim:
-/// `VaultHandle` holds the key in memory and `seal()` never reads the keychain,
-/// so the key is read exactly once per unlock — the same moment `Biometrics`
-/// already prompts. The real objections are on the other platforms: Android
-/// decrypts the vault in a system callback that has no UI to prompt from, and
-/// Windows uses DPAPI, which has no user-presence option at all. Keeping all
-/// four in step is worth more here than a gain on two of them.
-/// `docs/assessment-data-key-user-presence.md` has the whole thing (spec §4,
-/// question 12, still open).
+/// On iOS, while the app lock is on, the vault data key also carries
+/// `.userPresence`; see `storeVaultKey`.
 enum KeychainStore {
     enum Key: String {
         /// Encrypts the local vault file.
@@ -43,6 +34,7 @@ enum KeychainStore {
     enum Failure: LocalizedError {
         case unexpectedStatus(OSStatus)
         case wrongSize(Int)
+        case interactionRequired
 
         var errorDescription: String? {
             switch self {
@@ -51,6 +43,8 @@ enum KeychainStore {
                 return localized("The keychain returned an error: \(message) (\(status)).")
             case let .wrongSize(size):
                 return localized("The stored key is \(size) bytes; it should be 32.")
+            case .interactionRequired:
+                return localized("Unlock MFA to continue.")
             }
         }
     }
@@ -58,8 +52,11 @@ enum KeychainStore {
     private static let service = "com.zeyanlin.mfa"
 
     /// Reads a key, or `nil` on a fresh install.
-    static func load(_ key: Key) throws -> Data? {
+    static func load(_ key: Key, context: LAContext? = nil) throws -> Data? {
         var query = baseQuery(key)
+        if let context {
+            query[kSecUseAuthenticationContext as String] = context
+        }
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
 
@@ -72,9 +69,39 @@ enum KeychainStore {
             return data
         case errSecItemNotFound:
             return nil
+        case errSecInteractionNotAllowed:
+            throw Failure.interactionRequired
         default:
             throw Failure.unexpectedStatus(status)
         }
+    }
+
+    private static let presenceFlag = "vault-key-requires-presence"
+
+    static var vaultKeyRequiresPresence: Bool {
+        UserDefaults.standard.bool(forKey: presenceFlag)
+    }
+
+    static func storeVaultKey(_ value: Data, requirePresence: Bool) throws {
+        precondition(value.count == 32, "a key is 32 bytes")
+        try delete(.vaultData)
+
+        var item = baseQuery(.vaultData)
+        item[kSecValueData as String] = value
+        if requirePresence {
+            var error: Unmanaged<CFError>?
+            guard let access = SecAccessControlCreateWithFlags(
+                nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .userPresence, &error
+            ) else {
+                throw error.map { $0.takeRetainedValue() as Error } ?? Failure.unexpectedStatus(errSecParam)
+            }
+            item[kSecAttrAccessControl as String] = access
+        } else {
+            item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        }
+        let added = SecItemAdd(item as CFDictionary, nil)
+        guard added == errSecSuccess else { throw Failure.unexpectedStatus(added) }
+        UserDefaults.standard.set(requirePresence, forKey: presenceFlag)
     }
 
     /// Stores a key, replacing any existing one.
@@ -101,6 +128,9 @@ enum KeychainStore {
         let status = SecItemDelete(baseQuery(key) as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
             throw Failure.unexpectedStatus(status)
+        }
+        if key == .vaultData {
+            UserDefaults.standard.removeObject(forKey: presenceFlag)
         }
     }
 

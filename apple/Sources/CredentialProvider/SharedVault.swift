@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 
 /// Opening the vault from inside the credential-provider extension.
 ///
@@ -49,10 +50,10 @@ enum SharedVault {
     /// On iOS the file is `completeUntilFirstUserAuthentication`, so this fails
     /// before the first unlock after a boot. That is the right failure: the key
     /// is `WhenUnlockedThisDeviceOnly` and would not be readable either.
-    static func open() throws -> VaultHandle {
+    static func open(context: LAContext) throws -> VaultHandle {
         let store = try VaultStore()
         guard let file = try store.read() else { throw Failure.noVault }
-        guard let key = try KeychainStore.load(.vaultData) else { throw Failure.noKey }
+        guard let key = try KeychainStore.load(.vaultData, context: context) else { throw Failure.noKey }
         return try VaultHandle.open(dataKey: key, file: file)
     }
 
@@ -63,9 +64,9 @@ enum SharedVault {
     /// sees the response, and a private key we never wrote is an account the
     /// user can no longer get into. Signing changes nothing and goes through
     /// `open()` instead.
-    static func mutate<T>(_ change: (VaultHandle) throws -> T) throws -> T {
+    static func mutate<T>(context: LAContext, _ change: (VaultHandle) throws -> T) throws -> T {
         let store = try VaultStore()
-        guard let key = try KeychainStore.load(.vaultData) else { throw Failure.noKey }
+        guard let key = try KeychainStore.load(.vaultData, context: context) else { throw Failure.noKey }
 
         let vault: VaultHandle
         if let file = try store.read() {

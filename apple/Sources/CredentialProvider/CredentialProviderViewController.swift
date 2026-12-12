@@ -1,4 +1,5 @@
 import AuthenticationServices
+import LocalAuthentication
 import SwiftUI
 
 #if os(macOS)
@@ -59,8 +60,12 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
             return
         }
 
+        let silent = LAContext()
+        silent.interactionNotAllowed = true
         do {
-            try complete(request, userVerified: false)
+            try complete(request, userVerified: false, context: silent)
+        } catch KeychainStore.Failure.interactionRequired {
+            fail(.userInteractionRequired)
         } catch {
             fail(.failed, underlying: error)
         }
@@ -79,9 +84,9 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         Task {
             let outcome = await Biometrics.authenticate(reason: localized("Sign in to \(name)"))
             switch outcome {
-            case .succeeded:
+            case let .succeeded(context):
                 do {
-                    try complete(request, userVerified: true)
+                    try complete(request, userVerified: true, context: context)
                 } catch {
                     fail(.failed, underlying: error)
                 }
@@ -99,12 +104,13 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
     /// the flag travels to the relying party inside the authenticator data and
     /// it may be deciding whether to require a second factor on the strength
     /// of it.
-    private func complete(_ request: ASPasskeyCredentialRequest, userVerified: Bool) throws {
+    private func complete(_ request: ASPasskeyCredentialRequest, userVerified: Bool,
+                          context: LAContext) throws {
         guard let identity = request.credentialIdentity as? ASPasskeyCredentialIdentity else {
             throw ASExtensionError(.credentialIdentityNotFound)
         }
 
-        let vault = try SharedVault.open()
+        let vault = try SharedVault.open(context: context)
         let assertion = try vault.signPasskey(
             credentialId: identity.credentialID,
             credentialKey: try SharedVault.credentialKey(),
@@ -137,40 +143,44 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         let relyingParty = requestParameters.relyingPartyIdentifier
         let clientDataHash = requestParameters.clientDataHash
 
-        do {
-            let vault = try SharedVault.open()
-            let matches = vault.passkeysFor(rpId: relyingParty)
-            guard !matches.isEmpty else {
-                fail(.credentialIdentityNotFound)
-                return
-            }
-
-            present(PasskeyChooser(
-                relyingParty: relyingParty,
-                passkeys: matches,
-                onPick: { [weak self] passkey in
-                    self?.sign(passkey, relyingParty: relyingParty, clientDataHash: clientDataHash)
-                },
-                onCancel: { [weak self] in self?.fail(.userCanceled) }
-            ))
-        } catch {
-            fail(.failed, underlying: error)
-        }
-    }
-
-    private func sign(_ passkey: PasskeyView, relyingParty: String, clientDataHash: Data) {
         Task {
             let outcome = await Biometrics.authenticate(reason: localized("Sign in to \(relyingParty)"))
-            guard case .succeeded = outcome else {
+            guard case let .succeeded(context) = outcome else {
                 fail(outcome.isCancellation ? .userCanceled : .failed)
                 return
             }
             do {
+                let vault = try SharedVault.open(context: context)
+                let matches = vault.passkeysFor(rpId: relyingParty)
+                guard !matches.isEmpty else {
+                    fail(.credentialIdentityNotFound)
+                    return
+                }
+
+                present(PasskeyChooser(
+                    relyingParty: relyingParty,
+                    passkeys: matches,
+                    onPick: { [weak self] passkey in
+                        self?.sign(passkey, relyingParty: relyingParty,
+                                   clientDataHash: clientDataHash, context: context)
+                    },
+                    onCancel: { [weak self] in self?.fail(.userCanceled) }
+                ))
+            } catch {
+                fail(.failed, underlying: error)
+            }
+        }
+    }
+
+    private func sign(_ passkey: PasskeyView, relyingParty: String, clientDataHash: Data,
+                      context: LAContext) {
+        Task {
+            do {
                 // Reopened rather than captured: the vault this was listed
                 // from belongs to the call that listed it, and holding a
-                // decrypted vault across a biometric prompt is a window with
+                // decrypted vault while the user chooses is a window with
                 // no purpose.
-                let vault = try SharedVault.open()
+                let vault = try SharedVault.open(context: context)
                 let assertion = try vault.signPasskey(
                     credentialId: passkey.credentialId,
                     credentialKey: try SharedVault.credentialKey(),
@@ -228,7 +238,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
             let outcome = await Biometrics.authenticate(
                 reason: localized("Create a passkey for \(identity.relyingPartyIdentifier)")
             )
-            guard case .succeeded = outcome else {
+            guard case let .succeeded(context) = outcome else {
                 fail(outcome.isCancellation ? .userCanceled : .failed)
                 return
             }
@@ -240,7 +250,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
                 let credentialKey = try SharedVault.credentialKey()
                 // `mutate` seals and writes before returning, so by the time
                 // the site hears about this credential, we have it saved.
-                let registration = try SharedVault.mutate { vault in
+                let registration = try SharedVault.mutate(context: context) { vault in
                     try vault.createPasskey(
                         request: PasskeyRequest(
                             rpId: identity.relyingPartyIdentifier,
