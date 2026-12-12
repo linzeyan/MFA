@@ -7,11 +7,16 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- The system theme, light and dark, without a brand palette:
-                     there is no brand yet, and inventing one here would only
-                     have to be undone. -->
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
+
+            <Color x:Key="SystemAccentColor">#E8461F</Color>
+            <Color x:Key="SystemAccentColorDark1">#D93A14</Color>
+            <Color x:Key="SystemAccentColorDark2">#B52E0D</Color>
+            <Color x:Key="SystemAccentColorDark3">#8A2000</Color>
+            <Color x:Key="SystemAccentColorLight1">#EE5528</Color>
+            <Color x:Key="SystemAccentColorLight2">#F25A2E</Color>
+            <Color x:Key="SystemAccentColorLight3">#FF8A65</Color>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

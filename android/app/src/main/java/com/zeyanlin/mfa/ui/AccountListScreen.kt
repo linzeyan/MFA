@@ -259,15 +259,15 @@ private fun AccountRow(
  * The ring that empties as the code expires.
  *
  * Driven by the seconds the core reports rather than by its own clock, so it
- * cannot drift away from the code it is describing. It turns amber near the
- * end, because the useful question is "do I have time to type this?" and a
- * colour answers it faster than a number.
+ * cannot drift away from the code it is describing. It goes grey near the
+ * end: the useful question is "do I have time to type this?", and a code about
+ * to expire is one to wait out rather than one to hurry.
  */
 @Composable
 private fun CountdownRing(remaining: Int, period: Int) {
     val fraction = if (period > 0) remaining.toFloat() / period else 0f
     val isRunningOut = remaining <= 5
-    val colour = if (isRunningOut) MaterialTheme.colorScheme.error
+    val colour = if (isRunningOut) MaterialTheme.colorScheme.onSurfaceVariant
                  else MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.surfaceVariant
 
@@ -297,7 +297,7 @@ private fun CountdownRing(remaining: Int, period: Int) {
         Text(
             "$remaining",
             style = MaterialTheme.typography.labelSmall,
-            color = colour,
+            color = if (isRunningOut) MaterialTheme.colorScheme.onSurface else colour,
         )
     }
 }

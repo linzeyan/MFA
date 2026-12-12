@@ -26,6 +26,7 @@ settings:
     # An app that holds secrets and syncs in the background is the wrong place
     # to leave actor isolation unchecked.
     SWIFT_STRICT_CONCURRENCY: complete
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
 packages: {}
 
@@ -37,6 +38,7 @@ targetTemplates:
       - path: Sources/Platform
       - path: Sources/Sync
       - path: Sources/Views
+      - path: Resources/Assets.xcassets
       # The generated Swift bindings are compiled into the app target rather
       # than imported as a module: UniFFI emits the error enum without
       # `public`, so from a separate module `MfaError` would be invisible and
@@ -46,6 +48,9 @@ targetTemplates:
     dependencies:
       - framework: ../build/apple/MfaCoreFFI.xcframework
         embed: false
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
 
   # The AutoFill credential provider. A passkey cannot be used by hand, so
   # this extension *is* the feature: without it the vault can hold passkeys
@@ -64,6 +69,7 @@ targetTemplates:
       - path: Sources/Platform/KeychainStore.swift
       - path: Sources/Platform/Biometrics.swift
       - path: Sources/Platform/CredentialIdentities.swift
+      - path: Resources/Assets.xcassets
       - path: ../build/apple/Sources/MfaCore.swift
         optional: true
     dependencies:
