@@ -11,6 +11,7 @@
     <UseWinUI>true</UseWinUI>
     <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>12</LangVersion>
     <!-- LibraryImport generates the marshalling at compile time, which needs
          unsafe and partial methods. -->
