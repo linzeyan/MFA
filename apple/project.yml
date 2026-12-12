@@ -72,7 +72,6 @@ targetTemplates:
     settings:
       base:
         INFOPLIST_FILE: Resources/Info-CredentialProvider.plist
-        CODE_SIGN_ENTITLEMENTS: Resources/CredentialProvider.entitlements
 
 targets:
   MFA-iOS:
@@ -114,6 +113,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa.credentials
         PRODUCT_MODULE_NAME: CredentialProvider
+        CODE_SIGN_ENTITLEMENTS: Resources/CredentialProvider-iOS.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
 
   CredentialProvider-macOS:
@@ -123,6 +123,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa.credentials
         PRODUCT_MODULE_NAME: CredentialProvider
+        CODE_SIGN_ENTITLEMENTS: Resources/CredentialProvider-macOS.entitlements
         ENABLE_HARDENED_RUNTIME: YES
 
   # The cross-language conformance suite: conformance/vectors/*.json, run
