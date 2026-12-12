@@ -30,12 +30,12 @@ internal sealed class AddAccountDialog : ContentDialog
         Height = 64,
     };
 
-    private readonly TextBox _issuer = new() { Header = "Service", PlaceholderText = "GitHub" };
-    private readonly TextBox _account = new() { Header = "Account", PlaceholderText = "you@example.com" };
-    private readonly TextBox _secret = new() { Header = "Setup key", PlaceholderText = "JBSW Y3DP EHPK 3PXP" };
-    private readonly ComboBox _algorithm = new() { Header = "Algorithm", SelectedIndex = 0 };
-    private readonly ComboBox _digits = new() { Header = "Digits", SelectedIndex = 0 };
-    private readonly ComboBox _period = new() { Header = "Changes every", SelectedIndex = 0 };
+    private readonly TextBox _issuer = new() { Header = Strings.Get("FieldService"), PlaceholderText = "GitHub" };
+    private readonly TextBox _account = new() { Header = Strings.Get("FieldAccount"), PlaceholderText = "you@example.com" };
+    private readonly TextBox _secret = new() { Header = Strings.Get("FieldSecret"), PlaceholderText = "JBSW Y3DP EHPK 3PXP" };
+    private readonly ComboBox _algorithm = new() { Header = Strings.Get("FieldAlgorithm"), SelectedIndex = 0 };
+    private readonly ComboBox _digits = new() { Header = Strings.Get("FieldDigits"), SelectedIndex = 0 };
+    private readonly ComboBox _period = new() { Header = Strings.Get("FieldPeriod"), SelectedIndex = 0 };
     private readonly TextBlock _problem = new()
     {
         Visibility = Visibility.Collapsed,
@@ -46,19 +46,20 @@ internal sealed class AddAccountDialog : ContentDialog
     {
         _model = model;
 
-        Title = "Add account";
-        CloseButtonText = "Cancel";
-        PrimaryButtonText = "Add";
+        Title = Strings.Get("AddTitle");
+        CloseButtonText = Strings.Get("CommonCancel");
+        PrimaryButtonText = Strings.Get("CommonAdd");
         DefaultButton = ContentDialogButton.Primary;
 
-        foreach (var name in new[] { "SHA1", "SHA256", "SHA512" }) _algorithm.Items.Add(name);
-        foreach (var count in new[] { "6", "7", "8" }) _digits.Items.Add(count);
-        foreach (var seconds in new[] { "30 seconds", "60 seconds" }) _period.Items.Add(seconds);
+        TotpChoices.Fill(_algorithm, _digits, _period, [30, 60]);
+        _algorithm.SelectedIndex = 0;
+        _digits.SelectedIndex = 0;
+        _period.SelectedIndex = 0;
 
-        var fromPicture = new Button { Content = "Read a QR code from a picture…" };
+        var fromPicture = new Button { Content = Strings.Get("AddFromPicture") };
         fromPicture.Click += async (_, _) => await ReadPictureAsync();
 
-        var addLink = new Button { Content = "Add from link" };
+        var addLink = new Button { Content = Strings.Get("AddFromLink") };
         addLink.Click += (_, _) => AddFromLink();
 
         Content = new ScrollViewer
@@ -70,13 +71,12 @@ internal sealed class AddAccountDialog : ContentDialog
                 Children =
                 {
                     fromPicture,
-                    new TextBlock { Text = "Or paste the setup link:" },
+                    new TextBlock { Text = Strings.Get("AddPaste") },
                     _pasted,
                     addLink,
                     new TextBlock
                     {
-                        Text = "Or type the key by hand. Almost every site uses SHA1, " +
-                               "6 digits and 30 seconds — only change those if told to.",
+                        Text = Strings.Get("AddManualHelp"),
                         TextWrapping = TextWrapping.Wrap,
                         Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
                     },
@@ -116,7 +116,7 @@ internal sealed class AddAccountDialog : ContentDialog
         if (_secret.Text.Trim().Length == 0) return false;
         if (_issuer.Text.Length == 0 && _account.Text.Length == 0)
         {
-            Fail("Give the account a service name or an account name, so you can tell it apart later.");
+            Fail(Strings.Get("NeedName"));
             return false;
         }
 
@@ -124,9 +124,9 @@ internal sealed class AddAccountDialog : ContentDialog
             Issuer: _issuer.Text.Length == 0 ? null : _issuer.Text,
             Account: _account.Text,
             Secret: _secret.Text,
-            Algorithm: (string)(_algorithm.SelectedItem ?? "SHA1"),
-            Digits: byte.Parse((string)(_digits.SelectedItem ?? "6")),
-            Period: _period.SelectedIndex == 1 ? 60u : 30u));
+            Algorithm: TotpChoices.Algorithm(_algorithm),
+            Digits: TotpChoices.Digits(_digits),
+            Period: TotpChoices.Period(_period)));
 
         return true;
     }
@@ -172,7 +172,7 @@ internal sealed class AddAccountDialog : ContentDialog
         catch (MfaException exception)
         {
             Fail(exception.Kind == ErrorKind.NoQrCode
-                ? "That picture does not contain a QR code MFA can read."
+                ? Strings.Get("AddNoQr")
                 : exception.Message);
         }
     }

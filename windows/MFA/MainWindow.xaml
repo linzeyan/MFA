@@ -19,7 +19,7 @@
                     VerticalAlignment="Center"
                     Spacing="16">
             <FontIcon Glyph="&#xE72E;" FontSize="48" HorizontalAlignment="Center" />
-            <TextBlock Text="MFA is locked"
+            <TextBlock x:Uid="Main_LockedTitle"
                        Style="{StaticResource SubtitleTextBlockStyle}"
                        HorizontalAlignment="Center" />
             <TextBlock x:Name="LockProblem"
@@ -29,7 +29,7 @@
                        MaxWidth="320"
                        TextAlignment="Center" />
             <Button x:Name="UnlockButton"
-                    Content="Unlock"
+                    x:Uid="Main_UnlockButton"
                     Style="{StaticResource AccentButtonStyle}"
                     HorizontalAlignment="Center"
                     Click="OnUnlockClick" />
@@ -45,15 +45,15 @@
             <TextBlock Text="MFA"
                        Style="{StaticResource TitleTextBlockStyle}"
                        HorizontalAlignment="Center" />
-            <TextBlock Text="Your verification codes, encrypted on this machine."
+            <TextBlock x:Uid="Main_SetupTagline"
                        TextWrapping="Wrap"
                        TextAlignment="Center"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            <Button Content="Start fresh"
+            <Button x:Uid="Main_StartFresh"
                     Style="{StaticResource AccentButtonStyle}"
                     HorizontalAlignment="Center"
                     Click="OnStartFreshClick" />
-            <Button Content="Restore from a backup"
+            <Button x:Uid="Main_Restore"
                     HorizontalAlignment="Center"
                     Click="OnRestoreClick" />
         </StackPanel>

@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using MFA.Platform;
 
 namespace MFA;
 
@@ -13,7 +14,11 @@ public partial class App : Application
     /// </remarks>
     internal static Window? MainWindow { get; private set; }
 
-    public App() => InitializeComponent();
+    public App()
+    {
+        AppLanguage.ApplySaved();
+        InitializeComponent();
+    }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {

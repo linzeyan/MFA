@@ -40,17 +40,15 @@ public sealed partial class AccountListPage : Page
 
         if (!isEmpty) return;
         var searching = !string.IsNullOrWhiteSpace(Model.Query);
-        EmptyTitle.Text = searching ? "Nothing matches" : "No accounts yet";
-        EmptyBody.Text = searching
-            ? "Try a different search."
-            : "Add your first account by pasting the setup link, or reading the QR code from a picture.";
+        EmptyTitle.Text = Strings.Get(searching ? "EmptyNoMatchTitle" : "EmptyTitle");
+        EmptyBody.Text = Strings.Get(searching ? "EmptyNoMatchBody" : "EmptyBody");
     }
 
     private void ShowStatus()
     {
         SyncButton.IsEnabled = Model.HasSyncKey && !Model.IsSyncing;
 
-        var text = Model.IsSyncing ? "Syncing…" : Model.Status;
+        var text = Model.IsSyncing ? Strings.Get("StatusSyncing") : Model.Status;
         StatusBar.Message = text ?? "";
         StatusBar.IsOpen = text is not null;
     }
@@ -71,17 +69,21 @@ public sealed partial class AccountListPage : Page
 
         var menu = new MenuFlyout();
 
-        var copy = new MenuFlyoutItem { Text = "Copy code" };
+        var copy = new MenuFlyoutItem { Text = Strings.Get("MenuCopyCode") };
         copy.Click += (_, _) => Model.Copy(account);
         menu.Items.Add(copy);
 
-        var showQr = new MenuFlyoutItem { Text = "Show the setup link…" };
+        var edit = new MenuFlyoutItem { Text = Strings.Get("MenuEdit") };
+        edit.Click += async (_, _) => await new EditAccountDialog(Model, account) { XamlRoot = XamlRoot }.ShowAsync();
+        menu.Items.Add(edit);
+
+        var showQr = new MenuFlyoutItem { Text = Strings.Get("MenuShowLink") };
         showQr.Click += async (_, _) => await ShowUriAsync(account);
         menu.Items.Add(showQr);
 
         menu.Items.Add(new MenuFlyoutSeparator());
 
-        var delete = new MenuFlyoutItem { Text = "Delete…" };
+        var delete = new MenuFlyoutItem { Text = Strings.Get("MenuDelete") };
         delete.Click += async (_, _) => await ConfirmDeleteAsync(account);
         menu.Items.Add(delete);
 
@@ -104,7 +106,7 @@ public sealed partial class AccountListPage : Page
         // been unlocked minutes ago, or left unlocked at a desk. This is the
         // one action that puts a secret on screen, so it asks again
         // (spec §4, question 10).
-        if (await WindowsHello.AuthorizeAsync($"Show the secret key for {account.DisplayName}")
+        if (await WindowsHello.AuthorizeAsync(Strings.Format("HelloShowSecret", account.DisplayName))
             != WindowsHello.Outcome.Succeeded)
         {
             return;
@@ -116,7 +118,7 @@ public sealed partial class AccountListPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = $"Move “{account.DisplayName}”",
+            Title = Strings.Format("MoveTitle", account.DisplayName),
             Content = new StackPanel
             {
                 Spacing = 12,
@@ -124,14 +126,13 @@ public sealed partial class AccountListPage : Page
                 {
                     new TextBlock
                     {
-                        Text = "This link contains the secret key for this account. Anyone who " +
-                               "reads it can generate your codes.",
+                        Text = Strings.Get("MoveBody"),
                         TextWrapping = TextWrapping.Wrap,
                     },
                     new TextBox { Text = uri, IsReadOnly = true, TextWrapping = TextWrapping.Wrap },
                 },
             },
-            CloseButtonText = "Done",
+            CloseButtonText = Strings.Get("CommonDone"),
         };
         await dialog.ShowAsync();
     }
@@ -141,15 +142,14 @@ public sealed partial class AccountListPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = $"Delete “{account.DisplayName}”?",
+            Title = Strings.Format("DeleteTitle", account.DisplayName),
             Content = new TextBlock
             {
-                Text = "You will not be able to sign in to this account with MFA again unless " +
-                       "you add it back. Check you can still get in another way first.",
+                Text = Strings.Get("DeleteBody"),
                 TextWrapping = TextWrapping.Wrap,
             },
-            PrimaryButtonText = "Delete",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = Strings.Get("CommonDelete"),
+            CloseButtonText = Strings.Get("CommonCancel"),
             DefaultButton = ContentDialogButton.Close,
         };
 

@@ -77,7 +77,7 @@ internal sealed class HttpProvider(
         await EnsureAsync(response);
 
         var etag = response.Headers.ETag?.Tag?.Trim('"')
-            ?? throw new SyncProblem("the server's response had no ETag");
+            ?? throw new SyncProblem(Strings.Get("HttpNoEtag"));
         return new Fetched(await response.Content.ReadAsByteArrayAsync(), etag);
     }
 
@@ -111,7 +111,7 @@ internal sealed class HttpProvider(
     private Uri SelfHostedUri(string name) =>
         Uri.TryCreate($"{location.TrimEnd('/')}/v1/files/{name}", UriKind.Absolute, out var uri)
             ? uri
-            : throw new SyncProblem($"“{location}” is not a URL");
+            : throw new SyncProblem(Strings.Format("HttpNotUrl", location));
 
     // --- GitHub ----------------------------------------------------------
 
@@ -127,10 +127,10 @@ internal sealed class HttpProvider(
         await EnsureAsync(response);
 
         var contents = await response.Content.ReadFromJsonAsync<GitHubContents>()
-            ?? throw new SyncProblem("the file came back empty");
+            ?? throw new SyncProblem(Strings.Get("HttpEmpty"));
         if (contents.Encoding != "base64")
         {
-            throw new SyncProblem("the file came back in an unexpected encoding");
+            throw new SyncProblem(Strings.Get("HttpEncoding"));
         }
         return new Fetched(Convert.FromBase64String(contents.Content.Replace("\n", "")), contents.Sha);
     }
@@ -179,7 +179,7 @@ internal sealed class HttpProvider(
     private (string Owner, string Repo, string Branch) GitHubLocation()
     {
         var parts = location.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length < 2) throw new SyncProblem("expected owner/repo or owner/repo/branch");
+        if (parts.Length < 2) throw new SyncProblem(Strings.Get("HttpNeedRepo"));
         return (parts[0], parts[1], parts.Length > 2 ? parts[2] : "main");
     }
 
@@ -207,10 +207,10 @@ internal sealed class HttpProvider(
         await EnsureAsync(response);
 
         var file = await response.Content.ReadFromJsonAsync<GitLabFile>()
-            ?? throw new SyncProblem("the file came back empty");
+            ?? throw new SyncProblem(Strings.Get("HttpEmpty"));
         if (file.Encoding != "base64")
         {
-            throw new SyncProblem("the file came back in an unexpected encoding");
+            throw new SyncProblem(Strings.Get("HttpEncoding"));
         }
         return new Fetched(Convert.FromBase64String(file.Content), file.LastCommitId);
     }
@@ -252,7 +252,7 @@ internal sealed class HttpProvider(
     private (string Project, string Branch) GitLabLocation()
     {
         var parts = location.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length == 0) throw new SyncProblem("expected a project id, optionally /branch");
+        if (parts.Length == 0) throw new SyncProblem(Strings.Get("HttpNeedProject"));
         return (parts[0], parts.Length > 1 ? parts[1] : "main");
     }
 
@@ -279,7 +279,7 @@ internal sealed class HttpProvider(
         detail = detail.Split('\n').FirstOrDefault()?.Trim() ?? "";
 
         throw new SyncProblem(detail.Length == 0
-            ? $"the server answered {(int)response.StatusCode}"
+            ? Strings.Format("HttpAnswered", (int)response.StatusCode)
             : $"{(int)response.StatusCode}: {detail}");
     }
 

@@ -85,7 +85,7 @@ public sealed partial class MainWindow : Window
         UnlockButton.IsEnabled = false;
         LockProblem.Visibility = Visibility.Collapsed;
 
-        switch (await WindowsHello.AuthenticateAsync("Unlock your verification codes"))
+        switch (await WindowsHello.AuthenticateAsync(Strings.Get("HelloUnlock")))
         {
             case WindowsHello.Outcome.Succeeded:
                 Model.OnUnlocked();
@@ -96,9 +96,8 @@ public sealed partial class MainWindow : Window
 
             case WindowsHello.Outcome.Failed:
                 LockProblem.Text = await WindowsHello.CheckAsync() == WindowsHello.Capability.Unavailable
-                    ? "Windows Hello is not set up on this machine, so MFA cannot verify who you are. " +
-                      "Set up Hello, or turn the lock off from another device that syncs."
-                    : "Windows could not verify you. Try again.";
+                    ? Strings.Get("HelloUnavailable")
+                    : Strings.Get("HelloFailed");
                 LockProblem.Visibility = Visibility.Visible;
                 break;
         }
@@ -134,7 +133,7 @@ public sealed partial class MainWindow : Window
                 Text = notice.Body,
                 TextWrapping = TextWrapping.Wrap,
             },
-            CloseButtonText = "OK",
+            CloseButtonText = Strings.Get("CommonOk"),
         };
         await dialog.ShowAsync();
     }

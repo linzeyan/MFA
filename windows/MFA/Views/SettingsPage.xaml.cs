@@ -35,6 +35,8 @@ public sealed partial class SettingsPage : Page
         // what we have just read back over the top of it.
         _isLoading = true;
 
+        LanguageBox.SelectedIndex = AppLanguage.SavedIndex;
+
         if (Model.LockConfig() is { } lock_)
         {
             LockToggle.IsOn = lock_.BiometricEnabled;
@@ -49,8 +51,7 @@ public sealed partial class SettingsPage : Page
             SortBox.SelectedIndex = preferences.Sort == SortMode.Manual ? 0 : 1;
         }
 
-        LockNote.Text = "MFA asks Windows Hello, which falls back to your account password, " +
-                        "so you always have a way in.";
+        LockNote.Text = Strings.Get("LockNote");
         VersionLabel.Text = $"MFA {Mfa.LibraryVersion()}";
 
         ShowTargets();
@@ -64,8 +65,8 @@ public sealed partial class SettingsPage : Page
             .Select(target => new
             {
                 target.Id,
-                Display = $"{target.Label} — {target.Kind} — {target.Location}" +
-                          (target.Enabled ? "" : " (off)"),
+                Display = $"{target.Label} — {KindName(target.Kind)} — {target.Location}" +
+                          (target.Enabled ? "" : Strings.Get("TargetOff")),
             })
             .ToList();
         Targets.DisplayMemberPath = "Display";
@@ -74,7 +75,17 @@ public sealed partial class SettingsPage : Page
         PublishButton.IsEnabled = Model.HasSyncKey && targets.Length > 0;
     }
 
+    private static string KindName(SyncKind kind) => Strings.Get("Kind" + kind);
+
     private void OnBackClick(object sender, RoutedEventArgs args) => Frame.GoBack();
+
+    private void OnLanguageChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_isLoading || LanguageBox.SelectedIndex < 0) return;
+        if (LanguageBox.SelectedIndex == AppLanguage.SavedIndex) return;
+        AppLanguage.Save(LanguageBox.SelectedIndex);
+        LanguageRestart.IsOpen = true;
+    }
 
     // --- lock ------------------------------------------------------------
 
@@ -125,26 +136,22 @@ public sealed partial class SettingsPage : Page
     private async void OnJoinClick(object sender, RoutedEventArgs args)
     {
         var password = await AskPasswordAsync(
-            "Join a sync set",
-            "The same password you use for encrypted backups. MFA will look for the key file " +
-            "on the targets you have set up.");
+            Strings.Get("JoinTitle"), Strings.Get("JoinBody"));
         if (password is null) return;
 
         var failure = await Model.JoinSyncSetAsync(password);
-        if (failure is not null) Model.PendingNotice = new AppModel.Notice("Could not join", failure);
+        if (failure is not null) Model.PendingNotice = new AppModel.Notice(Strings.Get("ErrJoin"), failure);
         ShowTargets();
     }
 
     private async void OnPublishClick(object sender, RoutedEventArgs args)
     {
         var password = await AskPasswordAsync(
-            "Publish the key file",
-            "Choose a long one: this single password protects your backups and the key file " +
-            "on every sync target.");
+            Strings.Get("PublishTitle"), Strings.Get("PublishBody"));
         if (password is null) return;
 
         var failure = await Model.PublishKeyFileAsync(password);
-        if (failure is not null) Model.PendingNotice = new AppModel.Notice("Could not publish", failure);
+        if (failure is not null) Model.PendingNotice = new AppModel.Notice(Strings.Get("ErrPublish"), failure);
     }
 
     private async void OnAddTargetClick(object sender, RoutedEventArgs args) =>
@@ -159,34 +166,34 @@ public sealed partial class SettingsPage : Page
 
     private async Task EditTargetAsync(SyncTargetView? existing)
     {
-        var kind = new ComboBox { Header = "Kind" };
-        foreach (var name in new[] { "Folder", "GitHub", "GitLab", "Server" }) kind.Items.Add(name);
+        var kind = new ComboBox { Header = Strings.Get("TargetKind") };
+        foreach (var name in Enum.GetValues<SyncKind>()) kind.Items.Add(KindName(name));
         kind.SelectedIndex = existing is null ? 3 : (int)existing.Kind;
         kind.IsEnabled = existing is null;
 
-        var label = new TextBox { Header = "Name", Text = existing?.Label ?? "" };
+        var label = new TextBox { Header = Strings.Get("TargetName"), Text = existing?.Label ?? "" };
         var location = new TextBox
         {
-            Header = "Where",
+            Header = Strings.Get("TargetWhere"),
             Text = existing?.Location ?? "",
-            PlaceholderText = "https://mfa.example.com, owner/repo/branch, project-id/branch, or a folder path",
+            PlaceholderText = Strings.Get("TargetWherePlaceholder"),
         };
-        var token = new PasswordBox { Header = "Token (left blank to keep the saved one)" };
-        var enabled = new ToggleSwitch { Header = "Use this target", IsOn = existing?.Enabled ?? true };
+        var token = new PasswordBox { Header = Strings.Get("TargetToken") };
+        var enabled = new ToggleSwitch { Header = Strings.Get("TargetEnabled"), IsOn = existing?.Enabled ?? true };
 
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = existing is null ? "Add a target" : existing.Label,
+            Title = existing is null ? Strings.Get("TargetAddTitle") : existing.Label,
             Content = new StackPanel
             {
                 Spacing = 8,
                 Width = 420,
                 Children = { kind, label, location, token, enabled },
             },
-            PrimaryButtonText = "Save",
-            SecondaryButtonText = existing is null ? "" : "Remove",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = Strings.Get("CommonSave"),
+            SecondaryButtonText = existing is null ? "" : Strings.Get("CommonRemove"),
+            CloseButtonText = Strings.Get("CommonCancel"),
             DefaultButton = ContentDialogButton.Primary,
         };
 
@@ -221,15 +228,15 @@ public sealed partial class SettingsPage : Page
         // which is a login rather than half of one — off the machine in one
         // file, so it asks who is asking (spec §4, question 10). Before the
         // password prompt, so a cancel costs nothing.
-        if (await WindowsHello.AuthorizeAsync("Export a backup of your accounts")
+        if (await WindowsHello.AuthorizeAsync(Strings.Get("HelloExport"))
             != WindowsHello.Outcome.Succeeded)
         {
             return;
         }
 
         var password = await AskPasswordAsync(
-            "Export a backup",
-            "At least 8 characters, and worth making longer. MFA cannot recover it for you.",
+            Strings.Get("ExportTitle"),
+            Strings.Get("ExportBody"),
             minimumLength: 8,
             confirm: true);
         if (password is null) return;
@@ -238,7 +245,7 @@ public sealed partial class SettingsPage : Page
         if (bytes is null) return;
 
         var picker = new FileSavePicker { SuggestedFileName = "mfa-backup" };
-        picker.FileTypeChoices.Add("MFA backup", [".mfabackup"]);
+        picker.FileTypeChoices.Add(Strings.Get("BackupFileType"), [".mfabackup"]);
         Attach(picker);
 
         var file = await picker.PickSaveFileAsync();
@@ -257,8 +264,7 @@ public sealed partial class SettingsPage : Page
 
         var bytes = (await Windows.Storage.FileIO.ReadBufferAsync(file)).ToArray();
         var password = await AskPasswordAsync(
-            "Import a backup",
-            "Importing merges: accounts already here are kept, and a wrong password changes nothing.");
+            Strings.Get("ImportTitle"), Strings.Get("ImportBody"));
         if (password is null) return;
 
         Model.ImportBackup(bytes, password);
@@ -271,15 +277,14 @@ public sealed partial class SettingsPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "Delete everything on this machine?",
+            Title = Strings.Get("ResetTitle"),
             Content = new TextBlock
             {
-                Text = "Your accounts will be gone from this machine and cannot be recovered " +
-                       "from it. Make sure you have a backup, or that another device has them.",
+                Text = Strings.Get("ResetBody"),
                 TextWrapping = TextWrapping.Wrap,
             },
-            PrimaryButtonText = "Delete",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = Strings.Get("CommonDelete"),
+            CloseButtonText = Strings.Get("CommonCancel"),
             DefaultButton = ContentDialogButton.Close,
         };
 
@@ -295,8 +300,8 @@ public sealed partial class SettingsPage : Page
         int minimumLength = 1,
         bool confirm = false)
     {
-        var first = new PasswordBox { Header = "Password" };
-        var again = new PasswordBox { Header = "Password again" };
+        var first = new PasswordBox { Header = Strings.Get("PasswordField") };
+        var again = new PasswordBox { Header = Strings.Get("PasswordAgain") };
         var problem = new TextBlock { Visibility = Visibility.Collapsed, TextWrapping = TextWrapping.Wrap };
 
         var panel = new StackPanel
@@ -313,8 +318,8 @@ public sealed partial class SettingsPage : Page
             XamlRoot = XamlRoot,
             Title = title,
             Content = panel,
-            PrimaryButtonText = "Continue",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = Strings.Get("CommonContinue"),
+            CloseButtonText = Strings.Get("CommonCancel"),
             DefaultButton = ContentDialogButton.Primary,
         };
 
@@ -322,13 +327,13 @@ public sealed partial class SettingsPage : Page
         {
             if (first.Password.Length < minimumLength)
             {
-                problem.Text = $"At least {minimumLength} characters.";
+                problem.Text = Strings.Format("PasswordMin", minimumLength);
                 problem.Visibility = Visibility.Visible;
                 buttonArgs.Cancel = true;
             }
             else if (confirm && first.Password != again.Password)
             {
-                problem.Text = "The two do not match.";
+                problem.Text = Strings.Get("PasswordMismatch");
                 problem.Visibility = Visibility.Visible;
                 buttonArgs.Cancel = true;
             }

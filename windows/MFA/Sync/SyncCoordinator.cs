@@ -84,7 +84,7 @@ internal sealed class SyncCoordinator(VaultHandle vault, byte[] syncKey)
             }
             catch (MfaException exception)
             {
-                problems.Add(("sync", exception.Message));
+                problems.Add((Strings.Get("SyncLabel"), exception.Message));
                 break;
             }
             summary = Add(summary, round.Summary);
@@ -128,8 +128,7 @@ internal sealed class SyncCoordinator(VaultHandle vault, byte[] syncKey)
 
         foreach (var (target, _) in pending)
         {
-            problems.Add((target.Label,
-                "Another device kept writing first. It will try again on the next sync."));
+            problems.Add((target.Label, Strings.Get("SyncRaced")));
         }
 
         return new Result(summary, written, problems);
@@ -172,7 +171,7 @@ internal sealed class SyncCoordinator(VaultHandle vault, byte[] syncKey)
         {
             if (!Directory.Exists(target.Location))
             {
-                throw new SyncProblem("the folder is no longer there; choose it again");
+                throw new SyncProblem(Strings.Get("SyncFolderGone"));
             }
             return new FolderProvider(target.Location);
         }
@@ -180,8 +179,7 @@ internal sealed class SyncCoordinator(VaultHandle vault, byte[] syncKey)
         var token = ProtectedSecrets.LoadToken(target.Id);
         if (string.IsNullOrEmpty(token))
         {
-            throw new SyncProblem(
-                $"no token is saved for “{target.Label}”; add it again in Settings");
+            throw new SyncProblem(Strings.Format("SyncNoToken", target.Label));
         }
 
         return new HttpProvider(

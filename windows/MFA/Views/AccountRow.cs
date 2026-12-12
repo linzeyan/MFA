@@ -34,5 +34,6 @@ internal sealed record AccountRow(AccountView Account)
 
     /// <summary>Digits read one at a time, so a screen reader does not say
     /// "one hundred and twenty-three thousand".</summary>
-    internal string Spoken => $"{Account.DisplayName}, code {string.Join(' ', Account.Code)}";
+    internal string Spoken =>
+        Strings.Format("RowSpoken", Account.DisplayName, string.Join(' ', Account.Code));
 }

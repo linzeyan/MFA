@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CommonCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="CommonDone" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="CommonDelete" xml:space="preserve">
+    <value>刪除</value>
+  </data>
+  <data name="CommonSave" xml:space="preserve">
+    <value>儲存</value>
+  </data>
+  <data name="CommonAdd" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="CommonContinue" xml:space="preserve">
+    <value>繼續</value>
+  </data>
+  <data name="CommonOk" xml:space="preserve">
+    <value>確定</value>
+  </data>
+  <data name="CommonRemove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>{0} 秒</value>
+  </data>
+  <data name="FieldService" xml:space="preserve">
+    <value>服務</value>
+  </data>
+  <data name="FieldAccount" xml:space="preserve">
+    <value>帳號名稱</value>
+  </data>
+  <data name="FieldNote" xml:space="preserve">
+    <value>備註</value>
+  </data>
+  <data name="FieldSecret" xml:space="preserve">
+    <value>密鑰</value>
+  </data>
+  <data name="FieldAlgorithm" xml:space="preserve">
+    <value>演算法</value>
+  </data>
+  <data name="FieldDigits" xml:space="preserve">
+    <value>位數</value>
+  </data>
+  <data name="FieldPeriod" xml:space="preserve">
+    <value>更新間隔</value>
+  </data>
+  <data name="NeedName" xml:space="preserve">
+    <value>請輸入服務或帳號名稱，之後才分辨得出來。</value>
+  </data>
+  <data name="Main_LockedTitle.Text" xml:space="preserve">
+    <value>MFA 已鎖定</value>
+  </data>
+  <data name="Main_UnlockButton.Content" xml:space="preserve">
+    <value>解鎖</value>
+  </data>
+  <data name="Main_SetupTagline.Text" xml:space="preserve">
+    <value>你的驗證碼，加密保存在這台電腦上。</value>
+  </data>
+  <data name="Main_StartFresh.Content" xml:space="preserve">
+    <value>全新開始</value>
+  </data>
+  <data name="Main_Restore.Content" xml:space="preserve">
+    <value>從備份還原</value>
+  </data>
+  <data name="HelloUnlock" xml:space="preserve">
+    <value>解鎖你的驗證碼</value>
+  </data>
+  <data name="HelloUnavailable" xml:space="preserve">
+    <value>這台電腦尚未設定 Windows Hello，MFA 無法確認你的身分。請設定 Hello，或從另一台同步的裝置關閉鎖定。</value>
+  </data>
+  <data name="HelloFailed" xml:space="preserve">
+    <value>Windows 無法驗證你的身分，請再試一次。</value>
+  </data>
+  <data name="List_AddButton.Label" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="List_SyncButton.Label" xml:space="preserve">
+    <value>同步</value>
+  </data>
+  <data name="List_SettingsButton.Label" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="List_LockButton.Label" xml:space="preserve">
+    <value>鎖定</value>
+  </data>
+  <data name="List_SearchBox.PlaceholderText" xml:space="preserve">
+    <value>搜尋</value>
+  </data>
+  <data name="List_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="RowSpoken" xml:space="preserve">
+    <value>{0}，驗證碼 {1}</value>
+  </data>
+  <data name="EmptyNoMatchTitle" xml:space="preserve">
+    <value>沒有符合的帳號</value>
+  </data>
+  <data name="EmptyNoMatchBody" xml:space="preserve">
+    <value>請試試其他關鍵字。</value>
+  </data>
+  <data name="EmptyTitle" xml:space="preserve">
+    <value>還沒有帳號</value>
+  </data>
+  <data name="EmptyBody" xml:space="preserve">
+    <value>貼上設定連結，或從圖片讀取 QR 碼，新增第一個帳號。</value>
+  </data>
+  <data name="StatusSyncing" xml:space="preserve">
+    <value>正在同步…</value>
+  </data>
+  <data name="MenuCopyCode" xml:space="preserve">
+    <value>複製驗證碼</value>
+  </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>編輯…</value>
+  </data>
+  <data name="MenuShowLink" xml:space="preserve">
+    <value>顯示設定連結…</value>
+  </data>
+  <data name="MenuDelete" xml:space="preserve">
+    <value>刪除…</value>
+  </data>
+  <data name="HelloShowSecret" xml:space="preserve">
+    <value>顯示「{0}」的密鑰</value>
+  </data>
+  <data name="MoveTitle" xml:space="preserve">
+    <value>移轉「{0}」</value>
+  </data>
+  <data name="MoveBody" xml:space="preserve">
+    <value>這個連結包含此帳號的密鑰。任何看到它的人都能產生你的驗證碼。</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>刪除「{0}」？</value>
+  </data>
+  <data name="DeleteBody" xml:space="preserve">
+    <value>刪除後，除非重新新增，否則你將無法再用 MFA 登入這個帳號。請先確認你還有其他方式可以登入。</value>
+  </data>
+  <data name="AddTitle" xml:space="preserve">
+    <value>新增帳號</value>
+  </data>
+  <data name="AddFromPicture" xml:space="preserve">
+    <value>從圖片讀取 QR 碼…</value>
+  </data>
+  <data name="AddPaste" xml:space="preserve">
+    <value>或貼上設定連結：</value>
+  </data>
+  <data name="AddFromLink" xml:space="preserve">
+    <value>從連結新增</value>
+  </data>
+  <data name="AddManualHelp" xml:space="preserve">
+    <value>或手動輸入密鑰。幾乎所有網站都使用 SHA1、6 位數、每 30 秒更新，除非網站另有要求，否則不必更改。</value>
+  </data>
+  <data name="AddNoQr" xml:space="preserve">
+    <value>這張圖片裡沒有 MFA 讀得到的 QR 碼。</value>
+  </data>
+  <data name="EditTitle" xml:space="preserve">
+    <value>編輯帳號</value>
+  </data>
+  <data name="EditTotpHelp" xml:space="preserve">
+    <value>只有在這裡的驗證碼與網站要求的不一致時，才需要更改這些設定。</value>
+  </data>
+  <data name="ErrCreateVault" xml:space="preserve">
+    <value>無法建立保險庫</value>
+  </data>
+  <data name="ErrOpenVault" xml:space="preserve">
+    <value>無法開啟保險庫</value>
+  </data>
+  <data name="VaultForeignTitle" xml:space="preserve">
+    <value>無法開啟這個保險庫</value>
+  </data>
+  <data name="VaultForeignBody" xml:space="preserve">
+    <value>它的金鑰是為建立它的 Windows 使用者保護的，而目前登入的不是該使用者。請從加密備份或同步目標還原，取回你的帳號。</value>
+  </data>
+  <data name="ErrReadAccounts" xml:space="preserve">
+    <value>無法讀取帳號</value>
+  </data>
+  <data name="ErrAdd" xml:space="preserve">
+    <value>無法新增這個帳號</value>
+  </data>
+  <data name="StatusAdded" xml:space="preserve">
+    <value>已新增</value>
+  </data>
+  <data name="StatusDuplicate" xml:space="preserve">
+    <value>這個帳號已經存在</value>
+  </data>
+  <data name="ErrDelete" xml:space="preserve">
+    <value>無法刪除這個帳號</value>
+  </data>
+  <data name="ErrSaveNote" xml:space="preserve">
+    <value>無法儲存備註</value>
+  </data>
+  <data name="ErrRename" xml:space="preserve">
+    <value>無法重新命名這個帳號</value>
+  </data>
+  <data name="ErrSetTotp" xml:space="preserve">
+    <value>無法更改驗證碼設定</value>
+  </data>
+  <data name="ErrReorder" xml:space="preserve">
+    <value>無法重新排序</value>
+  </data>
+  <data name="StatusCopied" xml:space="preserve">
+    <value>已複製</value>
+  </data>
+  <data name="ErrReadAccount" xml:space="preserve">
+    <value>無法讀取這個帳號</value>
+  </data>
+  <data name="ErrSaveLock" xml:space="preserve">
+    <value>無法儲存鎖定設定</value>
+  </data>
+  <data name="ErrSavePrefs" xml:space="preserve">
+    <value>無法儲存設定</value>
+  </data>
+  <data name="ErrSaveTarget" xml:space="preserve">
+    <value>無法儲存這個同步目標</value>
+  </data>
+  <data name="ErrRemoveTarget" xml:space="preserve">
+    <value>無法移除這個同步目標</value>
+  </data>
+  <data name="ErrExport" xml:space="preserve">
+    <value>無法匯出</value>
+  </data>
+  <data name="ErrImport" xml:space="preserve">
+    <value>無法匯入</value>
+  </data>
+  <data name="BackupNothingNew" xml:space="preserve">
+    <value>這份備份裡沒有新的帳號</value>
+  </data>
+  <data name="BackupRestoredOne" xml:space="preserve">
+    <value>已還原 {0} 個帳號</value>
+  </data>
+  <data name="BackupRestoredMany" xml:space="preserve">
+    <value>已還原 {0} 個帳號</value>
+  </data>
+  <data name="ImportedOne" xml:space="preserve">
+    <value>已匯入 {0} 個帳號</value>
+  </data>
+  <data name="ImportedMany" xml:space="preserve">
+    <value>已匯入 {0} 個帳號</value>
+  </data>
+  <data name="ImportPartialTitle" xml:space="preserve">
+    <value>已匯入 {0} 個，略過 {1} 個</value>
+  </data>
+  <data name="SyncNotSetTitle" xml:space="preserve">
+    <value>尚未設定同步</value>
+  </data>
+  <data name="SyncNotSetBody" xml:space="preserve">
+    <value>請先到設定新增同步目標。</value>
+  </data>
+  <data name="SyncProblemTitle" xml:space="preserve">
+    <value>同步發生問題</value>
+  </data>
+  <data name="SyncFailedTitle" xml:space="preserve">
+    <value>同步失敗</value>
+  </data>
+  <data name="ErrSetupSync" xml:space="preserve">
+    <value>無法設定同步</value>
+  </data>
+  <data name="StatusSyncSetUp" xml:space="preserve">
+    <value>已在這台裝置上設定同步</value>
+  </data>
+  <data name="VaultNotOpen" xml:space="preserve">
+    <value>保險庫尚未開啟。</value>
+  </data>
+  <data name="SyncNotSetHere" xml:space="preserve">
+    <value>這台裝置尚未設定同步。</value>
+  </data>
+  <data name="StatusKeyPublished" xml:space="preserve">
+    <value>已發佈金鑰檔</value>
+  </data>
+  <data name="NoKeyFile" xml:space="preserve">
+    <value>找不到金鑰檔。請從已在同步的裝置發佈一份。</value>
+  </data>
+  <data name="StatusJoined" xml:space="preserve">
+    <value>這台裝置已加入</value>
+  </data>
+  <data name="SummaryUpToDate" xml:space="preserve">
+    <value>已是最新</value>
+  </data>
+  <data name="SummaryAdded" xml:space="preserve">
+    <value>新增 {0} 個</value>
+  </data>
+  <data name="SummaryUpdated" xml:space="preserve">
+    <value>更新 {0} 個</value>
+  </data>
+  <data name="SummaryRemoved" xml:space="preserve">
+    <value>移除 {0} 個</value>
+  </data>
+  <data name="SummaryMergedOne" xml:space="preserve">
+    <value>合併 {0} 個重複項目</value>
+  </data>
+  <data name="SummaryMergedMany" xml:space="preserve">
+    <value>合併 {0} 個重複項目</value>
+  </data>
+  <data name="SummarySynced" xml:space="preserve">
+    <value>已同步</value>
+  </data>
+  <data name="SummarySyncedWith" xml:space="preserve">
+    <value>已同步：{0}</value>
+  </data>
+  <data name="SummarySeparator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="SyncLabel" xml:space="preserve">
+    <value>同步</value>
+  </data>
+  <data name="SyncRaced" xml:space="preserve">
+    <value>另一台裝置一直搶先寫入，下次同步時會再試一次。</value>
+  </data>
+  <data name="SyncFolderGone" xml:space="preserve">
+    <value>資料夾已不存在，請重新選擇</value>
+  </data>
+  <data name="SyncNoToken" xml:space="preserve">
+    <value>尚未儲存「{0}」的權杖，請到設定重新新增</value>
+  </data>
+  <data name="HttpNoEtag" xml:space="preserve">
+    <value>伺服器的回應沒有 ETag</value>
+  </data>
+  <data name="HttpNotUrl" xml:space="preserve">
+    <value>「{0}」不是有效的網址</value>
+  </data>
+  <data name="HttpEmpty" xml:space="preserve">
+    <value>檔案內容是空的</value>
+  </data>
+  <data name="HttpEncoding" xml:space="preserve">
+    <value>檔案的編碼不符預期</value>
+  </data>
+  <data name="HttpNeedRepo" xml:space="preserve">
+    <value>請輸入 owner/repo 或 owner/repo/branch</value>
+  </data>
+  <data name="HttpNeedProject" xml:space="preserve">
+    <value>請輸入專案 ID，可再加上 /branch</value>
+  </data>
+  <data name="HttpAnswered" xml:space="preserve">
+    <value>伺服器回應 {0}</value>
+  </data>
+  <data name="Settings_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="Settings_Title.Text" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Settings_LanguageHeading.Text" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="Settings_LanguageBox.Header" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="Settings_LanguageFollow.Content" xml:space="preserve">
+    <value>跟隨系統</value>
+  </data>
+  <data name="Settings_LanguageRestart.Message" xml:space="preserve">
+    <value>重新啟動 MFA 以套用語言</value>
+  </data>
+  <data name="Settings_LockHeading.Text" xml:space="preserve">
+    <value>鎖定</value>
+  </data>
+  <data name="Settings_LockToggle.Header" xml:space="preserve">
+    <value>鎖定 MFA</value>
+  </data>
+  <data name="Settings_TimeoutBox.Header" xml:space="preserve">
+    <value>鎖定時間</value>
+  </data>
+  <data name="Settings_Timeout0.Content" xml:space="preserve">
+    <value>立即</value>
+  </data>
+  <data name="Settings_Timeout1.Content" xml:space="preserve">
+    <value>30 秒</value>
+  </data>
+  <data name="Settings_Timeout2.Content" xml:space="preserve">
+    <value>1 分鐘</value>
+  </data>
+  <data name="Settings_Timeout3.Content" xml:space="preserve">
+    <value>5 分鐘</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>MFA 會請 Windows Hello 驗證，必要時改用你的 Windows 密碼，所以你一定有辦法進入。</value>
+  </data>
+  <data name="Settings_ListHeading.Text" xml:space="preserve">
+    <value>清單</value>
+  </data>
+  <data name="Settings_ClipboardBox.Header" xml:space="preserve">
+    <value>清除剪貼簿的時間</value>
+  </data>
+  <data name="Settings_Clip0.Content" xml:space="preserve">
+    <value>15 秒</value>
+  </data>
+  <data name="Settings_Clip1.Content" xml:space="preserve">
+    <value>30 秒</value>
+  </data>
+  <data name="Settings_Clip2.Content" xml:space="preserve">
+    <value>1 分鐘</value>
+  </data>
+  <data name="Settings_SortBox.Header" xml:space="preserve">
+    <value>排序</value>
+  </data>
+  <data name="Settings_SortManual.Content" xml:space="preserve">
+    <value>依我的排列</value>
+  </data>
+  <data name="Settings_SortName.Content" xml:space="preserve">
+    <value>依服務名稱</value>
+  </data>
+  <data name="Settings_ClipboardNote.Text" xml:space="preserve">
+    <value>剪貼簿由 MFA 自行清除，所以只有在 MFA 仍在執行時才會清除。無論如何，驗證碼都不會進入剪貼簿歷史記錄。</value>
+  </data>
+  <data name="Settings_SyncHeading.Text" xml:space="preserve">
+    <value>同步</value>
+  </data>
+  <data name="Settings_StartSync.Content" xml:space="preserve">
+    <value>從這台電腦開始同步</value>
+  </data>
+  <data name="Settings_JoinSync.Content" xml:space="preserve">
+    <value>加入已在運作的同步組</value>
+  </data>
+  <data name="Settings_AddTarget.Content" xml:space="preserve">
+    <value>新增同步目標…</value>
+  </data>
+  <data name="Settings_Publish.Content" xml:space="preserve">
+    <value>發佈金鑰檔…</value>
+  </data>
+  <data name="Settings_SyncNote.Text" xml:space="preserve">
+    <value>帳號在離開這台電腦前就已加密，所以任何同步目標都無法讀取。權杖只保留在這台電腦上，不會同步。</value>
+  </data>
+  <data name="Settings_BackupHeading.Text" xml:space="preserve">
+    <value>備份</value>
+  </data>
+  <data name="Settings_Export.Content" xml:space="preserve">
+    <value>匯出…</value>
+  </data>
+  <data name="Settings_Import.Content" xml:space="preserve">
+    <value>匯入…</value>
+  </data>
+  <data name="Settings_BackupNote.Text" xml:space="preserve">
+    <value>同一組密碼保護備份檔，以及每個同步目標上的金鑰檔。請設得夠長：MFA 無法幫你找回密碼。</value>
+  </data>
+  <data name="Settings_ResetHeading.Text" xml:space="preserve">
+    <value>重設</value>
+  </data>
+  <data name="Settings_ResetButton.Content" xml:space="preserve">
+    <value>刪除這台電腦上的所有資料…</value>
+  </data>
+  <data name="TargetOff" xml:space="preserve">
+    <value>（已停用）</value>
+  </data>
+  <data name="KindFolder" xml:space="preserve">
+    <value>資料夾</value>
+  </data>
+  <data name="KindGitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="KindGitLab" xml:space="preserve">
+    <value>GitLab</value>
+  </data>
+  <data name="KindServer" xml:space="preserve">
+    <value>伺服器</value>
+  </data>
+  <data name="TargetKind" xml:space="preserve">
+    <value>類型</value>
+  </data>
+  <data name="TargetName" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="TargetWhere" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="TargetWherePlaceholder" xml:space="preserve">
+    <value>https://mfa.example.com、owner/repo/branch、project-id/branch，或資料夾路徑</value>
+  </data>
+  <data name="TargetToken" xml:space="preserve">
+    <value>權杖（留空則沿用已儲存的）</value>
+  </data>
+  <data name="TargetEnabled" xml:space="preserve">
+    <value>使用這個同步目標</value>
+  </data>
+  <data name="TargetAddTitle" xml:space="preserve">
+    <value>新增同步目標</value>
+  </data>
+  <data name="PasswordField" xml:space="preserve">
+    <value>密碼</value>
+  </data>
+  <data name="PasswordAgain" xml:space="preserve">
+    <value>再輸入一次密碼</value>
+  </data>
+  <data name="PasswordMin" xml:space="preserve">
+    <value>至少 {0} 個字元。</value>
+  </data>
+  <data name="PasswordMismatch" xml:space="preserve">
+    <value>兩次輸入的密碼不一致。</value>
+  </data>
+  <data name="JoinTitle" xml:space="preserve">
+    <value>加入同步組</value>
+  </data>
+  <data name="JoinBody" xml:space="preserve">
+    <value>與加密備份相同的密碼。MFA 會在你設定的同步目標上尋找金鑰檔。</value>
+  </data>
+  <data name="ErrJoin" xml:space="preserve">
+    <value>無法加入</value>
+  </data>
+  <data name="PublishTitle" xml:space="preserve">
+    <value>發佈金鑰檔</value>
+  </data>
+  <data name="PublishBody" xml:space="preserve">
+    <value>請設一組夠長的密碼：這一組密碼同時保護你的備份，以及每個同步目標上的金鑰檔。</value>
+  </data>
+  <data name="ErrPublish" xml:space="preserve">
+    <value>無法發佈</value>
+  </data>
+  <data name="HelloExport" xml:space="preserve">
+    <value>匯出帳號備份</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>匯出備份</value>
+  </data>
+  <data name="ExportBody" xml:space="preserve">
+    <value>至少 8 個字元，建議設長一點。MFA 無法幫你找回密碼。</value>
+  </data>
+  <data name="BackupFileType" xml:space="preserve">
+    <value>MFA 備份</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>匯入備份</value>
+  </data>
+  <data name="ImportBody" xml:space="preserve">
+    <value>匯入會合併：已經在這裡的帳號會保留，密碼錯誤則不會變更任何內容。</value>
+  </data>
+  <data name="ResetTitle" xml:space="preserve">
+    <value>刪除這台電腦上的所有資料？</value>
+  </data>
+  <data name="ResetBody" xml:space="preserve">
+    <value>你的帳號會從這台電腦消失，且無法從這台電腦復原。請確認你已有備份，或其他裝置上還有這些帳號。</value>
+  </data>
+</root>
