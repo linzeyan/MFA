@@ -200,5 +200,6 @@ internal sealed class SyncCoordinator(VaultHandle vault, byte[] syncKey)
         total.Updated + round.Updated,
         total.Deleted + round.Deleted,
         total.Deduped + round.Deduped,
+        total.PasskeysChanged + round.PasskeysChanged,
         total.Changed || round.Changed);
 }
