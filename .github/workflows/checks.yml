@@ -1,6 +1,7 @@
 #
-# The checks: everything `make check` runs, plus the three conformance suites
+# The checks: the tests `make check` runs, plus the three conformance suites
 # that need a platform toolchain this repository's own machine does not have.
+# fmt and clippy run in .githooks/pre-push instead.
 #
 # ---------------------------------------------------------------------------
 # THIS WORKFLOW ONLY RUNS WHEN YOU START IT.
@@ -44,8 +45,9 @@ env:
 
 jobs:
   core:
-    name: core — fmt, clippy, tests
+    name: core — tests, MSRV
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -59,14 +61,8 @@ jobs:
           key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-
 
-      - run: rustup component add rustfmt clippy
-
-      - run: cargo fmt --all --check
-
-      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-
       # --all-features pulls in `qr-image`, so the image decoders are covered.
-      - run: cargo test --workspace --all-features
+      - run: make test
 
       - name: Check the MSRV the manifest claims
         run: |
@@ -80,6 +76,7 @@ jobs:
   conformance-dotnet:
     name: conformance — Windows implementation
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -95,6 +92,7 @@ jobs:
   conformance-android:
     name: conformance — Android implementation
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -141,6 +139,7 @@ jobs:
   conformance-apple:
     name: conformance — Apple implementation
     runs-on: macos-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -167,6 +166,7 @@ jobs:
   fuzz:
     name: fuzz the parsers
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     if: inputs.fuzz_seconds != '0'
     steps:
       - uses: actions/checkout@v4

@@ -12,21 +12,26 @@ OUT     := build
 
 CARGO    ?= cargo
 FEATURES ?= --all-features
+LINT_RUST := 1.97
+
+export CARGO_PROFILE_RELEASE_LTO=false
+export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
 
 # The FFI library, whose name differs per platform.
 LIB_EXT  := $(shell [ "$$(uname)" = "Darwin" ] && echo dylib || echo so)
 FFI_LIB  := target/debug/libmfa_ffi.$(LIB_EXT)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup build run server bindings test lint fmt fmt-check check fuzz fixtures archive ipa clean
+.PHONY: help setup build run server bindings test lint fmt check fuzz fixtures archive ipa clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
 setup: ## Install toolchain components and fetch dependencies
-	rustup component add rustfmt clippy
+	rustup toolchain install $(LINT_RUST) --component rustfmt,clippy
 	$(CARGO) fetch
+	git config core.hooksPath .githooks
 
 build: ## Build everything
 	$(CARGO) build --workspace $(FEATURES)
@@ -65,16 +70,15 @@ bindings: ## Generate the Swift and Kotlin bindings for the core
 test: ## Run the test suite
 	$(CARGO) test --workspace $(FEATURES)
 
-lint: ## Clippy, warnings as errors
-	$(CARGO) clippy --workspace --all-targets $(FEATURES) -- -D warnings
+lint: ## Format check and clippy, warnings as errors (here and in pre-push, not in CI)
+	$(CARGO) +$(LINT_RUST) fmt --all --check
+	$(CARGO) +$(LINT_RUST) clippy --workspace --all-targets $(FEATURES) -- -D warnings
+	@git diff --quiet HEAD && git rev-parse 'HEAD^{tree}' >"$$(git rev-parse --git-path lint-ok)" || true
 
-fmt: ## Format the source
-	$(CARGO) fmt --all
+fmt: ## Format the source, with the rustfmt lint checks against
+	$(CARGO) +$(LINT_RUST) fmt --all
 
-fmt-check: ## Check formatting without changing anything
-	$(CARGO) fmt --all --check
-
-check: fmt-check lint test ## Everything CI will check
+check: lint test ## Everything that must pass before a push or a release
 
 fuzz: ## Fuzz one parser, e.g. make fuzz TARGET=otpauth_uri SECONDS=300
 	@command -v cargo-fuzz >/dev/null || { \
@@ -94,6 +98,9 @@ fixtures: ## Regenerate test fixtures from the reference scripts
 	python3 -I tools/totp_ref.py
 
 ARCHIVE := $(OUT)/apple/MFA-iOS.xcarchive
+
+archive: export CARGO_PROFILE_RELEASE_LTO=true
+archive: export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
 
 archive: ## Archive a signed Release build of the iOS app
 	./scripts/build-apple.sh --release

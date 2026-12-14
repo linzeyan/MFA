@@ -49,6 +49,7 @@ jobs:
     name: Apple — XCFramework, then macOS and iOS
     if: inputs.targets == 'all' || inputs.targets == 'apple'
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -103,6 +104,7 @@ jobs:
     name: Android — jniLibs, then the APK
     if: inputs.targets == 'all' || inputs.targets == 'android'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -151,6 +153,7 @@ jobs:
     name: Windows — the FFI library, then WinUI 3
     if: inputs.targets == 'all' || inputs.targets == 'windows'
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
