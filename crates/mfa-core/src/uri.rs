@@ -174,6 +174,9 @@ fn parse_label(path: &str) -> Result<(Option<String>, String)> {
     }
 
     match label.split_once(':') {
+        Some((prefix, _)) if !path.contains(':') && prefix.contains('@') => {
+            Ok((None, label.to_owned()))
+        }
         Some((issuer, account)) => {
             let issuer = issuer.trim();
             let account = account.trim().to_owned();

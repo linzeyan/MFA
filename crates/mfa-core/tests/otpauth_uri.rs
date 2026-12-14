@@ -98,6 +98,34 @@ fn a_colon_inside_a_name_survives_the_round_trip() {
     assert_eq!(reparsed.account, "user:name");
 }
 
+// fb20261214a: a VDI login's QR code, `ricky%40tai.vdi-aws.com%3A4433`, was
+// shown with `4433` as the account and the e-mail address as the service.
+// The user picks the code by the account they log in with; a port number in
+// that place hides which login the code belongs to.
+#[test]
+fn regression_fb20261214a_an_encoded_colon_after_an_address_stays_in_the_account() {
+    let uri = OtpauthUri::parse(
+        "otpauth://totp/ricky%40tai.vdi-aws.com%3A4433?secret=JBSWY3DPEHPK3PXP&device=OTP",
+    )
+    .unwrap();
+
+    assert_eq!(uri.issuer, None);
+    assert_eq!(uri.account, "ricky@tai.vdi-aws.com:4433");
+
+    let reparsed = OtpauthUri::parse(&uri.to_uri_string()).unwrap();
+    assert_eq!(reparsed, uri);
+}
+
+#[test]
+fn an_encoded_colon_still_separates_an_issuer_from_the_account() {
+    let uri =
+        OtpauthUri::parse("otpauth://totp/Example%3Aalice%40example.com?secret=JBSWY3DPEHPK3PXP")
+            .unwrap();
+
+    assert_eq!(uri.issuer.as_deref(), Some("Example"));
+    assert_eq!(uri.account, "alice@example.com");
+}
+
 #[test]
 fn display_name_reads_as_the_list_shows_it() {
     let with_issuer =
