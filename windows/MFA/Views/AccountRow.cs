@@ -3,7 +3,7 @@ using MFA.Core;
 namespace MFA.Views;
 
 /// <summary>What the list can hold: an account, a group header, or a note that a group is empty.</summary>
-internal abstract class ListRow { }
+internal abstract record ListRow;
 
 /// <summary>
 /// One row, with the two things the list needs that the core does not provide:
