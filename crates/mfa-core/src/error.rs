@@ -101,6 +101,15 @@ pub enum Error {
     #[error("there is no passkey with that credential id")]
     NoSuchPasskey,
 
+    #[error("there is no group with that id")]
+    NoSuchGroup,
+
+    #[error("a group needs a name")]
+    EmptyGroupName,
+
+    #[error("there is already a group with that name")]
+    DuplicateGroupName,
+
     /// Deliberately says nothing about the key: this is reached from
     /// deserialising a vault, and a message that distinguished "wrong length"
     /// from "not a valid scalar" would be describing key material.

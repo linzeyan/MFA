@@ -158,7 +158,7 @@ fn drag_order_is_kept_and_alphabetical_sort_ignores_it() {
     let apple = vault.add(account("Apple", "bob"), T0);
     let zoom = vault.add(account("Zoom", "carol"), T0);
 
-    vault.reorder(&[zoom, github, apple], T0 + 1_000);
+    vault.reorder(None, &[zoom, github, apple], T0 + 1_000);
     let order: Vec<_> = vault.visible().iter().map(|entry| entry.id).collect();
     assert_eq!(order, vec![zoom, github, apple]);
 

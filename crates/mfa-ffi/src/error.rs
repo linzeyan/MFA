@@ -31,6 +31,8 @@ pub enum ErrorKind {
     Unsupported,
     /// The image held no QR code.
     NoQrCode,
+    /// A group name that is empty or already taken.
+    BadGroupName,
     /// Anything else.
     Other,
 }
@@ -113,7 +115,10 @@ impl From<CoreError> for MfaError {
             | CoreError::UnsupportedKdf(_)
             | CoreError::KeyDerivationFailed => ErrorKind::BadFile,
 
-            CoreError::NoSuchAccount | CoreError::NoSuchPasskey => ErrorKind::NotFound,
+            CoreError::NoSuchAccount | CoreError::NoSuchPasskey | CoreError::NoSuchGroup => {
+                ErrorKind::NotFound
+            }
+            CoreError::EmptyGroupName | CoreError::DuplicateGroupName => ErrorKind::BadGroupName,
             // A key that is not a usable scalar can only have come out of a
             // vault file, so it says the same thing as any other corruption.
             CoreError::InvalidKey => ErrorKind::BadFile,

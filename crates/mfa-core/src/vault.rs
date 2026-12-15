@@ -25,7 +25,10 @@ use crate::uri::OtpauthUri;
 pub type Millis = i64;
 
 /// The document format version this build writes.
-pub const VAULT_FORMAT: u32 = 1;
+///
+/// 2 added groups. A build that reads only 1 would drop them on its next
+/// write, so it has to refuse the file instead.
+pub const VAULT_FORMAT: u32 = 2;
 
 /// How long a tombstone is kept. It has to outlive the longest plausible gap
 /// between a device's syncs, or deleting on one device and syncing months
@@ -113,6 +116,10 @@ pub struct Entry {
     /// `None` exactly when `deleted` is true.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub account: Option<Account>,
+    /// The group it is listed under. An id that names no live group lists the
+    /// account as ungrouped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<Uuid>,
 }
 
 fn is_false(value: &bool) -> bool {
@@ -221,6 +228,54 @@ impl Row for PasskeyRecord {
     }
 }
 
+/// A named section of the account list.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Group {
+    pub name: String,
+    /// Position among the groups when they are in manual order.
+    #[serde(default)]
+    pub order: i64,
+    /// How the accounts inside this group are ordered.
+    #[serde(default)]
+    pub sort: SortMode,
+}
+
+/// One group in the vault, or the tombstone that replaced it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GroupRecord {
+    pub id: Uuid,
+    /// Last modification, used by [`Vault::merge`].
+    pub updated_at: Millis,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub deleted: bool,
+    /// `None` exactly when `deleted` is true.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<Group>,
+}
+
+impl Row for GroupRecord {
+    fn id(&self) -> Uuid {
+        self.id
+    }
+    fn updated_at(&self) -> Millis {
+        self.updated_at
+    }
+    fn deleted(&self) -> bool {
+        self.deleted
+    }
+}
+
+/// How the groups themselves are ordered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GroupSortMode {
+    /// The user's drag order.
+    #[default]
+    Manual,
+    /// Alphabetical by name.
+    NameAsc,
+}
+
 /// A stable fingerprint of a value's canonical JSON.
 ///
 /// Used wherever two records have to be compared or grouped deterministically.
@@ -315,8 +370,11 @@ pub struct Settings {
     #[serde(default)]
     pub lock: LockSettings,
     pub clipboard_clear_secs: u32,
+    /// How the ungrouped accounts are ordered. Each group has its own.
     #[serde(default)]
     pub sort: SortMode,
+    #[serde(default)]
+    pub group_sort: GroupSortMode,
     /// Configured sync targets, any number of which may be enabled.
     #[serde(default)]
     pub sync: Vec<SyncTarget>,
@@ -329,6 +387,7 @@ impl Default for Settings {
             lock: LockSettings::default(),
             clipboard_clear_secs: DEFAULT_CLIPBOARD_CLEAR_SECS,
             sort: SortMode::default(),
+            group_sort: GroupSortMode::default(),
             sync: Vec::new(),
         }
     }
@@ -387,6 +446,9 @@ pub struct Vault {
     /// the one upgrade path that has to work.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub passkeys: Vec<PasskeyRecord>,
+    /// Groups and their tombstones, kept sorted by id.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<GroupRecord>,
 }
 
 impl Default for Vault {
@@ -396,6 +458,7 @@ impl Default for Vault {
             settings: Settings::default(),
             entries: Vec::new(),
             passkeys: Vec::new(),
+            groups: Vec::new(),
         }
     }
 }
@@ -407,18 +470,91 @@ impl Vault {
 
     // --- reading ---------------------------------------------------------
 
-    /// Live entries in display order.
+    /// Live entries in display order: the ungrouped ones first, then each
+    /// group's in the order of [`Vault::groups`], each section sorted by its
+    /// own [`SortMode`].
     pub fn visible(&self) -> Vec<&Entry> {
+        let sections: BTreeMap<Uuid, (usize, SortMode)> = self
+            .groups()
+            .into_iter()
+            .enumerate()
+            .filter_map(|(position, record)| {
+                let group = record.group.as_ref()?;
+                Some((record.id, (position + 1, group.sort)))
+            })
+            .collect();
+
         let mut entries: Vec<&Entry> = self.entries.iter().filter(|entry| !entry.deleted).collect();
-        match self.settings.sort {
-            SortMode::Manual => entries.sort_by(|a, b| {
-                a.order
-                    .cmp(&b.order)
-                    .then_with(|| sort_key(a).cmp(&sort_key(b)))
-            }),
-            SortMode::IssuerAsc => entries.sort_by_key(|entry| sort_key(entry)),
-        }
+        entries.sort_by_cached_key(|entry| {
+            let (section, sort) = entry
+                .group
+                .and_then(|id| sections.get(&id).copied())
+                .unwrap_or((0, self.settings.sort));
+            let order = match sort {
+                SortMode::Manual => entry.order,
+                SortMode::IssuerAsc => 0,
+            };
+            (section, order, sort_key(entry))
+        });
         entries
+    }
+
+    /// The live group an entry is listed under, or `None` for ungrouped.
+    pub fn group_of(&self, entry: &Entry) -> Option<Uuid> {
+        entry.group.filter(|id| self.group(*id).is_some())
+    }
+
+    /// The ids of the live groups, for looking up many entries' groups at
+    /// once without a scan per entry.
+    pub fn live_group_ids(&self) -> BTreeSet<Uuid> {
+        self.groups
+            .iter()
+            .filter(|record| !record.deleted)
+            .map(|record| record.id)
+            .collect()
+    }
+
+    /// How many live accounts each live group holds. Empty groups are absent.
+    pub fn group_counts(&self) -> BTreeMap<Uuid, usize> {
+        let live = self.live_group_ids();
+        let mut counts = BTreeMap::new();
+        for entry in self.entries.iter().filter(|entry| !entry.deleted) {
+            if let Some(group) = entry.group.filter(|id| live.contains(id)) {
+                *counts.entry(group).or_insert(0) += 1;
+            }
+        }
+        counts
+    }
+
+    /// Live groups in display order.
+    pub fn groups(&self) -> Vec<&GroupRecord> {
+        let mut records: Vec<&GroupRecord> = self
+            .groups
+            .iter()
+            .filter(|record| !record.deleted)
+            .collect();
+        let by_hand = self.settings.group_sort == GroupSortMode::Manual;
+        records.sort_by_cached_key(|record| {
+            let group = record.group.as_ref();
+            let order = if by_hand {
+                group.map_or(0, |group| group.order)
+            } else {
+                0
+            };
+            let name = group
+                .map(|group| group.name.to_lowercase())
+                .unwrap_or_default();
+            (order, name, record.id)
+        });
+        records
+    }
+
+    /// One live group.
+    pub fn group(&self, id: Uuid) -> Option<&Group> {
+        self.groups
+            .iter()
+            .find(|record| record.id == id && !record.deleted)
+            .and_then(|record| record.group.as_ref())
     }
 
     /// Live entries matching `query`, case-insensitively, in display order.
@@ -552,21 +688,73 @@ impl Vault {
         }
 
         let id = Uuid::new_v4();
-        let order = self
-            .entries
-            .iter()
-            .map(|entry| entry.order)
-            .max()
-            .map_or(0, |max| max + 1);
         self.entries.push(Entry {
             id,
             updated_at: now,
-            order,
+            order: self.next_entry_order(),
             deleted: false,
             account: Some(account),
+            group: None,
         });
         self.normalize();
         id
+    }
+
+    /// [`Vault::add`], listed at the end of `group`.
+    ///
+    /// An account that is already there stays where it is: the duplicate's id
+    /// comes back and nothing moves.
+    pub fn add_to(
+        &mut self,
+        account: impl Into<Account>,
+        group: Option<Uuid>,
+        now: Millis,
+    ) -> Result<Uuid> {
+        self.require_group(group)?;
+        let account = account.into();
+        if let Some(existing) = self.find_duplicate(&account) {
+            return Ok(existing);
+        }
+        let id = self.add(account, now);
+        if let Some(entry) = self.entries.iter_mut().find(|entry| entry.id == id) {
+            entry.group = group;
+        }
+        Ok(id)
+    }
+
+    /// Moves an account to the end of another group, or out of every group
+    /// with `None`.
+    pub fn move_to_group(&mut self, id: Uuid, group: Option<Uuid>, now: Millis) -> Result<()> {
+        self.require_group(group)?;
+        let entry = self.get(id).ok_or(Error::NoSuchAccount)?;
+        if self.group_of(entry) == group {
+            return Ok(());
+        }
+        let order = self.next_entry_order();
+        let entry = self
+            .entries
+            .iter_mut()
+            .find(|entry| entry.id == id && !entry.deleted)
+            .ok_or(Error::NoSuchAccount)?;
+        entry.group = group;
+        entry.order = order;
+        entry.updated_at = now;
+        Ok(())
+    }
+
+    fn next_entry_order(&self) -> i64 {
+        self.entries
+            .iter()
+            .map(|entry| entry.order)
+            .max()
+            .map_or(0, |max| max + 1)
+    }
+
+    fn require_group(&self, group: Option<Uuid>) -> Result<()> {
+        match group {
+            Some(id) if self.group(id).is_none() => Err(Error::NoSuchGroup),
+            _ => Ok(()),
+        }
     }
 
     /// Edits an account in place, stamping it as modified.
@@ -599,18 +787,26 @@ impl Vault {
         Ok(())
     }
 
-    /// Applies a drag-and-drop order. Ids not listed keep their position
-    /// after the ones that are.
-    pub fn reorder(&mut self, ordered_ids: &[Uuid], now: Millis) {
+    /// Applies a drag-and-drop order inside one group, or among the ungrouped
+    /// accounts with `None`. Accounts of that section that are not listed keep
+    /// their position after the ones that are; other sections are untouched.
+    pub fn reorder(&mut self, group: Option<Uuid>, ordered_ids: &[Uuid], now: Millis) {
         let positions: BTreeMap<Uuid, i64> = ordered_ids
             .iter()
             .enumerate()
             .map(|(index, id)| (*id, index as i64))
             .collect();
         let tail = ordered_ids.len() as i64;
+        let live = self.live_group_ids();
+        let in_section: BTreeSet<Uuid> = self
+            .entries
+            .iter()
+            .filter(|entry| !entry.deleted && entry.group.filter(|id| live.contains(id)) == group)
+            .map(|entry| entry.id)
+            .collect();
 
         for entry in &mut self.entries {
-            if entry.deleted {
+            if !in_section.contains(&entry.id) {
                 continue;
             }
             let order = positions
@@ -622,6 +818,117 @@ impl Vault {
                 entry.updated_at = now;
             }
         }
+    }
+
+    // --- writing groups --------------------------------------------------
+
+    /// Adds an empty group at the end and returns its id.
+    pub fn add_group(&mut self, name: &str, now: Millis) -> Result<Uuid> {
+        let name = self.checked_group_name(name, None)?;
+        let id = Uuid::new_v4();
+        let order = self
+            .groups
+            .iter()
+            .filter_map(|record| record.group.as_ref())
+            .map(|group| group.order)
+            .max()
+            .map_or(0, |max| max + 1);
+        self.groups.push(GroupRecord {
+            id,
+            updated_at: now,
+            deleted: false,
+            group: Some(Group {
+                name,
+                order,
+                sort: SortMode::Manual,
+            }),
+        });
+        self.normalize();
+        Ok(id)
+    }
+
+    pub fn rename_group(&mut self, id: Uuid, name: &str, now: Millis) -> Result<()> {
+        let name = self.checked_group_name(name, Some(id))?;
+        self.edit_group(id, now, |group| group.name = name)
+    }
+
+    /// Changes how the accounts inside one group are ordered.
+    pub fn set_group_sort(&mut self, id: Uuid, sort: SortMode, now: Millis) -> Result<()> {
+        self.edit_group(id, now, |group| group.sort = sort)
+    }
+
+    /// Replaces a group with a tombstone. Its accounts are kept, untouched,
+    /// and listed with the ungrouped ones.
+    pub fn delete_group(&mut self, id: Uuid, now: Millis) -> Result<()> {
+        let record = self
+            .groups
+            .iter_mut()
+            .find(|record| record.id == id && !record.deleted)
+            .ok_or(Error::NoSuchGroup)?;
+        record.group = None;
+        record.deleted = true;
+        record.updated_at = now;
+        Ok(())
+    }
+
+    /// Applies a drag-and-drop order to the groups. Groups not listed keep
+    /// their position after the ones that are.
+    pub fn reorder_groups(&mut self, ordered_ids: &[Uuid], now: Millis) {
+        let positions: BTreeMap<Uuid, i64> = ordered_ids
+            .iter()
+            .enumerate()
+            .map(|(index, id)| (*id, index as i64))
+            .collect();
+        let tail = ordered_ids.len() as i64;
+
+        for record in &mut self.groups {
+            let Some(group) = record.group.as_mut() else {
+                continue;
+            };
+            let order = positions
+                .get(&record.id)
+                .copied()
+                .unwrap_or(tail + group.order);
+            if group.order != order {
+                group.order = order;
+                record.updated_at = now;
+            }
+        }
+    }
+
+    fn edit_group<F>(&mut self, id: Uuid, now: Millis, edit: F) -> Result<()>
+    where
+        F: FnOnce(&mut Group),
+    {
+        let record = self
+            .groups
+            .iter_mut()
+            .find(|record| record.id == id && !record.deleted)
+            .ok_or(Error::NoSuchGroup)?;
+        edit(record.group.as_mut().ok_or(Error::NoSuchGroup)?);
+        record.updated_at = now;
+        Ok(())
+    }
+
+    /// The trimmed name, if it is not empty and no other live group already
+    /// has it, ignoring case.
+    fn checked_group_name(&self, name: &str, renaming: Option<Uuid>) -> Result<String> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(Error::EmptyGroupName);
+        }
+        let lower = name.to_lowercase();
+        let taken = self.groups.iter().any(|record| {
+            Some(record.id) != renaming
+                && record
+                    .group
+                    .as_ref()
+                    .is_some_and(|group| group.name.to_lowercase() == lower)
+        });
+        if taken {
+            return Err(Error::DuplicateGroupName);
+        }
+        Ok(name.to_owned())
     }
 
     // --- writing passkeys ------------------------------------------------
@@ -760,6 +1067,7 @@ impl Vault {
         // changes when the user creates or deletes one, and the same
         // last-write-wins rule settles it.
         absorb_rows(&mut self.passkeys, other.passkeys);
+        absorb_rows(&mut self.groups, other.groups);
 
         // Settings merge as one unit by their own modification time. A tie
         // needs breaking the same way an entry's does: two devices that
@@ -829,10 +1137,22 @@ impl Vault {
             .filter(|record| before_passkeys.get(&record.id) != Some(&fingerprint(record)))
             .count();
 
+        let before_groups: BTreeMap<Uuid, [u8; 32]> = before
+            .groups
+            .iter()
+            .map(|record| (record.id, fingerprint(record)))
+            .collect();
+        let groups_changed = self.groups.len() != before.groups.len()
+            || self
+                .groups
+                .iter()
+                .any(|record| before_groups.get(&record.id) != Some(&fingerprint(record)));
+
         report.changed = report.settings_updated
             || dropped > 0
             || report.passkeys_changed > 0
             || self.passkeys.len() != before.passkeys.len()
+            || groups_changed
             || report.added + report.updated + report.deleted > 0;
 
         report
@@ -869,12 +1189,14 @@ impl Vault {
 
     /// Drops tombstones older than `retain_ms`, returning how many went.
     pub fn prune_tombstones(&mut self, now: Millis, retain_ms: Millis) -> usize {
-        let before = self.entries.len() + self.passkeys.len();
+        let before = self.entries.len() + self.passkeys.len() + self.groups.len();
         self.entries
             .retain(|entry| !(entry.deleted && entry.updated_at < now - retain_ms));
         self.passkeys
             .retain(|record| !(record.deleted && record.updated_at < now - retain_ms));
-        before - self.entries.len() - self.passkeys.len()
+        self.groups
+            .retain(|record| !(record.deleted && record.updated_at < now - retain_ms));
+        before - self.entries.len() - self.passkeys.len() - self.groups.len()
     }
 
     /// Collapses live entries that describe exactly the same account into the
@@ -936,6 +1258,7 @@ impl Vault {
     fn normalize(&mut self) {
         self.entries.sort_by_key(|entry| entry.id);
         self.passkeys.sort_by_key(|record| record.id);
+        self.groups.sort_by_key(|record| record.id);
     }
 
     // --- serialising -----------------------------------------------------
@@ -1001,6 +1324,14 @@ impl Vault {
             }
         }
 
+        let mut group_ids: BTreeSet<Uuid> = BTreeSet::new();
+        for record in &vault.groups {
+            if !group_ids.insert(record.id) || record.deleted == record.group.is_some() {
+                return Err(Error::MalformedVault);
+            }
+        }
+
+        vault.format = VAULT_FORMAT;
         vault.normalize();
         Ok(vault)
     }

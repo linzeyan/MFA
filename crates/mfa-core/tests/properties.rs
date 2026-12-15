@@ -22,7 +22,7 @@ use proptest::prelude::*;
 use mfa_core::crypto::DataKey;
 use mfa_core::passkey::{CredentialKey, Passkey, PasskeyKey, SealedKey};
 use mfa_core::sync::{self, RemoteState};
-use mfa_core::vault::{Millis, Settings, Vault};
+use mfa_core::vault::{Millis, Settings, SortMode, Vault};
 use mfa_core::{backup, container, migration, Account, Algorithm, OtpauthUri, Secret, TotpParams};
 use mfa_core::{Error, Uuid};
 
@@ -128,6 +128,12 @@ enum Op {
     ClipboardSecs(u8),
     AddPasskey(u8),
     DeletePasskey(u8),
+    AddGroup(u8),
+    RenameGroup(u8, u8),
+    DeleteGroup(u8),
+    MoveToGroup(u8, u8),
+    GroupSort(u8, bool),
+    ReorderGroups(u8),
 }
 
 fn op() -> impl Strategy<Value = Op> {
@@ -139,6 +145,12 @@ fn op() -> impl Strategy<Value = Op> {
         (0u8..90).prop_map(Op::ClipboardSecs),
         any::<u8>().prop_map(Op::AddPasskey),
         any::<u8>().prop_map(Op::DeletePasskey),
+        (0u8..4).prop_map(Op::AddGroup),
+        (any::<u8>(), 0u8..4).prop_map(|(which, name)| Op::RenameGroup(which, name)),
+        any::<u8>().prop_map(Op::DeleteGroup),
+        (any::<u8>(), any::<u8>()).prop_map(|(which, group)| Op::MoveToGroup(which, group)),
+        (any::<u8>(), any::<bool>()).prop_map(|(which, by_issuer)| Op::GroupSort(which, by_issuer)),
+        any::<u8>().prop_map(Op::ReorderGroups),
     ]
 }
 
@@ -164,6 +176,19 @@ fn nth_live_passkey(vault: &Vault, which: u8) -> Option<Uuid> {
     Some(live[usize::from(which) % live.len()].id)
 }
 
+/// The id of the nth live group, if there is one.
+fn nth_group(vault: &Vault, which: u8) -> Option<Uuid> {
+    let live = vault.groups();
+    if live.is_empty() {
+        return None;
+    }
+    Some(live[usize::from(which) % live.len()].id)
+}
+
+fn vault_group(vault: &Vault) -> Option<Uuid> {
+    nth_group(vault, 0)
+}
+
 /// Applies `edits` to `vault`, moving `clock` forward one step each time.
 fn apply(vault: &mut Vault, edits: &[Op], clock: &mut Millis) {
     for edit in edits {
@@ -186,12 +211,19 @@ fn apply(vault: &mut Vault, edits: &[Op], clock: &mut Millis) {
                 }
             }
             Op::Reorder(seed) => {
-                let mut ids: Vec<Uuid> = vault.visible().iter().map(|entry| entry.id).collect();
-                if !ids.is_empty() {
-                    let by = usize::from(seed) % ids.len();
-                    ids.rotate_left(by);
-                    vault.reorder(&ids, now);
-                }
+                let Some(anchor) = nth_live(vault, seed) else {
+                    continue;
+                };
+                let section = vault.group_of(vault.get(anchor).expect("live"));
+                let mut ids: Vec<Uuid> = vault
+                    .visible()
+                    .iter()
+                    .filter(|entry| vault.group_of(entry) == section)
+                    .map(|entry| entry.id)
+                    .collect();
+                let by = usize::from(seed) % ids.len();
+                ids.rotate_left(by);
+                vault.reorder(section, &ids, now);
             }
             Op::ClipboardSecs(secs) => {
                 let settings = Settings {
@@ -206,6 +238,48 @@ fn apply(vault: &mut Vault, edits: &[Op], clock: &mut Millis) {
             Op::DeletePasskey(which) => {
                 if let Some(id) = nth_live_passkey(vault, which) {
                     let _ = vault.delete_passkey(id, now);
+                }
+            }
+            Op::AddGroup(name) => {
+                let _ = vault.add_group(&format!("Group {name}"), now);
+            }
+            Op::RenameGroup(which, name) => {
+                if let Some(id) = nth_group(vault, which) {
+                    let _ = vault.rename_group(id, &format!("Group {name}"), now);
+                }
+            }
+            Op::DeleteGroup(which) => {
+                if let Some(id) = nth_group(vault, which) {
+                    let _ = vault.delete_group(id, now);
+                }
+            }
+            Op::MoveToGroup(which, group) => {
+                if let Some(id) = nth_live(vault, which) {
+                    // One in three goes back to ungrouped.
+                    let target = if group % 3 == 0 {
+                        None
+                    } else {
+                        nth_group(vault, group)
+                    };
+                    let _ = vault.move_to_group(id, target, now);
+                }
+            }
+            Op::GroupSort(which, by_issuer) => {
+                if let Some(id) = nth_group(vault, which) {
+                    let sort = if by_issuer {
+                        SortMode::IssuerAsc
+                    } else {
+                        SortMode::Manual
+                    };
+                    let _ = vault.set_group_sort(id, sort, now);
+                }
+            }
+            Op::ReorderGroups(seed) => {
+                let mut ids: Vec<Uuid> = vault.groups().iter().map(|record| record.id).collect();
+                if !ids.is_empty() {
+                    let by = usize::from(seed) % ids.len();
+                    ids.rotate_left(by);
+                    vault.reorder_groups(&ids, now);
                 }
             }
         }
@@ -731,6 +805,24 @@ proptest! {
         let second = again.merge(merged_with_self.clone());
         prop_assert_eq!(canonical(&merged_with_self), canonical(&again));
         prop_assert!(second.is_empty(), "the second self-merge reported {second:?}");
+    }
+
+    /// Deleting a group, here or on another device, never costs an account:
+    /// the accounts it held are listed as ungrouped instead.
+    #[test]
+    fn deleting_a_group_never_removes_an_account(shared in ops(8), left in ops(4), right in ops(4)) {
+        let (a, b) = diverged(&shared, &left, &right);
+        let Some(doomed) = vault_group(&a) else {
+            return Ok(());
+        };
+        let mut deleting = a.clone();
+        deleting.delete_group(doomed, T0 + 1_000_000).expect("the group is live");
+        prop_assert_eq!(deleting.len(), a.len());
+
+        let expected = merged(a, b.clone());
+        let actual = merged(deleting, b);
+        prop_assert_eq!(actual.len(), expected.len());
+        prop_assert!(actual.visible().iter().all(|entry| actual.group_of(entry) != Some(doomed)));
     }
 
     /// A delete is never undone by a device that had not heard about it.

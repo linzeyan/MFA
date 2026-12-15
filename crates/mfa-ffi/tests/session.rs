@@ -22,7 +22,7 @@ fn the_first_run_flow_works_end_to_end() {
     let (vault, key) = opened();
     assert_eq!(vault.count(), 0);
 
-    let id = vault.add_uri(URI.to_owned(), T0).unwrap();
+    let id = vault.add_uri(URI.to_owned(), None, T0).unwrap();
     assert_eq!(vault.count(), 1);
 
     let accounts = vault.accounts(59).unwrap();
@@ -86,7 +86,7 @@ fn a_bad_uri_is_reported_as_such() {
 fn a_manual_entry_matches_the_same_account_scanned() {
     let (vault, _) = opened();
 
-    let scanned = vault.add_uri(URI.to_owned(), T0).unwrap();
+    let scanned = vault.add_uri(URI.to_owned(), None, T0).unwrap();
     let typed = vault
         .add_manual(
             AccountDraft {
@@ -96,6 +96,7 @@ fn a_manual_entry_matches_the_same_account_scanned() {
                 secret: "jbswy3dp ehpk3pxp".to_owned(),
                 ..AccountDraft::default()
             },
+            None,
             T0 + 1_000,
         )
         .unwrap();
@@ -110,7 +111,7 @@ fn the_ui_can_ask_before_adding_a_duplicate() {
     let (vault, _) = opened();
     assert_eq!(vault.duplicate_of_uri(URI.to_owned()).unwrap(), None);
 
-    let id = vault.add_uri(URI.to_owned(), T0).unwrap();
+    let id = vault.add_uri(URI.to_owned(), None, T0).unwrap();
     assert_eq!(vault.duplicate_of_uri(URI.to_owned()).unwrap(), Some(id));
 }
 
@@ -124,6 +125,7 @@ fn changing_digits_and_algorithm_changes_the_code_and_nothing_else() {
         .add_uri(
             "otpauth://totp/Site:dave?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Site"
                 .to_owned(),
+            None,
             T0,
         )
         .unwrap();
@@ -161,12 +163,14 @@ fn editing_searching_and_reordering() {
     let github = vault
         .add_uri(
             "otpauth://totp/GitHub:alice?secret=JBSWY3DPEHPK3PXP&issuer=GitHub".to_owned(),
+            None,
             T0,
         )
         .unwrap();
     let bank = vault
         .add_uri(
             "otpauth://totp/Bank:carol?secret=GEZDGNBVGY3TQOJQ&issuer=Bank".to_owned(),
+            None,
             T0 + 1_000,
         )
         .unwrap();
@@ -198,7 +202,7 @@ fn editing_searching_and_reordering() {
     assert!(vault.search("savings".to_owned(), 59).unwrap().is_empty());
 
     vault
-        .reorder(vec![bank.clone(), github.clone()], T0 + 5_000)
+        .reorder(None, vec![bank.clone(), github.clone()], T0 + 5_000)
         .unwrap();
     let order: Vec<String> = vault
         .accounts(59)
@@ -230,7 +234,7 @@ fn an_unknown_id_is_not_found_rather_than_a_crash() {
 #[test]
 fn the_account_uri_is_available_for_a_move_to_another_app() {
     let (vault, _) = opened();
-    let id = vault.add_uri(URI.to_owned(), T0).unwrap();
+    let id = vault.add_uri(URI.to_owned(), None, T0).unwrap();
 
     let uri = vault.account_uri(id).unwrap();
     let back = preview_uri(uri).unwrap();
@@ -240,7 +244,7 @@ fn the_account_uri_is_available_for_a_move_to_another_app() {
 #[test]
 fn backup_export_and_import() {
     let (vault, _) = opened();
-    vault.add_uri(URI.to_owned(), T0).unwrap();
+    vault.add_uri(URI.to_owned(), None, T0).unwrap();
     let file = vault
         .export_backup("correct horse battery".to_owned())
         .unwrap();
@@ -341,6 +345,7 @@ fn preferences_round_trip() {
         Preferences {
             clipboard_clear_secs: 15,
             sort: SortMode::IssuerAsc,
+            group_sort: GroupSortMode::NameAsc,
         },
         T0,
     );
@@ -418,11 +423,12 @@ fn two_devices_sync_through_the_platform() {
     let target = "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_owned();
 
     let (device_a, _) = opened();
-    device_a.add_uri(URI.to_owned(), T0).unwrap();
+    device_a.add_uri(URI.to_owned(), None, T0).unwrap();
     let (device_b, _) = opened();
     device_b
         .add_uri(
             "otpauth://totp/GitHub:bob?secret=GEZDGNBVGY3TQOJQ&issuer=GitHub".to_owned(),
+            None,
             T0 + 1_000,
         )
         .unwrap();
@@ -473,7 +479,7 @@ fn two_devices_sync_through_the_platform() {
 #[test]
 fn a_target_we_cannot_read_is_reported_not_overwritten() {
     let (vault, _) = opened();
-    vault.add_uri(URI.to_owned(), T0).unwrap();
+    vault.add_uri(URI.to_owned(), None, T0).unwrap();
 
     let foreign = {
         let (other, _) = opened();
@@ -753,4 +759,69 @@ fn the_sync_key_alone_carries_the_record_but_cannot_sign_with_it() {
     // told "no such passkey" would offer to register a new credential, which
     // silently replaces one the user still has on their other devices.
     assert_eq!(error.kind(), ErrorKind::CannotDecrypt);
+}
+
+#[test]
+fn groups_section_the_list_and_survive_a_seal() {
+    let (vault, key) = opened();
+    let work = vault.add_group("Work".to_owned(), T0).unwrap();
+    let loose = vault.add_uri(URI.to_owned(), None, T0).unwrap();
+    let github = vault
+        .add_uri(
+            "otpauth://totp/GitHub:alice?secret=JBSWY3DPEHPK3PXP&issuer=GitHub".to_owned(),
+            Some(work.clone()),
+            T0,
+        )
+        .unwrap();
+
+    let accounts = vault.accounts(59).unwrap();
+    let ids: Vec<&str> = accounts.iter().map(|a| a.id.as_str()).collect();
+    assert_eq!(
+        ids,
+        vec![loose.as_str(), github.as_str()],
+        "ungrouped first"
+    );
+    assert_eq!(accounts[0].group_id, None);
+    assert_eq!(accounts[1].group_id.as_deref(), Some(work.as_str()));
+
+    let groups = vault.groups();
+    assert_eq!(groups.len(), 1);
+    assert_eq!(groups[0].name, "Work");
+    assert_eq!(groups[0].count, 1);
+    assert_eq!(groups[0].sort, SortMode::Manual);
+
+    let error = vault.add_group(" work ".to_owned(), T0).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::BadGroupName);
+
+    vault
+        .rename_group(work.clone(), "Office".to_owned(), T0 + 1)
+        .unwrap();
+    vault
+        .set_group_sort(work.clone(), SortMode::IssuerAsc, T0 + 2)
+        .unwrap();
+    vault
+        .move_to_group(loose.clone(), Some(work.clone()), T0 + 3)
+        .unwrap();
+
+    let reopened = VaultHandle::open(key, vault.seal().unwrap()).unwrap();
+    let groups = reopened.groups();
+    assert_eq!(groups[0].name, "Office");
+    assert_eq!(groups[0].sort, SortMode::IssuerAsc);
+    assert_eq!(groups[0].count, 2);
+
+    reopened.delete_group(work.clone(), T0 + 4).unwrap();
+    assert!(reopened.groups().is_empty());
+    assert_eq!(reopened.count(), 2, "deleting a group deletes no account");
+    assert!(reopened
+        .accounts(59)
+        .unwrap()
+        .iter()
+        .all(|account| account.group_id.is_none()));
+    assert_eq!(
+        reopened
+            .move_to_group(loose, Some(work), T0 + 5)
+            .unwrap_err()
+            .kind(),
+        ErrorKind::NotFound
+    );
 }

@@ -25,6 +25,19 @@ pub struct AccountView {
     pub digits: u8,
     pub algorithm: String,
     pub note: Option<String>,
+    /// The group it is listed under; `None` for ungrouped.
+    pub group_id: Option<String>,
+}
+
+/// One group, ready to render as a section header.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, uniffi::Record)]
+pub struct GroupView {
+    pub id: String,
+    pub name: String,
+    /// How the accounts inside it are ordered.
+    pub sort: SortMode,
+    /// Live accounts listed under it, for a collapsed header.
+    pub count: u32,
 }
 
 /// What a scanned or pasted URI turns out to hold.
@@ -147,11 +160,20 @@ pub enum SortMode {
     IssuerAsc,
 }
 
+/// How the groups themselves are ordered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
+pub enum GroupSortMode {
+    Manual,
+    NameAsc,
+}
+
 /// Everything in settings that is not the lock.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Record)]
 pub struct Preferences {
     pub clipboard_clear_secs: u32,
+    /// How the ungrouped accounts are ordered. Each group has its own.
     pub sort: SortMode,
+    pub group_sort: GroupSortMode,
 }
 
 /// What kind of place a sync target is.

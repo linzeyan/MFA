@@ -250,7 +250,7 @@ fn dispatch(request: Request) -> crate::error::Result<Value> {
         }
         "add_uri" => {
             let p: AddUriParams = take(params)?;
-            value(vault.add_uri(p.uri, p.now_ms)?)
+            value(vault.add_uri(p.uri, p.group_id, p.now_ms)?)
         }
         "duplicate_of_uri" => {
             let p: UriParams = take(params)?;
@@ -258,7 +258,7 @@ fn dispatch(request: Request) -> crate::error::Result<Value> {
         }
         "add_manual" => {
             let p: AddManualParams = take(params)?;
-            value(vault.add_manual(p.draft, p.now_ms)?)
+            value(vault.add_manual(p.draft, p.group_id, p.now_ms)?)
         }
         "set_note" => {
             let p: SetNoteParams = take(params)?;
@@ -278,7 +278,32 @@ fn dispatch(request: Request) -> crate::error::Result<Value> {
         }
         "reorder" => {
             let p: ReorderParams = take(params)?;
-            value(vault.reorder(p.ids, p.now_ms)?)
+            value(vault.reorder(p.group_id, p.ids, p.now_ms)?)
+        }
+        "groups" => value(vault.groups()),
+        "add_group" => {
+            let p: NameAtParams = take(params)?;
+            value(vault.add_group(p.name, p.now_ms)?)
+        }
+        "rename_group" => {
+            let p: RenameGroupParams = take(params)?;
+            value(vault.rename_group(p.id, p.name, p.now_ms)?)
+        }
+        "delete_group" => {
+            let p: IdAtParams = take(params)?;
+            value(vault.delete_group(p.id, p.now_ms)?)
+        }
+        "set_group_sort" => {
+            let p: SetGroupSortParams = take(params)?;
+            value(vault.set_group_sort(p.id, p.sort, p.now_ms)?)
+        }
+        "move_to_group" => {
+            let p: MoveToGroupParams = take(params)?;
+            value(vault.move_to_group(p.id, p.group_id, p.now_ms)?)
+        }
+        "reorder_groups" => {
+            let p: IdsAtParams = take(params)?;
+            value(vault.reorder_groups(p.ids, p.now_ms)?)
         }
         "prune_tombstones" => {
             let p: NowMsParams = take(params)?;
@@ -463,11 +488,15 @@ struct IdAtParams {
 #[derive(Deserialize)]
 struct AddUriParams {
     uri: String,
+    #[serde(default)]
+    group_id: Option<String>,
     now_ms: i64,
 }
 #[derive(Deserialize)]
 struct AddManualParams {
     draft: AccountDraft,
+    #[serde(default)]
+    group_id: Option<String>,
     now_ms: i64,
 }
 #[derive(Deserialize)]
@@ -495,7 +524,38 @@ struct SetTotpParams {
 }
 #[derive(Deserialize)]
 struct ReorderParams {
+    #[serde(default)]
+    group_id: Option<String>,
     ids: Vec<String>,
+    now_ms: i64,
+}
+#[derive(Deserialize)]
+struct IdsAtParams {
+    ids: Vec<String>,
+    now_ms: i64,
+}
+#[derive(Deserialize)]
+struct NameAtParams {
+    name: String,
+    now_ms: i64,
+}
+#[derive(Deserialize)]
+struct RenameGroupParams {
+    id: String,
+    name: String,
+    now_ms: i64,
+}
+#[derive(Deserialize)]
+struct SetGroupSortParams {
+    id: String,
+    sort: SortMode,
+    now_ms: i64,
+}
+#[derive(Deserialize)]
+struct MoveToGroupParams {
+    id: String,
+    #[serde(default)]
+    group_id: Option<String>,
     now_ms: i64,
 }
 #[derive(Deserialize)]

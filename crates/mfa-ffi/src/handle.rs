@@ -15,6 +15,7 @@
 //! Time is always passed in — `now_ms` for edits, `now_secs` for codes — so
 //! the vault never reads a clock and the same call is reproducible in a test.
 
+use std::collections::BTreeSet;
 use std::sync::Mutex;
 
 use mfa_core::backup;
@@ -79,23 +80,92 @@ impl VaultHandle {
     /// Every account, in display order, with its code at `now_secs`.
     pub fn accounts(&self, now_secs: u64) -> Result<Vec<AccountView>> {
         let state = self.lock();
+        let live = state.vault.live_group_ids();
         state
             .vault
             .visible()
             .into_iter()
-            .map(|entry| view(entry, now_secs))
+            .map(|entry| view(&live, entry, now_secs))
             .collect()
+    }
+
+    /// Every group, in display order. The accounts from
+    /// [`VaultHandle::accounts`] are already in this order, the ungrouped
+    /// ones first.
+    pub fn groups(&self) -> Vec<GroupView> {
+        let state = self.lock();
+        let counts = state.vault.group_counts();
+        state
+            .vault
+            .groups()
+            .into_iter()
+            .filter_map(|record| {
+                let group = record.group.as_ref()?;
+                Some(GroupView {
+                    id: record.id.to_string(),
+                    name: group.name.clone(),
+                    sort: sort_out(group.sort),
+                    count: counts.get(&record.id).copied().unwrap_or(0) as u32,
+                })
+            })
+            .collect()
+    }
+
+    /// Adds an empty group at the end and returns its id. The name is
+    /// trimmed; an empty one, or one another group has ignoring case, is
+    /// refused with `BadGroupName`.
+    pub fn add_group(&self, name: String, now_ms: i64) -> Result<String> {
+        let mut state = self.lock();
+        Ok(state.vault.add_group(&name, now_ms)?.to_string())
+    }
+
+    pub fn rename_group(&self, id: String, name: String, now_ms: i64) -> Result<()> {
+        let id = parse_group_id(&id)?;
+        let mut state = self.lock();
+        Ok(state.vault.rename_group(id, &name, now_ms)?)
+    }
+
+    /// Deletes a group. Its accounts are kept and listed as ungrouped.
+    pub fn delete_group(&self, id: String, now_ms: i64) -> Result<()> {
+        let id = parse_group_id(&id)?;
+        let mut state = self.lock();
+        Ok(state.vault.delete_group(id, now_ms)?)
+    }
+
+    /// Changes how the accounts inside one group are ordered.
+    pub fn set_group_sort(&self, id: String, sort: SortMode, now_ms: i64) -> Result<()> {
+        let id = parse_group_id(&id)?;
+        let mut state = self.lock();
+        Ok(state.vault.set_group_sort(id, sort_in(sort), now_ms)?)
+    }
+
+    /// Moves an account to the end of a group, or to the ungrouped ones with
+    /// `None`.
+    pub fn move_to_group(&self, id: String, group_id: Option<String>, now_ms: i64) -> Result<()> {
+        let id = parse_id(&id)?;
+        let group = parse_group(group_id)?;
+        let mut state = self.lock();
+        Ok(state.vault.move_to_group(id, group, now_ms)?)
+    }
+
+    /// Applies a drag-and-drop order to the groups.
+    pub fn reorder_groups(&self, ids: Vec<String>, now_ms: i64) -> Result<()> {
+        let ids: Result<Vec<Uuid>> = ids.iter().map(|id| parse_group_id(id)).collect();
+        let mut state = self.lock();
+        state.vault.reorder_groups(&ids?, now_ms);
+        Ok(())
     }
 
     /// The accounts matching `query`, in display order. An empty query
     /// matches everything, so a cleared search box shows the full list.
     pub fn search(&self, query: String, now_secs: u64) -> Result<Vec<AccountView>> {
         let state = self.lock();
+        let live = state.vault.live_group_ids();
         state
             .vault
             .search(&query)
             .into_iter()
-            .map(|entry| view(entry, now_secs))
+            .map(|entry| view(&live, entry, now_secs))
             .collect()
     }
 
@@ -123,15 +193,17 @@ impl VaultHandle {
         Ok(account.to_uri().to_uri_string())
     }
 
-    /// Adds an account from a scanned or pasted `otpauth://` URI.
+    /// Adds an account from a scanned or pasted `otpauth://` URI, at the end
+    /// of `group_id`, or ungrouped with `None`.
     ///
-    /// If the same account is already there, nothing is added and its id comes
-    /// back. Check with [`VaultHandle::duplicate_of_uri`] first if the UI
-    /// wants to say so.
-    pub fn add_uri(&self, uri: String, now_ms: i64) -> Result<String> {
+    /// If the same account is already there, nothing is added or moved and
+    /// its id comes back. Check with [`VaultHandle::duplicate_of_uri`] first if
+    /// the UI wants to say so.
+    pub fn add_uri(&self, uri: String, group_id: Option<String>, now_ms: i64) -> Result<String> {
         let parsed = OtpauthUri::parse(&uri)?;
+        let group = parse_group(group_id)?;
         let mut state = self.lock();
-        Ok(state.vault.add(parsed, now_ms).to_string())
+        Ok(state.vault.add_to(parsed, group, now_ms)?.to_string())
     }
 
     /// The id of an account identical to what this URI describes, if any.
@@ -144,11 +216,18 @@ impl VaultHandle {
             .map(|id| id.to_string()))
     }
 
-    /// Adds a manually typed account.
-    pub fn add_manual(&self, draft: AccountDraft, now_ms: i64) -> Result<String> {
+    /// Adds a manually typed account, at the end of `group_id`, or ungrouped
+    /// with `None`.
+    pub fn add_manual(
+        &self,
+        draft: AccountDraft,
+        group_id: Option<String>,
+        now_ms: i64,
+    ) -> Result<String> {
         let account = account_from(draft)?;
+        let group = parse_group(group_id)?;
         let mut state = self.lock();
-        Ok(state.vault.add(account, now_ms).to_string())
+        Ok(state.vault.add_to(account, group, now_ms)?.to_string())
     }
 
     /// Changes an account's note, or clears it with `None`.
@@ -207,12 +286,14 @@ impl VaultHandle {
         Ok(state.vault.delete(id, now_ms)?)
     }
 
-    /// Applies a drag-and-drop order. Ids left out keep their position after
-    /// the ones listed.
-    pub fn reorder(&self, ids: Vec<String>, now_ms: i64) -> Result<()> {
+    /// Applies a drag-and-drop order inside one group, or among the
+    /// ungrouped accounts with `None`. Accounts of that section left out keep
+    /// their position after the ones listed; other sections are untouched.
+    pub fn reorder(&self, group_id: Option<String>, ids: Vec<String>, now_ms: i64) -> Result<()> {
+        let group = parse_group(group_id)?;
         let ids: Result<Vec<Uuid>> = ids.iter().map(|id| parse_id(id)).collect();
         let mut state = self.lock();
-        state.vault.reorder(&ids?, now_ms);
+        state.vault.reorder(group, &ids?, now_ms);
         Ok(())
     }
 
@@ -454,9 +535,10 @@ impl VaultHandle {
         let settings = &self.lock().vault.settings;
         Preferences {
             clipboard_clear_secs: settings.clipboard_clear_secs,
-            sort: match settings.sort {
-                vault::SortMode::Manual => SortMode::Manual,
-                vault::SortMode::IssuerAsc => SortMode::IssuerAsc,
+            sort: sort_out(settings.sort),
+            group_sort: match settings.group_sort {
+                vault::GroupSortMode::Manual => GroupSortMode::Manual,
+                vault::GroupSortMode::NameAsc => GroupSortMode::NameAsc,
             },
         }
     }
@@ -465,9 +547,10 @@ impl VaultHandle {
         let mut state = self.lock();
         let mut settings = state.vault.settings.clone();
         settings.clipboard_clear_secs = preferences.clipboard_clear_secs;
-        settings.sort = match preferences.sort {
-            SortMode::Manual => vault::SortMode::Manual,
-            SortMode::IssuerAsc => vault::SortMode::IssuerAsc,
+        settings.sort = sort_in(preferences.sort);
+        settings.group_sort = match preferences.group_sort {
+            GroupSortMode::Manual => vault::GroupSortMode::Manual,
+            GroupSortMode::NameAsc => vault::GroupSortMode::NameAsc,
         };
         state.vault.set_settings(settings, now_ms);
     }
@@ -612,6 +695,29 @@ fn parse_id(id: &str) -> Result<Uuid> {
     Uuid::parse_str(id).map_err(|_| MfaError::not_found(id))
 }
 
+fn parse_group_id(id: &str) -> Result<Uuid> {
+    Uuid::parse_str(id)
+        .map_err(|_| MfaError::of(ErrorKind::NotFound, format!("no group with id {id}")))
+}
+
+fn parse_group(id: Option<String>) -> Result<Option<Uuid>> {
+    id.map(|id| parse_group_id(&id)).transpose()
+}
+
+fn sort_in(sort: SortMode) -> vault::SortMode {
+    match sort {
+        SortMode::Manual => vault::SortMode::Manual,
+        SortMode::IssuerAsc => vault::SortMode::IssuerAsc,
+    }
+}
+
+fn sort_out(sort: vault::SortMode) -> SortMode {
+    match sort {
+        vault::SortMode::Manual => SortMode::Manual,
+        vault::SortMode::IssuerAsc => SortMode::IssuerAsc,
+    }
+}
+
 fn account_from(draft: AccountDraft) -> Result<Account> {
     use core::str::FromStr as _;
     use mfa_core::totp::{Algorithm, TotpParams};
@@ -630,7 +736,7 @@ fn account_from(draft: AccountDraft) -> Result<Account> {
     })
 }
 
-fn view(entry: &Entry, now_secs: u64) -> Result<AccountView> {
+fn view(live_groups: &BTreeSet<Uuid>, entry: &Entry, now_secs: u64) -> Result<AccountView> {
     let account = entry
         .account
         .as_ref()
@@ -647,6 +753,10 @@ fn view(entry: &Entry, now_secs: u64) -> Result<AccountView> {
         digits: account.totp.digits,
         algorithm: account.totp.algorithm.as_str().to_owned(),
         note: account.note.clone(),
+        group_id: entry
+            .group
+            .filter(|id| live_groups.contains(id))
+            .map(|id| id.to_string()),
     })
 }
 

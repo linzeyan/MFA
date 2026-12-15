@@ -464,3 +464,57 @@ fn a_sync_round_carries_bytes_both_ways_as_base64() {
     }));
     assert_eq!(round["summary"]["added"], 1);
 }
+
+/// The Windows shell manages groups through this bus.
+#[test]
+fn groups_go_through_json() {
+    let (handle, _) = open_vault();
+    let group = ok(json!({
+        "method": "add_group", "handle": handle,
+        "params": {"name": "Work", "now_ms": T0}
+    }));
+    let id = ok(json!({
+        "method": "add_uri", "handle": handle,
+        "params": {"uri": URI, "group_id": group, "now_ms": T0}
+    }));
+    ok(json!({
+        "method": "set_group_sort", "handle": handle,
+        "params": {"id": group, "sort": "IssuerAsc", "now_ms": T0 + 1}
+    }));
+    ok(json!({
+        "method": "reorder", "handle": handle,
+        "params": {"group_id": group, "ids": [id], "now_ms": T0 + 2}
+    }));
+    ok(json!({
+        "method": "reorder_groups", "handle": handle,
+        "params": {"ids": [group], "now_ms": T0 + 3}
+    }));
+
+    let groups = ok(json!({"method": "groups", "handle": handle}));
+    assert_eq!(
+        groups,
+        json!([{"id": group, "name": "Work", "sort": "IssuerAsc", "count": 1}])
+    );
+    let accounts = ok(json!({
+        "method": "accounts", "handle": handle,
+        "params": {"now_secs": 59}
+    }));
+    assert_eq!(accounts[0]["group_id"], group);
+
+    assert_eq!(
+        error_kind(json!({
+            "method": "rename_group", "handle": handle,
+            "params": {"id": group, "name": "  ", "now_ms": T0 + 4}
+        })),
+        "BadGroupName"
+    );
+    ok(json!({
+        "method": "move_to_group", "handle": handle,
+        "params": {"id": id, "group_id": null, "now_ms": T0 + 5}
+    }));
+    ok(json!({
+        "method": "delete_group", "handle": handle,
+        "params": {"id": group, "now_ms": T0 + 6}
+    }));
+    assert_eq!(ok(json!({"method": "groups", "handle": handle})), json!([]));
+}

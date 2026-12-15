@@ -24,3 +24,4 @@
 cc 1326b8cc7cdedb1a0396100ae79e058ea18e44d72aa41176793544f4a0bcef4b # shrinks to shared = [], left = [ClipboardSecs(0)], right = [ClipboardSecs(1)]
 cc 5895594f678f93bfcf8bb479fedf37ce6084a7d4b6e846365945f18f5f45517f # shrinks to shared = [Add(181), ClipboardSecs(89), Note(150, 0), Add(77), Reorder(131)], left = [Note(74, 1)], right = [Note(143, 1)]
 cc abfc65f21358d533024b0ea197e2ffade875645173bfae6aa5df6643871ba840 # shrinks to history = [Add(88), Note(0, 1), Add(56), Add(1), Note(82, 1)]
+cc b2aa8d6f146af48b665ecb083b3da9e9c946b6f2b4363c90cb9de9cf4e044c47 # shrinks to shared = [Add(11), Add(104), AddGroup(0)], left = [MoveToGroup(7, 4)], right = [Delete(19)]

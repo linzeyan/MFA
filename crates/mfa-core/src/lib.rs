@@ -46,5 +46,6 @@ pub use totp::{Algorithm, TotpParams};
 pub use uri::OtpauthUri;
 pub use uuid::Uuid;
 pub use vault::{
-    Account, Entry, MergeReport, PasskeyRecord, Settings, SyncTarget, SyncTargetKind, Vault,
+    Account, Entry, Group, GroupRecord, GroupSortMode, MergeReport, PasskeyRecord, Settings,
+    SyncTarget, SyncTargetKind, Vault,
 };
