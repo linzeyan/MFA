@@ -33,6 +33,9 @@
     -->
     <Compile Include="../../windows/MFA/Sync/ISyncProvider.cs" Link="implementation/ISyncProvider.cs" />
     <Compile Include="../../windows/MFA/Sync/HttpProvider.cs" Link="implementation/HttpProvider.cs" />
+    <!-- HttpProvider's messages come from the app's strings; Strings.cs here
+         reads them from the same file. -->
+    <EmbeddedResource Include="../../windows/MFA/Strings/en-US/Resources.resw" LogicalName="Resources.resw" />
   </ItemGroup>
 
   <ItemGroup>
