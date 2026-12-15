@@ -17,6 +17,7 @@ struct EditAccountView: View {
     @State private var algorithm: String
     @State private var digits: Int
     @State private var period: Int
+    @State private var groupId: String?
 
     init(account: AccountView) {
         self.account = account
@@ -26,6 +27,7 @@ struct EditAccountView: View {
         _algorithm = State(initialValue: account.algorithm)
         _digits = State(initialValue: Int(account.digits))
         _period = State(initialValue: Int(account.period))
+        _groupId = State(initialValue: account.groupId)
     }
 
     var body: some View {
@@ -34,6 +36,11 @@ struct EditAccountView: View {
                 Section {
                     TextField("Service", text: $issuer)
                     TextField("Account", text: $name)
+                }
+                if !model.groups.isEmpty {
+                    Section {
+                        GroupPicker(selection: $groupId)
+                    }
                 }
                 Section {
                     TextField("Note", text: $note, axis: .vertical)
@@ -73,6 +80,9 @@ struct EditAccountView: View {
                         {
                             model.setTotp(id: account.id, algorithm: algorithm,
                                           digits: digits, period: period)
+                        }
+                        if groupId != account.groupId {
+                            model.moveToGroup(id: account.id, groupId: groupId)
                         }
                         dismiss()
                     }

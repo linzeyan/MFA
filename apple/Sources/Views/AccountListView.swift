@@ -3,11 +3,16 @@ import SwiftUI
 /// The main screen: every account, its code, and how long that code has left.
 struct AccountListView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isAdding = false
     @State private var isShowingSettings = false
+    @State private var isManagingGroups = false
     @State private var editing: AccountView?
     @State private var sharing: AccountView?
     @State private var pendingDeletion: AccountView?
+    @State private var pendingGroupDeletion: GroupView?
+    @State private var naming: GroupNaming?
+    @State private var collapsed = CollapsedGroups.load()
 
     var body: some View {
         NavigationStack {
@@ -33,12 +38,22 @@ struct AccountListView: View {
             #endif
         }
         .sheet(item: $editing) { EditAccountView(account: $0) }
+        .sheet(isPresented: $isManagingGroups) { GroupsView() }
+        .sheet(item: $naming) { GroupNameView(naming: $0) }
+        .modifier(GroupDeletion(group: $pendingGroupDeletion))
         #if DEBUG
         .task {
+            if StoreDemo.screen?.hasPrefix("groups") == true,
+               let home = model.groups.first(where: { $0.name == StoreDemo.collapsedGroup })
+            {
+                collapsed = [home.id]
+            }
             try? await Task.sleep(for: .seconds(1.5))
             switch StoreDemo.screen {
             case "edit": editing = model.accounts.first
             case "settings": isShowingSettings = true
+            case "groups-manage": isManagingGroups = true
+            case "groups-rename": naming = model.groups.first.map(GroupNaming.rename)
             default: break
             }
         }
@@ -62,55 +77,138 @@ struct AccountListView: View {
         }
     }
 
+    /// The core already returns the accounts in display order, ungrouped
+    /// first; this only cuts that list at the group boundaries.
     private var list: some View {
-        List {
-            ForEach(model.accounts, id: \.id) { account in
-                AccountRow(account: account) { model.copy(account) }
-                    .contextMenu {
-                        Button("Copy code") { model.copy(account) }
-                        Button("Edit…") { editing = account }
-                        Button("Show QR code…") { sharing = account }
-                        Divider()
-                        Button("Delete…", role: .destructive) { pendingDeletion = account }
-                    }
-                    .swipeActions(edge: .leading) {
-                        Button { editing = account } label: {
-                            Label { Text("Edit") } icon: { SwipeIcon(name: "pencil") }
-                        }
-                        .tint(.blue)
-                    }
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) { pendingDeletion = account } label: {
-                            Label { Text("Delete") } icon: { SwipeIcon(name: "trash.fill") }
-                        }
-                    }
+        let bySection = Dictionary(grouping: model.accounts, by: \.groupId)
+        return List {
+            if let ungrouped = bySection[String?.none] {
+                Section {
+                    rows(ungrouped, in: nil, isManual: model.preferences()?.sort == .manual)
+                }
             }
-            .onMove(perform: reorder)
+            ForEach(model.groups, id: \.id) { group in
+                let accounts = bySection[group.id] ?? []
+                if !isSearching || !accounts.isEmpty {
+                    section(group, accounts: accounts)
+                }
+            }
         }
         #if os(iOS)
         .listStyle(.insetGrouped)
+        // A collapsed group is a header with nothing under it; the default
+        // spacing left a screen of them mostly gaps.
+        .listSectionSpacing(.compact)
         #endif
     }
 
-    /// Dragging only makes sense while the list is unfiltered and in manual
-    /// order; otherwise the drop position means nothing, so `onMove` gets nil
-    /// and the rows stop offering a grab handle.
+    private func section(_ group: GroupView, accounts: [AccountView]) -> some View {
+        let isExpanded = isSearching || !collapsed.contains(group.id)
+        return Section {
+            if isExpanded {
+                if accounts.isEmpty {
+                    Text("No accounts in this group")
+                        .foregroundStyle(.secondary)
+                } else {
+                    rows(accounts, in: group.id, isManual: group.sort == .manual)
+                }
+            }
+        } header: {
+            GroupHeader(group: group, isExpanded: isExpanded,
+                        isToggleable: !isSearching) { toggle(group.id) }
+                .contextMenu {
+                    Button("Rename…") { naming = .rename(group) }
+                    Picker("Sort accounts", selection: Binding(
+                        get: { group.sort },
+                        set: { model.setGroupSort(id: group.id, sort: $0) }
+                    )) {
+                        Text("As I arranged them").tag(SortMode.manual)
+                        Text("By service name").tag(SortMode.issuerAsc)
+                    }
+                    .pickerStyle(.menu)
+                    Divider()
+                    Button("Delete group…", role: .destructive) { pendingGroupDeletion = group }
+                }
+        }
+    }
+
+    private func rows(_ accounts: [AccountView], in groupId: String?, isManual: Bool) -> some View {
+        ForEach(accounts, id: \.id) { account in
+            AccountRow(account: account) { model.copy(account) }
+                .contextMenu {
+                    Button("Copy code") { model.copy(account) }
+                    Button("Edit…") { editing = account }
+                    Button("Show QR code…") { sharing = account }
+                    moveToGroupMenu(account)
+                    Divider()
+                    Button("Delete…", role: .destructive) { pendingDeletion = account }
+                }
+                .swipeActions(edge: .leading) {
+                    Button { editing = account } label: {
+                        Label { Text("Edit") } icon: { SwipeIcon(name: "pencil") }
+                    }
+                    .tint(.blue)
+                }
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) { pendingDeletion = account } label: {
+                        Label { Text("Delete") } icon: { SwipeIcon(name: "trash.fill") }
+                    }
+                }
+        }
+        .onMove(perform: reorder(accounts.map(\.id), in: groupId, isManual: isManual))
+    }
+
+    private func moveToGroupMenu(_ account: AccountView) -> some View {
+        Menu("Move to group") {
+            Picker("Move to group", selection: Binding(
+                get: { account.groupId },
+                set: { if $0 != account.groupId { model.moveToGroup(id: account.id, groupId: $0) } }
+            )) {
+                Text("No group").tag(String?.none)
+                ForEach(model.groups, id: \.id) { Text($0.name).tag(Optional($0.id)) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            Button("New group…") { naming = .new(moving: account.id) }
+        }
+    }
+
+    /// Dragging only makes sense inside one section, while the list is
+    /// unfiltered and that section is in manual order; otherwise the drop
+    /// position means nothing, so `onMove` gets nil and the rows stop offering
+    /// a grab handle.
     ///
     /// Passing `model.move` straight in does not compile: the model is
     /// `@MainActor`, so the method reference carries that isolation in its type
     /// and will not convert to the plain closure `onMove` wants. SwiftUI only
     /// ever calls this from the main thread, which is what makes assuming the
     /// isolation here true rather than merely convenient.
-    private var reorder: ((IndexSet, Int) -> Void)? {
-        guard isReorderable else { return nil }
+    private func reorder(_ ids: [String], in groupId: String?,
+                         isManual: Bool) -> ((IndexSet, Int) -> Void)? {
+        guard isManual, !isSearching else { return nil }
         return { source, destination in
-            MainActor.assumeIsolated { model.move(from: source, to: destination) }
+            MainActor.assumeIsolated {
+                model.move(inGroup: groupId, ids: ids, from: source, to: destination)
+            }
         }
     }
 
-    private var isReorderable: Bool {
-        model.query.trimmingCharacters(in: .whitespaces).isEmpty
-            && model.preferences()?.sort == .manual
+    private var isSearching: Bool {
+        !model.query.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// The rows come and go with the list's own animation; Reduce Motion gets
+    /// the change with none.
+    private func toggle(_ id: String) {
+        let live = Set(model.groups.map(\.id))
+        var next = collapsed.intersection(live)
+        next.formSymmetricDifference([id])
+        if reduceMotion {
+            collapsed = next
+        } else {
+            withAnimation { collapsed = next }
+        }
+        CollapsedGroups.save(next)
     }
 
     private var emptyState: some View {
@@ -139,6 +237,9 @@ struct AccountListView: View {
                 Label("Sync", systemImage: "arrow.triangle.2.circlepath")
             }
             .disabled(model.isSyncing || !model.hasSyncKey)
+        }
+        ToolbarItem(placement: .secondaryAction) {
+            Button { isManagingGroups = true } label: { Label("Groups", systemImage: "folder") }
         }
         ToolbarItem(placement: .secondaryAction) {
             Button { isShowingSettings = true } label: { Label("Settings", systemImage: "gear") }

@@ -61,15 +61,15 @@ internal sealed class VaultHandle : IDisposable
     /// </remarks>
     internal string AccountUri(string id) => Call<string>("account_uri", new { id });
 
-    internal string AddUri(string uri, long nowMs) =>
-        Call<string>("add_uri", new { uri, now_ms = nowMs });
+    internal string AddUri(string uri, string? groupId, long nowMs) =>
+        Call<string>("add_uri", new { uri, group_id = groupId, now_ms = nowMs });
 
     /// <summary>The id of an account identical to this URI's, if any.</summary>
     internal string? DuplicateOfUri(string uri) =>
         Call<string?>("duplicate_of_uri", new { uri });
 
-    internal string AddManual(AccountDraft draft, long nowMs) =>
-        Call<string>("add_manual", new { draft, now_ms = nowMs });
+    internal string AddManual(AccountDraft draft, string? groupId, long nowMs) =>
+        Call<string>("add_manual", new { draft, group_id = groupId, now_ms = nowMs });
 
     internal void SetNote(string id, string? note, long nowMs) =>
         Invoke("set_note", new { id, note, now_ms = nowMs });
@@ -83,8 +83,29 @@ internal sealed class VaultHandle : IDisposable
     internal void Delete(string id, long nowMs) =>
         Invoke("delete", new { id, now_ms = nowMs });
 
-    internal void Reorder(IEnumerable<string> ids, long nowMs) =>
-        Invoke("reorder", new { ids, now_ms = nowMs });
+    /// <summary>Pass one section's ids only: <c>groupId</c> null is the ungrouped section.</summary>
+    internal void Reorder(string? groupId, IEnumerable<string> ids, long nowMs) =>
+        Invoke("reorder", new { group_id = groupId, ids, now_ms = nowMs });
+
+    internal GroupView[] Groups() => Call<GroupView[]>("groups");
+
+    internal string AddGroup(string name, long nowMs) =>
+        Call<string>("add_group", new { name, now_ms = nowMs });
+
+    internal void RenameGroup(string id, string name, long nowMs) =>
+        Invoke("rename_group", new { id, name, now_ms = nowMs });
+
+    internal void DeleteGroup(string id, long nowMs) =>
+        Invoke("delete_group", new { id, now_ms = nowMs });
+
+    internal void SetGroupSort(string id, SortMode sort, long nowMs) =>
+        Invoke("set_group_sort", new { id, sort, now_ms = nowMs });
+
+    internal void MoveToGroup(string id, string? groupId, long nowMs) =>
+        Invoke("move_to_group", new { id, group_id = groupId, now_ms = nowMs });
+
+    internal void ReorderGroups(IEnumerable<string> ids, long nowMs) =>
+        Invoke("reorder_groups", new { ids, now_ms = nowMs });
 
     internal uint PruneTombstones(long nowMs) =>
         Call<uint>("prune_tombstones", new { now_ms = nowMs });

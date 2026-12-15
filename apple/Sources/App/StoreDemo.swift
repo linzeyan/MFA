@@ -12,5 +12,14 @@ enum StoreDemo {
         "otpauth://totp/Tailspin%20Travel:ricky?secret=ONSWG4TFOQQGC3TEEBZWK3TFORZQ&issuer=Tailspin%20Travel",
         "otpauth://totp/Home%20NAS:admin?secret=NBSWY3DPFQQHO33SNRSCC2LTEBQW4ZBA&issuer=Home%20NAS",
     ]
+
+    /// Only for the `groups` screens; the store screenshots stay ungrouped.
+    /// Members are indices into `uris`.
+    static let groups: [(name: String, members: [Int])] = [
+        ("Work", [2, 3]),
+        ("Home", [4, 5]),
+        ("Old jobs", []),
+    ]
+    static let collapsedGroup = "Home"
 }
 #endif

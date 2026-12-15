@@ -46,6 +46,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.zeyanlin.mfa.core.AccountDraft
 import com.zeyanlin.mfa.core.AccountView
+import com.zeyanlin.mfa.core.GroupView
 import com.zeyanlin.mfa.core.MigrationProgress
 import com.zeyanlin.mfa.platform.QrAnalyzer
 import java.util.concurrent.Executors
@@ -63,6 +64,9 @@ import androidx.compose.ui.res.stringResource
 @Composable
 fun AddAccountScreen(
     model: AppViewModel,
+    groups: List<GroupView>,
+    groupId: String?,
+    onGroup: (String?) -> Unit,
     onBack: () -> Unit,
     onScan: () -> Unit,
     onManual: () -> Unit,
@@ -72,6 +76,9 @@ fun AddAccountScreen(
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.add_account)) }, navigationIcon = { BackButton(onBack) }) }) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (groups.isNotEmpty()) {
+                GroupPicker(groups, groupId, onGroup, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
             ListItem(
                 headlineContent = { Text(stringResource(R.string.add_scan_qr)) },
                 modifier = Modifier.clickableRow(onScan),
@@ -96,7 +103,7 @@ fun AddAccountScreen(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
             )
             Button(
-                onClick = { if (model.add(pasted.trim())) onBack() },
+                onClick = { if (model.add(pasted.trim(), groupId)) onBack() },
                 enabled = pasted.isNotBlank(),
                 modifier = Modifier.padding(horizontal = 16.dp),
             ) { Text(stringResource(R.string.add_from_link)) }
@@ -195,7 +202,13 @@ private fun CameraPreview(onFound: (String) -> Unit, modifier: Modifier = Modifi
 /** Typing a key in by hand, for sites that print the secret. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ManualEntryScreen(model: AppViewModel, onAdded: () -> Unit) {
+fun ManualEntryScreen(
+    model: AppViewModel,
+    groups: List<GroupView>,
+    groupId: String?,
+    onGroup: (String?) -> Unit,
+    onAdded: () -> Unit,
+) {
     var issuer by remember { mutableStateOf("") }
     var account by remember { mutableStateOf("") }
     var secret by remember { mutableStateOf("") }
@@ -208,6 +221,7 @@ fun ManualEntryScreen(model: AppViewModel, onAdded: () -> Unit) {
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (groups.isNotEmpty()) GroupPicker(groups, groupId, onGroup)
             OutlinedTextField(issuer, { issuer = it }, label = { Text(stringResource(R.string.field_service)) },
                               placeholder = { Text(stringResource(R.string.example_service)) },
                               modifier = Modifier.fillMaxWidth())
@@ -242,6 +256,7 @@ fun ManualEntryScreen(model: AppViewModel, onAdded: () -> Unit) {
                             digits = digits.toUByte(),
                             period = period.toUInt(),
                         ),
+                        groupId,
                     )
                     onAdded()
                 },
@@ -394,10 +409,11 @@ fun MigrationImportScreen(model: AppViewModel, onFinished: () -> Unit) {
 @Composable
 fun EditAccountDialog(
     account: AccountView,
+    groups: List<GroupView>,
     onDismiss: () -> Unit,
     onSave: (
         issuer: String?, account: String, note: String?,
-        algorithm: String, digits: Int, period: Int,
+        algorithm: String, digits: Int, period: Int, groupId: String?,
     ) -> Unit,
 ) {
     var issuer by remember { mutableStateOf(account.issuer.orEmpty()) }
@@ -406,6 +422,7 @@ fun EditAccountDialog(
     var algorithm by remember { mutableStateOf(account.algorithm) }
     var digits by remember { mutableStateOf(account.digits.toInt()) }
     var period by remember { mutableStateOf(account.period.toInt()) }
+    var groupId by remember { mutableStateOf(account.groupId) }
     val periods = remember(account.period) {
         (listOf(30, 60) + account.period.toInt()).distinct().sorted()
     }
@@ -418,6 +435,7 @@ fun EditAccountDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (groups.isNotEmpty()) GroupPicker(groups, groupId, { groupId = it })
                 OutlinedTextField(issuer, { issuer = it }, label = { Text(stringResource(R.string.field_service)) })
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.field_account)) })
                 OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.field_note)) },
@@ -437,7 +455,7 @@ fun EditAccountDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                onSave(issuer.ifBlank { null }, name, note.ifBlank { null }, algorithm, digits, period)
+                onSave(issuer.ifBlank { null }, name, note.ifBlank { null }, algorithm, digits, period, groupId)
             }) { Text(stringResource(R.string.common_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },

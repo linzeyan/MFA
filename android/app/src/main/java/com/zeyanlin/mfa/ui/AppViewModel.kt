@@ -7,11 +7,15 @@ import androidx.lifecycle.viewModelScope
 import com.zeyanlin.mfa.R
 import com.zeyanlin.mfa.core.AccountDraft
 import com.zeyanlin.mfa.core.AccountView
+import com.zeyanlin.mfa.core.ErrorKind
+import com.zeyanlin.mfa.core.GroupSortMode
+import com.zeyanlin.mfa.core.GroupView
 import com.zeyanlin.mfa.core.LockConfig
 import com.zeyanlin.mfa.core.MergeSummary
 import com.zeyanlin.mfa.core.MfaException
 import com.zeyanlin.mfa.core.PasskeyView
 import com.zeyanlin.mfa.core.Preferences
+import com.zeyanlin.mfa.core.SortMode
 import com.zeyanlin.mfa.core.SyncSetKeys
 import com.zeyanlin.mfa.core.SyncTargetView
 import com.zeyanlin.mfa.core.VaultHandle
@@ -22,6 +26,7 @@ import com.zeyanlin.mfa.core.newSetKeys
 import com.zeyanlin.mfa.core.unwrapSetKeys
 import com.zeyanlin.mfa.core.wrapSetKeys
 import com.zeyanlin.mfa.platform.ClipboardCopier
+import com.zeyanlin.mfa.platform.CollapsedGroups
 import com.zeyanlin.mfa.platform.FolderChoices
 import com.zeyanlin.mfa.platform.KeystoreSecrets
 import com.zeyanlin.mfa.platform.LockPreferences
@@ -49,9 +54,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     data class Message(val title: UiText, val body: UiText)
 
+    /** What happened to a group name, for a dialog that has to answer inline. */
+    enum class NameResult { SAVED, TAKEN, FAILED }
+
     data class UiState(
         val phase: Phase = Phase.LOADING,
         val accounts: List<AccountView> = emptyList(),
+        val groups: List<GroupView> = emptyList(),
+        /** How the ungrouped accounts are ordered; each group carries its own. */
+        val sort: SortMode = SortMode.MANUAL,
+        val groupSort: GroupSortMode = GroupSortMode.MANUAL,
+        val collapsed: Set<String> = emptySet(),
         val query: String = "",
         val status: UiText? = null,
         val message: Message? = null,
@@ -63,6 +76,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val store = VaultStore(application)
     private val lockPreferences = LockPreferences(application)
     private val folders = FolderChoices(application)
+    private val collapsedGroups = CollapsedGroups(application)
     private val clipboard = ClipboardCopier(application, viewModelScope)
 
     private val _state = MutableStateFlow(UiState())
@@ -109,7 +123,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         ticker?.cancel()
         ticker = null
         vault = null
-        _state.update { it.copy(phase = Phase.LOCKED, accounts = emptyList(), query = "") }
+        _state.update {
+            it.copy(phase = Phase.LOCKED, accounts = emptyList(), groups = emptyList(), query = "")
+        }
     }
 
     fun enteredBackground() {
@@ -184,7 +200,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             if (query.isEmpty()) vault.accounts(now.toULong())
             else vault.search(query, now.toULong())
         }.getOrElse { emptyList() }
-        _state.update { it.copy(accounts = accounts) }
+        val groups = runCatching { vault.groups() }.getOrElse { emptyList() }
+        val preferences = runCatching { vault.preferences() }.getOrNull()
+        _state.update {
+            it.copy(
+                accounts = accounts,
+                groups = groups,
+                sort = preferences?.sort ?: it.sort,
+                groupSort = preferences?.groupSort ?: it.groupSort,
+                collapsed = collapsedGroups.read(),
+            )
+        }
     }
 
     fun onQueryChange(query: String) {
@@ -213,20 +239,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun nowMs() = System.currentTimeMillis()
 
     /** Adds a scanned or pasted URI. Returns whether it was new. */
-    fun add(uri: String): Boolean {
+    fun add(uri: String, groupId: String? = null): Boolean {
         val vault = vault ?: return false
         val existing = runCatching { vault.duplicateOfUri(uri) }.getOrNull()
         var ok = false
         mutate(uiText(R.string.vm_add_failed)) {
-            it.addUri(uri, nowMs())
+            it.addUri(uri, groupId, nowMs())
             ok = true
         }
         if (ok) show(uiText(if (existing != null) R.string.vm_already_had else R.string.vm_added))
         return ok && existing == null
     }
 
-    fun add(draft: AccountDraft) {
-        mutate(uiText(R.string.vm_add_failed)) { it.addManual(draft, nowMs()) }
+    fun add(draft: AccountDraft, groupId: String?) {
+        mutate(uiText(R.string.vm_add_failed)) { it.addManual(draft, groupId, nowMs()) }
         show(uiText(R.string.vm_added))
     }
 
@@ -243,7 +269,73 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             it.setTotp(id, algorithm, digits.toUByte(), period.toUInt(), nowMs())
         }
 
-    fun reorder(ids: List<String>) = mutate(uiText(R.string.vm_reorder_failed)) { it.reorder(ids, nowMs()) }
+    /** Reorders one section; `ids` are that section's accounts and nothing else. */
+    fun reorder(groupId: String?, ids: List<String>) =
+        mutate(uiText(R.string.vm_reorder_failed)) { it.reorder(groupId, ids, nowMs()) }
+
+    fun moveToGroup(id: String, groupId: String?) =
+        mutate(uiText(R.string.vm_group_failed)) { it.moveToGroup(id, groupId, nowMs()) }
+
+    // --- groups ----------------------------------------------------------
+
+    fun toggleCollapsed(groupId: String) {
+        val next = _state.value.collapsed.let { if (groupId in it) it - groupId else it + groupId }
+        collapsedGroups.write(next)
+        _state.update { it.copy(collapsed = next) }
+    }
+
+    /** Creates a group, and moves `moveAccount` into it when given. */
+    fun addGroup(name: String, moveAccount: String? = null): NameResult = saveGroup {
+        val id = it.addGroup(name, nowMs())
+        if (moveAccount != null) it.moveToGroup(moveAccount, id, nowMs())
+    }
+
+    fun renameGroup(id: String, name: String): NameResult =
+        saveGroup { it.renameGroup(id, name, nowMs()) }
+
+    fun deleteGroup(id: String) =
+        mutate(uiText(R.string.vm_group_failed)) { it.deleteGroup(id, nowMs()) }
+
+    fun setGroupSort(id: String, sort: SortMode) =
+        mutate(uiText(R.string.vm_group_failed)) { it.setGroupSort(id, sort, nowMs()) }
+
+    fun reorderGroups(ids: List<String>) =
+        mutate(uiText(R.string.vm_reorder_failed)) { it.reorderGroups(ids, nowMs()) }
+
+    fun setGroupSortMode(mode: GroupSortMode) {
+        val current = vault?.preferences() ?: return
+        setPreferences(current.copy(groupSort = mode))
+    }
+
+    /**
+     * Like [mutate], but a taken or invalid name comes back to the dialog that
+     * asked, which shows it under the field instead of in a separate alert.
+     */
+    private fun saveGroup(change: (VaultHandle) -> Unit): NameResult {
+        val vault = vault ?: return NameResult.FAILED
+        val title = uiText(R.string.vm_group_failed)
+        return try {
+            change(vault)
+            store.write(vault.seal())
+            refresh()
+            NameResult.SAVED
+        } catch (error: MfaException.Failed) {
+            if (error.kind == ErrorKind.BAD_GROUP_NAME) {
+                NameResult.TAKEN
+            } else {
+                present(title, error)
+                NameResult.FAILED
+            }
+        } catch (error: Exception) {
+            _state.update {
+                it.copy(message = Message(
+                    title,
+                    error.message?.let(UiText::Raw) ?: uiText(R.string.common_something_wrong),
+                ))
+            }
+            NameResult.FAILED
+        }
+    }
 
     fun copy(account: AccountView) {
         val seconds = vault?.preferences()?.clipboardClearSecs?.toInt() ?: 30

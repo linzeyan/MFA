@@ -207,6 +207,34 @@
     <string name="vm_summary_removed">移除 %1$d 個</string>
     <string name="vm_list_separator">、</string>
 
+    <string name="groups_title">分組</string>
+    <string name="group_new">新增分組</string>
+    <string name="group_new_menu">新增分組…</string>
+    <string name="group_name">分組名稱</string>
+    <string name="group_field">分組</string>
+    <string name="group_none">不分組</string>
+    <string name="group_rename">重新命名…</string>
+    <string name="group_rename_title">重新命名分組</string>
+    <string name="group_sort_accounts">帳號排序</string>
+    <string name="group_order">分組排序</string>
+    <string name="group_order_name">依名稱</string>
+    <string name="group_move_to">移到分組</string>
+    <string name="group_move_up">上移</string>
+    <string name="group_move_down">下移</string>
+    <string name="group_delete_menu">刪除分組…</string>
+    <string name="group_delete_action">刪除分組</string>
+    <string name="group_delete_title">刪除「%1$s」？</string>
+    <string name="group_delete_empty">這個分組是空的。</string>
+    <string name="group_empty_row">這個分組還沒有帳號</string>
+    <string name="groups_empty_title">還沒有分組</string>
+    <string name="groups_empty_body">分組可以把不常用的帳號收起來。</string>
+    <string name="group_name_taken">已經有叫「%1$s」的分組了。</string>
+    <string name="group_expanded">已展開</string>
+    <string name="group_collapsed">已收合</string>
+    <string name="group_expand">展開</string>
+    <string name="group_collapse">收合</string>
+    <string name="vm_group_failed">無法儲存分組</string>
+
     <string name="sync_unreachable">無法連線</string>
     <string name="sync_unwritable">無法寫入</string>
     <string name="sync_unset">無法設定</string>
@@ -223,5 +251,15 @@
     </plurals>
     <plurals name="vm_summary_passkeys">
         <item quantity="other">%1$d 個通行密鑰</item>
+    </plurals>
+
+    <plurals name="group_delete_body">
+        <item quantity="other">裡面的 %1$d 個帳號會保留，改列在分組之外。</item>
+    </plurals>
+    <plurals name="group_header_label">
+        <item quantity="other">%1$s，%2$d 個帳號</item>
+    </plurals>
+    <plurals name="group_account_count">
+        <item quantity="other">%1$d 個帳號</item>
     </plurals>
 </resources>

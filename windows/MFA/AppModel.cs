@@ -41,6 +41,13 @@ internal sealed class AppModel : INotifyPropertyChanged
         private set => Set(ref _accounts, value);
     }
 
+    private IReadOnlyList<GroupView> _groups = [];
+    internal IReadOnlyList<GroupView> Groups
+    {
+        get => _groups;
+        private set => Set(ref _groups, value);
+    }
+
     private string _query = "";
     internal string Query
     {
@@ -130,6 +137,7 @@ internal sealed class AppModel : INotifyPropertyChanged
     {
         _vault?.Dispose();
         _vault = null;
+        Groups = [];
         Accounts = [];
         Query = "";
         Current = Phase.Locked;
@@ -221,6 +229,12 @@ internal sealed class AppModel : INotifyPropertyChanged
 
         try
         {
+            // Groups first, and only when they differ: the list page rebuilds
+            // on Accounts, which changes every second, but the Groups page
+            // must not rebuild under an open menu.
+            var groups = _vault.Groups();
+            if (!groups.SequenceEqual(_groups)) Groups = groups;
+
             Accounts = string.IsNullOrWhiteSpace(Query)
                 ? _vault.Accounts(now)
                 : _vault.Search(Query, now);
@@ -248,7 +262,7 @@ internal sealed class AppModel : INotifyPropertyChanged
     }
 
     /// <summary>Adds a scanned or pasted URI. Returns whether it was new.</summary>
-    internal bool Add(string uri)
+    internal bool Add(string uri, string? groupId = null)
     {
         if (_vault is null) return false;
 
@@ -263,14 +277,14 @@ internal sealed class AppModel : INotifyPropertyChanged
             return false;
         }
 
-        Mutate(Strings.Get("ErrAdd"), vault => vault.AddUri(uri, NowMs));
+        Mutate(Strings.Get("ErrAdd"), vault => vault.AddUri(uri, groupId, NowMs));
         Show(Strings.Get(existing is null ? "StatusAdded" : "StatusDuplicate"));
         return existing is null;
     }
 
-    internal void Add(AccountDraft draft)
+    internal void Add(AccountDraft draft, string? groupId = null)
     {
-        Mutate(Strings.Get("ErrAdd"), vault => vault.AddManual(draft, NowMs));
+        Mutate(Strings.Get("ErrAdd"), vault => vault.AddManual(draft, groupId, NowMs));
         Show(Strings.Get("StatusAdded"));
     }
 
@@ -287,8 +301,82 @@ internal sealed class AppModel : INotifyPropertyChanged
         Mutate(Strings.Get("ErrSetTotp"),
                vault => vault.SetTotp(id, algorithm, digits, period, NowMs));
 
-    internal void Reorder(IEnumerable<string> ids) =>
-        Mutate(Strings.Get("ErrReorder"), vault => vault.Reorder(ids, NowMs));
+    /// <summary>Reorders one section: null is the ungrouped one. Pass that section's ids only.</summary>
+    internal void Reorder(string? groupId, IEnumerable<string> ids) =>
+        Mutate(Strings.Get("ErrReorder"), vault => vault.Reorder(groupId, ids, NowMs));
+
+    internal void MoveToGroup(string id, string? groupId) =>
+        Mutate(Strings.Get("ErrMoveToGroup"), vault => vault.MoveToGroup(id, groupId, NowMs));
+
+    // --- groups ----------------------------------------------------------
+
+    internal enum GroupResult { Saved, NameRefused, Failed }
+
+    /// <summary>
+    /// Creates a group, and optionally moves an account into it in the same
+    /// write. A refused name comes back to the caller instead of becoming a
+    /// notice, because the dialog shows it under the field.
+    /// </summary>
+    internal GroupResult AddGroup(string name, string? moveAccountId = null) =>
+        MutateGroup(vault =>
+        {
+            var id = vault.AddGroup(name, NowMs);
+            if (moveAccountId is not null) vault.MoveToGroup(moveAccountId, id, NowMs);
+        });
+
+    internal GroupResult RenameGroup(string id, string name) =>
+        MutateGroup(vault => vault.RenameGroup(id, name, NowMs));
+
+    internal void DeleteGroup(string id) =>
+        Mutate(Strings.Get("ErrDeleteGroup"), vault => vault.DeleteGroup(id, NowMs));
+
+    internal void SetGroupSort(string id, SortMode sort) =>
+        Mutate(Strings.Get("ErrSaveGroup"), vault => vault.SetGroupSort(id, sort, NowMs));
+
+    internal void ReorderGroups(IEnumerable<string> ids) =>
+        Mutate(Strings.Get("ErrReorder"), vault => vault.ReorderGroups(ids, NowMs));
+
+    private GroupResult MutateGroup(Action<VaultHandle> change)
+    {
+        var vault = _vault;
+        if (vault is null) return GroupResult.Failed;
+
+        var refused = false;
+        var saved = false;
+        Report(Strings.Get("ErrSaveGroup"), () =>
+        {
+            try
+            {
+                change(vault);
+            }
+            catch (MfaException exception) when (exception.Kind == ErrorKind.BadGroupName)
+            {
+                refused = true;
+                return;
+            }
+            _store.Write(vault.Seal());
+            Refresh();
+            saved = true;
+        });
+        return refused ? GroupResult.NameRefused : saved ? GroupResult.Saved : GroupResult.Failed;
+    }
+
+    // --- collapsed groups (per device, not in the vault) ------------------
+
+    internal void ToggleCollapsed(string groupId)
+    {
+        var collapsed = CollapsedGroups;
+        if (!collapsed.Remove(groupId)) collapsed.Add(groupId);
+        LocalSetting.SetString("collapsed-groups", string.Join(',', collapsed));
+        Refresh();
+    }
+
+    // Ids are UUIDs, so a comma cannot occur inside one. An id whose group
+    // is gone just sits here unused.
+    internal static HashSet<string> CollapsedGroups =>
+        LocalSetting.GetString("collapsed-groups", "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .ToHashSet();
 
     internal void Copy(AccountView account)
     {

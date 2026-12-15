@@ -4,6 +4,7 @@ import SwiftUI
 /// a QR code.
 struct ManualEntryView: View {
     @EnvironmentObject private var model: AppModel
+    let groupId: String?
     let onAdded: () -> Void
 
     @State private var issuer = ""
@@ -74,7 +75,7 @@ struct ManualEntryView: View {
                         algorithm: algorithm,
                         digits: UInt8(digits),
                         period: UInt32(period)
-                    ))
+                    ), groupId: groupId)
                     onAdded()
                 }
                 .disabled(!canAdd)

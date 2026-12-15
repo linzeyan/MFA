@@ -30,6 +30,8 @@ internal sealed class AddAccountDialog : ContentDialog
         Height = 64,
     };
 
+    private readonly ComboBox _group = new() { Header = Strings.Get("FieldGroup") };
+
     private readonly TextBox _issuer = new() { Header = Strings.Get("FieldService"), PlaceholderText = "GitHub" };
     private readonly TextBox _account = new() { Header = Strings.Get("FieldAccount"), PlaceholderText = "you@example.com" };
     private readonly TextBox _secret = new() { Header = Strings.Get("FieldSecret"), PlaceholderText = "JBSW Y3DP EHPK 3PXP" };
@@ -51,6 +53,8 @@ internal sealed class AddAccountDialog : ContentDialog
         PrimaryButtonText = Strings.Get("CommonAdd");
         DefaultButton = ContentDialogButton.Primary;
 
+        GroupChoices.Fill(_group, model.Groups, null);
+
         TotpChoices.Fill(_algorithm, _digits, _period, [30, 60]);
         _algorithm.SelectedIndex = 0;
         _digits.SelectedIndex = 0;
@@ -70,6 +74,7 @@ internal sealed class AddAccountDialog : ContentDialog
                 Width = 400,
                 Children =
                 {
+                    _group,
                     fromPicture,
                     new TextBlock { Text = Strings.Get("AddPaste") },
                     _pasted,
@@ -99,7 +104,7 @@ internal sealed class AddAccountDialog : ContentDialog
         var uri = _pasted.Text.Trim();
         if (uri.Length == 0) return;
 
-        if (_model.Add(uri))
+        if (_model.Add(uri, GroupChoices.Selected(_group)))
         {
             Hide();
         }
@@ -126,7 +131,8 @@ internal sealed class AddAccountDialog : ContentDialog
             Secret: _secret.Text,
             Algorithm: TotpChoices.Algorithm(_algorithm),
             Digits: TotpChoices.Digits(_digits),
-            Period: TotpChoices.Period(_period)));
+            Period: TotpChoices.Period(_period)),
+            GroupChoices.Selected(_group));
 
         return true;
     }
@@ -167,7 +173,8 @@ internal sealed class AddAccountDialog : ContentDialog
                 return;
             }
 
-            if (uris.Any(_model.Add)) Hide();
+            var groupId = GroupChoices.Selected(_group);
+            if (uris.Any(uri => _model.Add(uri, groupId))) Hide();
         }
         catch (MfaException exception)
         {

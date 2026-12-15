@@ -18,6 +18,7 @@ internal sealed class EditAccountDialog : ContentDialog
         TextWrapping = TextWrapping.Wrap,
         MinHeight = 72,
     };
+    private readonly ComboBox _group = new() { Header = Strings.Get("FieldGroup") };
     private readonly ComboBox _algorithm = new() { Header = Strings.Get("FieldAlgorithm") };
     private readonly ComboBox _digits = new() { Header = Strings.Get("FieldDigits") };
     private readonly ComboBox _period = new() { Header = Strings.Get("FieldPeriod") };
@@ -36,6 +37,8 @@ internal sealed class EditAccountDialog : ContentDialog
         PrimaryButtonText = Strings.Get("CommonSave");
         CloseButtonText = Strings.Get("CommonCancel");
         DefaultButton = ContentDialogButton.Primary;
+
+        GroupChoices.Fill(_group, model.Groups, account.GroupId);
 
         var periods = new List<uint> { 30, 60 };
         if (!periods.Contains(account.Period)) periods.Add(account.Period);
@@ -56,7 +59,7 @@ internal sealed class EditAccountDialog : ContentDialog
                 Width = 400,
                 Children =
                 {
-                    _issuer, _name, _note, _algorithm, _digits, _period,
+                    _issuer, _name, _note, _group, _algorithm, _digits, _period,
                     new TextBlock
                     {
                         Text = Strings.Get("EditTotpHelp"),
@@ -93,6 +96,12 @@ internal sealed class EditAccountDialog : ContentDialog
         if (_note.Text != (_account.Note ?? ""))
         {
             _model.SetNote(_account.Id, _note.Text.Length == 0 ? null : _note.Text);
+        }
+
+        var groupId = GroupChoices.Selected(_group);
+        if (groupId != _account.GroupId)
+        {
+            _model.MoveToGroup(_account.Id, groupId);
         }
 
         var algorithm = TotpChoices.Algorithm(_algorithm);

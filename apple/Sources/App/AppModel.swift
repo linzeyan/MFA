@@ -31,6 +31,8 @@ final class AppModel: ObservableObject {
 
     @Published private(set) var phase: Phase = .loading
     @Published private(set) var accounts: [AccountView] = []
+    /// In display order. `accounts` is already sorted to match, ungrouped first.
+    @Published private(set) var groups: [GroupView] = []
     @Published var query: String = ""
     /// A short-lived line under the list: "Copied", "Synced 2 accounts".
     @Published private(set) var status: String?
@@ -59,7 +61,17 @@ final class AppModel: ObservableObject {
             if StoreDemo.screen != nil {
                 try? store.removeFile()
                 createVault()
-                for uri in StoreDemo.uris { add(uri: uri) }
+                var grouped = Set<Int>()
+                if StoreDemo.screen?.hasPrefix("groups") == true {
+                    for (name, members) in StoreDemo.groups {
+                        let id = try? addGroup(name: name)
+                        for index in members { add(uri: StoreDemo.uris[index], groupId: id) }
+                        grouped.formUnion(members)
+                    }
+                }
+                for (index, uri) in StoreDemo.uris.enumerated() where !grouped.contains(index) {
+                    add(uri: uri, groupId: nil)
+                }
                 status = nil
                 return
             }
@@ -123,6 +135,7 @@ final class AppModel: ObservableObject {
         ticker = nil
         dataKey = nil
         accounts = []
+        groups = []
         query = ""
         vault = nil
         phase = .locked
@@ -204,6 +217,7 @@ final class AppModel: ObservableObject {
     private func refresh() {
         guard let vault else { return }
         let now = UInt64(Date().timeIntervalSince1970)
+        groups = vault.groups()
         do {
             accounts = query.trimmingCharacters(in: .whitespaces).isEmpty
                 ? try vault.accounts(nowSecs: now)
@@ -223,16 +237,22 @@ final class AppModel: ObservableObject {
     /// Everything that writes goes through here: that is what guarantees a
     /// change is never left only in memory.
     private func mutate(_ title: LocalizedStringResource, _ change: (VaultHandle) throws -> Void) {
-        guard let vault, let store else { return }
         do {
-            try change(vault)
-            try store.write(try vault.seal())
-            LockPreferences.mirror(vault.lockConfig())
-            protectVaultKey()
-            refresh()
+            _ = try commit(change)
         } catch {
             present(error, title: title)
         }
+    }
+
+    /// `mutate` for the callers that report a failure themselves.
+    private func commit<T>(_ change: (VaultHandle) throws -> T) throws -> T? {
+        guard let vault, let store else { return nil }
+        let result = try change(vault)
+        try store.write(try vault.seal())
+        LockPreferences.mirror(vault.lockConfig())
+        protectVaultKey()
+        refresh()
+        return result
     }
 
     private var vaultKeyNeedsPresence: Bool {
@@ -259,11 +279,13 @@ final class AppModel: ObservableObject {
 
     /// Adds a scanned or pasted URI. Returns whether it was new.
     @discardableResult
-    func add(uri: String) -> Bool {
+    func add(uri: String, groupId: String?) -> Bool {
         guard let vault else { return false }
         do {
             let existing = try vault.duplicateOfUri(uri: uri)
-            mutate("Could not add that account") { _ = try $0.addUri(uri: uri, nowMs: nowMs) }
+            mutate("Could not add that account") {
+                _ = try $0.addUri(uri: uri, groupId: groupId, nowMs: nowMs)
+            }
             if existing != nil {
                 show("You already had that account")
                 return false
@@ -276,8 +298,10 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func add(draft: AccountDraft) {
-        mutate("Could not add that account") { _ = try $0.addManual(draft: draft, nowMs: nowMs) }
+    func add(draft: AccountDraft, groupId: String?) {
+        mutate("Could not add that account") {
+            _ = try $0.addManual(draft: draft, groupId: groupId, nowMs: nowMs)
+        }
         show("Added")
     }
 
@@ -302,10 +326,50 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func move(from source: IndexSet, to destination: Int) {
-        var ids = accounts.map(\.id)
+    /// Moves accounts within one section; `ids` is that section's accounts only.
+    func move(inGroup groupId: String?, ids: [String], from source: IndexSet, to destination: Int) {
+        var ids = ids
         ids.move(fromOffsets: source, toOffset: destination)
-        mutate("Could not reorder") { try $0.reorder(ids: ids, nowMs: nowMs) }
+        mutate("Could not reorder") { try $0.reorder(groupId: groupId, ids: ids, nowMs: nowMs) }
+    }
+
+    // MARK: - groups
+
+    /// Throws rather than presenting: the name sheet shows a taken name under
+    /// its field, and an alert behind a sheet would not appear until it closed.
+    @discardableResult
+    func addGroup(name: String) throws -> String? {
+        try commit { try $0.addGroup(name: name, nowMs: nowMs) }
+    }
+
+    func renameGroup(id: String, name: String) throws {
+        _ = try commit { try $0.renameGroup(id: id, name: name, nowMs: nowMs) }
+    }
+
+    func deleteGroup(id: String) {
+        mutate("Could not delete that group") { try $0.deleteGroup(id: id, nowMs: nowMs) }
+    }
+
+    func setGroupSort(id: String, sort: SortMode) {
+        mutate("Could not save the group") { try $0.setGroupSort(id: id, sort: sort, nowMs: nowMs) }
+    }
+
+    func moveToGroup(id: String, groupId: String?) {
+        mutate("Could not move that account") {
+            try $0.moveToGroup(id: id, groupId: groupId, nowMs: nowMs)
+        }
+    }
+
+    func moveGroups(from source: IndexSet, to destination: Int) {
+        var ids = groups.map(\.id)
+        ids.move(fromOffsets: source, toOffset: destination)
+        mutate("Could not reorder") { try $0.reorderGroups(ids: ids, nowMs: nowMs) }
+    }
+
+    func setGroupOrder(_ order: GroupSortMode) {
+        guard var preferences = vault?.preferences() else { return }
+        preferences.groupSort = order
+        setPreferences(preferences)
     }
 
     func copy(_ account: AccountView) {

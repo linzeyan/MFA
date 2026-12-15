@@ -8,7 +8,8 @@ struct SettingsView: View {
 
     @State private var lock = LockConfig(biometricEnabled: true,
                                          backgroundTimeoutSecs: 30)
-    @State private var preferences = Preferences(clipboardClearSecs: 30, sort: .manual)
+    @State private var preferences = Preferences(clipboardClearSecs: 30, sort: .manual,
+                                                         groupSort: .manual)
     @State private var isConfirmingReset = false
     @AppStorage(AppLanguage.defaultsKey, store: AppLanguage.defaults)
     private var language = AppLanguage.system
@@ -135,5 +136,13 @@ struct SettingsView: View {
     }
 
     private func saveLock() { model.setLockConfig(lock) }
-    private func savePreferences() { model.setPreferences(preferences) }
+    /// Starts from the vault's copy, not the one loaded on appear: the group
+    /// order is set from the Groups screen, which on the Mac can be open at
+    /// the same time as this window.
+    private func savePreferences() {
+        guard var current = model.preferences() else { return }
+        current.clipboardClearSecs = preferences.clipboardClearSecs
+        current.sort = preferences.sort
+        model.setPreferences(current)
+    }
 }

@@ -43,6 +43,7 @@ sealed interface Route {
     data object Manual : Route
     data object Migration : Route
     data object Settings : Route
+    data object Groups : Route
     data object Sync : Route
     data object Backup : Route
     data object Passkeys : Route
@@ -57,6 +58,8 @@ fun MfaApp(
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     var route by remember { mutableStateOf<Route>(Route.List) }
+    // Chosen once at the top of the add flow and used by every way in.
+    var addGroupId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) { model.start() }
 
@@ -96,13 +99,17 @@ fun MfaApp(
             Route.List -> AccountListScreen(
                 model = model,
                 state = state,
-                onAdd = { route = Route.Add },
+                onAdd = { addGroupId = null; route = Route.Add },
                 onSettings = { route = Route.Settings },
+                onGroups = { route = Route.Groups },
                 onShowQr = { route = Route.ShowQr(it) },
             )
 
             Route.Add -> AddAccountScreen(
                 model = model,
+                groups = state.groups,
+                groupId = addGroupId,
+                onGroup = { addGroupId = it },
                 onBack = { route = Route.List },
                 onScan = { route = Route.Scan },
                 onManual = { route = Route.Manual },
@@ -112,11 +119,16 @@ fun MfaApp(
             Route.Scan -> ScannerScreen(
                 onBack = { route = Route.Add },
                 onFound = { uri ->
-                    if (model.add(uri)) route = Route.List
+                    if (model.add(uri, addGroupId)) route = Route.List
                 },
             )
 
-            Route.Manual -> ManualEntryScreen(model) { route = Route.List }
+            Route.Manual -> ManualEntryScreen(
+                model = model,
+                groups = state.groups,
+                groupId = addGroupId,
+                onGroup = { addGroupId = it },
+            ) { route = Route.List }
 
             Route.Migration -> MigrationImportScreen(model) { route = Route.List }
 
@@ -127,6 +139,8 @@ fun MfaApp(
                 onBackup = { route = Route.Backup },
                 onPasskeys = { route = Route.Passkeys },
             )
+
+            Route.Groups -> GroupsScreen(model, state) { route = Route.List }
 
             Route.Sync -> SyncSettingsScreen(model) { route = Route.Settings }
 

@@ -106,6 +106,7 @@ internal enum ErrorKind
     NotFound,
     Unsupported,
     NoQrCode,
+    BadGroupName,
     Other,
 }
 

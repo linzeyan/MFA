@@ -7,6 +7,7 @@ struct AddAccountView: View {
 
     @State private var route: Route?
     @State private var pasted = ""
+    @State private var groupId: String?
 
     private enum Route: Hashable, Identifiable {
         case scan, manual, migration
@@ -16,6 +17,12 @@ struct AddAccountView: View {
     var body: some View {
         NavigationStack {
             List {
+                if !model.groups.isEmpty {
+                    Section {
+                        GroupPicker(selection: $groupId)
+                    }
+                }
+
                 #if os(iOS)
                 Button { route = .scan } label: {
                     Label("Scan a QR code", systemImage: "qrcode.viewfinder")
@@ -36,7 +43,8 @@ struct AddAccountView: View {
                         #endif
 
                     Button("Add from link") {
-                        if model.add(uri: pasted.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                        if model.add(uri: pasted.trimmingCharacters(in: .whitespacesAndNewlines),
+                                     groupId: groupId) {
                             dismiss()
                         }
                     }
@@ -68,13 +76,13 @@ struct AddAccountView: View {
                 #if os(iOS)
                 case .scan:
                     CameraScannerView { uri in
-                        if model.add(uri: uri) { dismiss() }
+                        if model.add(uri: uri, groupId: groupId) { dismiss() }
                     }
                 #else
                 case .scan: EmptyView()
                 #endif
                 case .manual:
-                    ManualEntryView { dismiss() }
+                    ManualEntryView(groupId: groupId) { dismiss() }
                 case .migration:
                     MigrationImportView { dismiss() }
                 }
@@ -97,7 +105,7 @@ struct AddAccountView: View {
                 return
             }
             var added = 0
-            for uri in uris where model.add(uri: uri) { added += 1 }
+            for uri in uris where model.add(uri: uri, groupId: groupId) { added += 1 }
             if added > 0 { dismiss() }
         } catch {
             model.alert = AppModel.Alert(

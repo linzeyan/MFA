@@ -17,7 +17,11 @@ internal sealed record AccountView(
     uint Period,
     byte Digits,
     string Algorithm,
-    string? Note);
+    string? Note,
+    string? GroupId);
+
+/// <summary>One group, ready to render as a section header.</summary>
+internal sealed record GroupView(string Id, string Name, SortMode Sort, uint Count);
 
 /// <summary>
 /// What a scanned or pasted URI holds, for a confirmation screen.
@@ -69,7 +73,13 @@ internal sealed record LockConfig(
 [JsonConverter(typeof(JsonStringEnumConverter))]
 internal enum SortMode { Manual, IssuerAsc }
 
-internal sealed record Preferences(uint ClipboardClearSecs, SortMode Sort);
+[JsonConverter(typeof(JsonStringEnumConverter))]
+internal enum GroupSortMode { Manual, NameAsc }
+
+internal sealed record Preferences(
+    uint ClipboardClearSecs,
+    SortMode Sort,
+    GroupSortMode GroupSort);
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
 internal enum SyncKind { Folder, GitHub, GitLab, Server }

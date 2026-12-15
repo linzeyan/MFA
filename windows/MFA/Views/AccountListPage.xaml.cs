@@ -1,8 +1,13 @@
+using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using MFA.Core;
 using MFA.Platform;
+using Windows.UI.ViewManagement;
 
 namespace MFA.Views;
 
@@ -14,32 +19,70 @@ public sealed partial class AccountListPage : Page
 
     public AccountListPage() => InitializeComponent();
 
+    private static readonly UISettings Ui = new();
+
+    // The list is rebuilt from scratch on every change, so the chevron that
+    // was clicked no longer exists by the time the new state is shown. The new
+    // one starts from the old angle instead.
+    private string? _toggledGroup;
+
     protected override void OnNavigatedTo(NavigationEventArgs args)
     {
         _window = (MainWindow)args.Parameter;
-        Model.PropertyChanged += (_, changed) =>
-        {
-            switch (changed.PropertyName)
-            {
-                case nameof(AppModel.Accounts): ShowAccounts(); break;
-                case nameof(AppModel.Status):
-                case nameof(AppModel.IsSyncing): ShowStatus(); break;
-            }
-        };
+        Model.PropertyChanged += OnModelChanged;
         ShowAccounts();
         ShowStatus();
     }
 
+    protected override void OnNavigatedFrom(NavigationEventArgs args) =>
+        Model.PropertyChanged -= OnModelChanged;
+
+    private void OnModelChanged(object? sender, PropertyChangedEventArgs changed)
+    {
+        switch (changed.PropertyName)
+        {
+            case nameof(AppModel.Accounts): ShowAccounts(); break;
+            case nameof(AppModel.Status):
+            case nameof(AppModel.IsSyncing): ShowStatus(); break;
+        }
+    }
+
+    private bool IsSearching => !string.IsNullOrWhiteSpace(Model.Query);
+
     private void ShowAccounts()
     {
-        Accounts.ItemsSource = Model.Accounts.Select(account => new AccountRow(account)).ToList();
+        // Ungrouped first, then each group in the order the core gave. The
+        // core has already sorted every section, so this only splits.
+        var searching = IsSearching;
+        var collapsed = AppModel.CollapsedGroups;
+        var known = Model.Groups.Select(group => group.Id).ToHashSet();
 
-        var isEmpty = Model.Accounts.Count == 0;
+        var rows = new List<ListRow>();
+        rows.AddRange(Model.Accounts
+            .Where(account => account.GroupId is null || !known.Contains(account.GroupId))
+            .Select(account => new AccountRow(account)));
+
+        foreach (var group in Model.Groups)
+        {
+            var members = Model.Accounts.Where(account => account.GroupId == group.Id).ToList();
+            if (searching && members.Count == 0) continue;
+
+            var expanded = searching || !collapsed.Contains(group.Id);
+            rows.Add(new GroupHeaderRow(
+                group, searching ? members.Count : (int)group.Count, expanded, Toggleable: !searching));
+            if (!expanded) continue;
+
+            if (members.Count == 0) rows.Add(new EmptyGroupRow(group.Id));
+            else rows.AddRange(members.Select(account => new AccountRow(account)));
+        }
+
+        Accounts.ItemsSource = rows;
+
+        var isEmpty = rows.Count == 0;
         Accounts.Visibility = isEmpty ? Visibility.Collapsed : Visibility.Visible;
         EmptyState.Visibility = isEmpty ? Visibility.Visible : Visibility.Collapsed;
 
         if (!isEmpty) return;
-        var searching = !string.IsNullOrWhiteSpace(Model.Query);
         EmptyTitle.Text = Strings.Get(searching ? "EmptyNoMatchTitle" : "EmptyTitle");
         EmptyBody.Text = Strings.Get(searching ? "EmptyNoMatchBody" : "EmptyBody");
     }
@@ -59,6 +102,50 @@ public sealed partial class AccountListPage : Page
     private void OnAccountClick(object sender, ItemClickEventArgs args)
     {
         if (args.ClickedItem is AccountRow row) Model.Copy(row.Account);
+    }
+
+    private void OnHeaderClick(object sender, RoutedEventArgs args)
+    {
+        if (sender is not Button { Tag: string id }) return;
+        _toggledGroup = id;
+        Model.ToggleCollapsed(id);
+    }
+
+    private void OnChevronLoaded(object sender, RoutedEventArgs args)
+    {
+        if (sender is not FontIcon { Tag: string id, RenderTransform: RotateTransform rotate }
+            || id != _toggledGroup)
+        {
+            return;
+        }
+        _toggledGroup = null;
+        if (!Ui.AnimationsEnabled) return;
+
+        var to = rotate.Angle;
+        var animation = new DoubleAnimation
+        {
+            From = to > 0 ? 0 : 90,
+            To = to,
+            Duration = new Duration(TimeSpan.FromMilliseconds(200)),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        };
+        Storyboard.SetTarget(animation, rotate);
+        Storyboard.SetTargetProperty(animation, nameof(RotateTransform.Angle));
+        var board = new Storyboard();
+        board.Children.Add(animation);
+        board.Begin();
+    }
+
+    private void OnHeaderContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        if (sender is not FrameworkElement { Tag: string id } element) return;
+        var group = Model.Groups.FirstOrDefault(candidate => candidate.Id == id);
+        if (group is null) return;
+
+        var menu = GroupActions.Menu(Model, XamlRoot, group, allowMove: !IsSearching);
+        args.Handled = true;
+        if (args.TryGetPosition(sender, out var point)) menu.ShowAt(sender, point);
+        else menu.ShowAt(element);
     }
 
     private async void OnMoreClick(object sender, RoutedEventArgs args)
@@ -81,6 +168,26 @@ public sealed partial class AccountListPage : Page
         showQr.Click += async (_, _) => await ShowUriAsync(account);
         menu.Items.Add(showQr);
 
+        menu.Items.Add(MoveToGroupMenu(account));
+
+        if (!IsSearching && IsManual(account.GroupId))
+        {
+            var section = Model.Accounts.Where(other => other.GroupId == account.GroupId).ToList();
+            var index = section.FindIndex(other => other.Id == account.Id);
+
+            var up = new MenuFlyoutItem { Text = Strings.Get("MenuMoveUp"), IsEnabled = index > 0 };
+            up.Click += (_, _) => MoveAccount(section, index, -1);
+            menu.Items.Add(up);
+
+            var down = new MenuFlyoutItem
+            {
+                Text = Strings.Get("MenuMoveDown"),
+                IsEnabled = index >= 0 && index < section.Count - 1,
+            };
+            down.Click += (_, _) => MoveAccount(section, index, 1);
+            menu.Items.Add(down);
+        }
+
         menu.Items.Add(new MenuFlyoutSeparator());
 
         var delete = new MenuFlyoutItem { Text = Strings.Get("MenuDelete") };
@@ -89,6 +196,57 @@ public sealed partial class AccountListPage : Page
 
         menu.ShowAt((Button)sender);
         await Task.CompletedTask;
+    }
+
+    private MenuFlyoutSubItem MoveToGroupMenu(AccountView account)
+    {
+        var submenu = new MenuFlyoutSubItem { Text = Strings.Get("MenuMoveToGroup") };
+
+        submenu.Items.Add(GroupChoice(
+            Strings.Get("GroupNone"), account.GroupId is null, () => Model.MoveToGroup(account.Id, null)));
+        foreach (var group in Model.Groups)
+        {
+            var target = group;
+            submenu.Items.Add(GroupChoice(
+                target.Name,
+                account.GroupId == target.Id,
+                () => Model.MoveToGroup(account.Id, target.Id)));
+        }
+
+        submenu.Items.Add(new MenuFlyoutSeparator());
+        var create = new MenuFlyoutItem { Text = Strings.Get("GroupNewMenu") };
+        create.Click += async (_, _) => await GroupActions.NewAsync(Model, XamlRoot, account.Id);
+        submenu.Items.Add(create);
+        return submenu;
+    }
+
+    private static RadioMenuFlyoutItem GroupChoice(string text, bool isCurrent, Action move)
+    {
+        var item = new RadioMenuFlyoutItem
+        {
+            Text = text,
+            GroupName = "MoveToGroup",
+            IsChecked = isCurrent,
+        };
+        item.Click += (_, _) =>
+        {
+            if (!isCurrent) move();
+        };
+        return item;
+    }
+
+    /// <summary>Whether the section the account sits in is ordered by hand.</summary>
+    private bool IsManual(string? groupId) => groupId is null
+        ? Model.Preferences()?.Sort == SortMode.Manual
+        : Model.Groups.FirstOrDefault(group => group.Id == groupId)?.Sort == SortMode.Manual;
+
+    private void MoveAccount(List<AccountView> section, int index, int delta)
+    {
+        var to = index + delta;
+        if (index < 0 || to < 0 || to >= section.Count) return;
+        var ids = section.Select(account => account.Id).ToList();
+        (ids[index], ids[to]) = (ids[to], ids[index]);
+        Model.Reorder(section[index].GroupId, ids);
     }
 
     /// <summary>
@@ -163,6 +321,9 @@ public sealed partial class AccountListPage : Page
         await new AddAccountDialog(Model) { XamlRoot = XamlRoot }.ShowAsync();
 
     private void OnSyncClick(object sender, RoutedEventArgs args) => _ = Model.SyncNowAsync();
+
+    private void OnGroupsClick(object sender, RoutedEventArgs args) =>
+        Frame.Navigate(typeof(GroupsPage), _window);
 
     private void OnSettingsClick(object sender, RoutedEventArgs args) =>
         Frame.Navigate(typeof(SettingsPage), _window);

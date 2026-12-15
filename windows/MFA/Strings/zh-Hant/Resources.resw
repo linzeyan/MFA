@@ -564,4 +564,118 @@
   <data name="ResetBody" xml:space="preserve">
     <value>你的帳號會從這台電腦消失，且無法從這台電腦復原。請確認你已有備份，或其他裝置上還有這些帳號。</value>
   </data>
+  <data name="List_GroupsButton.Label" xml:space="preserve">
+    <value>分組</value>
+  </data>
+  <data name="GroupsTitle" xml:space="preserve">
+    <value>分組</value>
+  </data>
+  <data name="GroupOrderHeader" xml:space="preserve">
+    <value>分組排序</value>
+  </data>
+  <data name="GroupOrderByName" xml:space="preserve">
+    <value>依名稱</value>
+  </data>
+  <data name="SortManual" xml:space="preserve">
+    <value>依我的排列</value>
+  </data>
+  <data name="SortByService" xml:space="preserve">
+    <value>依服務名稱</value>
+  </data>
+  <data name="GroupsEmptyTitle" xml:space="preserve">
+    <value>還沒有分組</value>
+  </data>
+  <data name="GroupsEmptyBody" xml:space="preserve">
+    <value>分組可以把不常用的帳號收起來。</value>
+  </data>
+  <data name="GroupNewButton" xml:space="preserve">
+    <value>新增分組</value>
+  </data>
+  <data name="GroupNewTitle" xml:space="preserve">
+    <value>新增分組</value>
+  </data>
+  <data name="GroupNewMenu" xml:space="preserve">
+    <value>新增分組…</value>
+  </data>
+  <data name="GroupRenameTitle" xml:space="preserve">
+    <value>重新命名分組</value>
+  </data>
+  <data name="GroupRename" xml:space="preserve">
+    <value>重新命名…</value>
+  </data>
+  <data name="GroupNameField" xml:space="preserve">
+    <value>分組名稱</value>
+  </data>
+  <data name="FieldGroup" xml:space="preserve">
+    <value>分組</value>
+  </data>
+  <data name="GroupNone" xml:space="preserve">
+    <value>不分組</value>
+  </data>
+  <data name="GroupSortAccounts" xml:space="preserve">
+    <value>帳號排序</value>
+  </data>
+  <data name="MenuMoveToGroup" xml:space="preserve">
+    <value>移到分組</value>
+  </data>
+  <data name="MenuMoveUp" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="MenuMoveDown" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="GroupDeleteMenu" xml:space="preserve">
+    <value>刪除分組…</value>
+  </data>
+  <data name="GroupDeleteButton" xml:space="preserve">
+    <value>刪除分組</value>
+  </data>
+  <data name="GroupDeleteTitle" xml:space="preserve">
+    <value>刪除「{0}」？</value>
+  </data>
+  <data name="GroupDeleteBodyOne" xml:space="preserve">
+    <value>裡面的 {0} 個帳號會保留，改列在分組之外。</value>
+  </data>
+  <data name="GroupDeleteBodyMany" xml:space="preserve">
+    <value>裡面的 {0} 個帳號會保留，改列在分組之外。</value>
+  </data>
+  <data name="GroupDeleteBodyEmpty" xml:space="preserve">
+    <value>這個分組是空的。</value>
+  </data>
+  <data name="GroupEmpty" xml:space="preserve">
+    <value>這個分組還沒有帳號</value>
+  </data>
+  <data name="GroupNameTaken" xml:space="preserve">
+    <value>已經有叫「{0}」的分組了。</value>
+  </data>
+  <data name="GroupSpokenOne" xml:space="preserve">
+    <value>{0}，{1} 個帳號</value>
+  </data>
+  <data name="GroupSpokenMany" xml:space="preserve">
+    <value>{0}，{1} 個帳號</value>
+  </data>
+  <data name="GroupExpanded" xml:space="preserve">
+    <value>已展開</value>
+  </data>
+  <data name="GroupCollapsed" xml:space="preserve">
+    <value>已收合</value>
+  </data>
+  <data name="GroupExpand" xml:space="preserve">
+    <value>展開</value>
+  </data>
+  <data name="GroupCollapse" xml:space="preserve">
+    <value>收合</value>
+  </data>
+  <data name="GroupMoreButton" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="ErrSaveGroup" xml:space="preserve">
+    <value>無法儲存分組</value>
+  </data>
+  <data name="ErrDeleteGroup" xml:space="preserve">
+    <value>無法刪除分組</value>
+  </data>
+  <data name="ErrMoveToGroup" xml:space="preserve">
+    <value>無法移到分組</value>
+  </data>
 </root>

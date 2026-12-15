@@ -220,6 +220,34 @@
     <string name="vm_summary_removed">%1$d removed</string>
     <string name="vm_list_separator">, </string>
 
+    <string name="groups_title">Groups</string>
+    <string name="group_new">New group</string>
+    <string name="group_new_menu">New group…</string>
+    <string name="group_name">Group name</string>
+    <string name="group_field">Group</string>
+    <string name="group_none">No group</string>
+    <string name="group_rename">Rename…</string>
+    <string name="group_rename_title">Rename group</string>
+    <string name="group_sort_accounts">Sort accounts</string>
+    <string name="group_order">Order groups</string>
+    <string name="group_order_name">By name</string>
+    <string name="group_move_to">Move to group</string>
+    <string name="group_move_up">Move up</string>
+    <string name="group_move_down">Move down</string>
+    <string name="group_delete_menu">Delete group…</string>
+    <string name="group_delete_action">Delete group</string>
+    <string name="group_delete_title">Delete “%1$s”?</string>
+    <string name="group_delete_empty">This group is empty.</string>
+    <string name="group_empty_row">No accounts in this group</string>
+    <string name="groups_empty_title">No groups yet</string>
+    <string name="groups_empty_body">Groups keep accounts you rarely use folded out of the way.</string>
+    <string name="group_name_taken">There’s already a group called “%1$s”.</string>
+    <string name="group_expanded">Expanded</string>
+    <string name="group_collapsed">Collapsed</string>
+    <string name="group_expand">Expand</string>
+    <string name="group_collapse">Collapse</string>
+    <string name="vm_group_failed">Could not save the group</string>
+
     <string name="sync_unreachable">could not be reached</string>
     <string name="sync_unwritable">could not be written</string>
     <string name="sync_unset">could not be set up</string>
@@ -240,5 +268,18 @@
     <plurals name="vm_summary_passkeys">
         <item quantity="one">%1$d passkey</item>
         <item quantity="other">%1$d passkeys</item>
+    </plurals>
+
+    <plurals name="group_delete_body">
+        <item quantity="one">Its account stays, listed outside any group.</item>
+        <item quantity="other">Its %1$d accounts stay, listed outside any group.</item>
+    </plurals>
+    <plurals name="group_header_label">
+        <item quantity="one">%1$s, %2$d account</item>
+        <item quantity="other">%1$s, %2$d accounts</item>
+    </plurals>
+    <plurals name="group_account_count">
+        <item quantity="one">%1$d account</item>
+        <item quantity="other">%1$d accounts</item>
     </plurals>
 </resources>

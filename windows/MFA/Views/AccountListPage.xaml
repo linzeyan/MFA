@@ -5,6 +5,130 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:views="using:MFA.Views">
 
+    <Page.Resources>
+        <DataTemplate x:Key="AccountTemplate" x:DataType="views:AccountRow">
+            <Grid ColumnSpacing="12" Padding="0,8" AutomationProperties.Name="{x:Bind Spoken}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{x:Bind Title}"
+                               Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="{x:Bind Subtitle}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind Code}"
+                               FontFamily="Consolas"
+                               FontSize="24"
+                               IsTextSelectionEnabled="True" />
+                </StackPanel>
+
+                <Grid Grid.Column="1" VerticalAlignment="Center">
+                    <ProgressRing Value="{x:Bind Progress}"
+                                  IsIndeterminate="False"
+                                  Width="34" Height="34" />
+                    <TextBlock Text="{x:Bind Remaining}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Grid>
+
+                <Button Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Content="&#xE712;"
+                        FontFamily="Segoe Fluent Icons"
+                        x:Uid="List_MoreButton"
+                        Tag="{x:Bind Id}"
+                        Click="OnMoreClick" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="HeaderTemplate" x:DataType="views:GroupHeaderRow">
+            <Button HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    MinHeight="40"
+                    Padding="8,0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Tag="{x:Bind Id}"
+                    AutomationProperties.Name="{x:Bind Spoken}"
+                    AutomationProperties.ItemStatus="{x:Bind State}"
+                    ToolTipService.ToolTip="{x:Bind Action}"
+                    Click="OnHeaderClick"
+                    ContextRequested="OnHeaderContextRequested">
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <FontIcon Grid.Column="0"
+                              Glyph="&#xE76C;"
+                              FontSize="12"
+                              Tag="{x:Bind Id}"
+                              RenderTransformOrigin="0.5,0.5"
+                              Loaded="OnChevronLoaded">
+                        <FontIcon.RenderTransform>
+                            <RotateTransform Angle="{x:Bind Angle}" />
+                        </FontIcon.RenderTransform>
+                    </FontIcon>
+                    <TextBlock Grid.Column="1"
+                               Text="{x:Bind Name}"
+                               Style="{StaticResource BodyStrongTextBlockStyle}"
+                               MaxLines="1"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2"
+                               Text="{x:Bind CountText}"
+                               Typography.NumeralAlignment="Tabular"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate x:Key="StaticHeaderTemplate" x:DataType="views:GroupHeaderRow">
+            <Grid ColumnSpacing="8"
+                  MinHeight="40"
+                  Padding="8,0"
+                  Tag="{x:Bind Id}"
+                  AutomationProperties.Name="{x:Bind Spoken}"
+                  ContextRequested="OnHeaderContextRequested">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{x:Bind Name}"
+                           Style="{StaticResource BodyStrongTextBlockStyle}"
+                           MaxLines="1"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1"
+                           Text="{x:Bind CountText}"
+                           Typography.NumeralAlignment="Tabular"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="EmptyTemplate" x:DataType="views:EmptyGroupRow">
+            <TextBlock Text="{x:Bind Text}"
+                       Margin="28,8,8,8"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </DataTemplate>
+
+        <views:RowTemplateSelector x:Key="RowSelector"
+                                   Account="{StaticResource AccountTemplate}"
+                                   Header="{StaticResource HeaderTemplate}"
+                                   StaticHeader="{StaticResource StaticHeaderTemplate}"
+                                   Empty="{StaticResource EmptyTemplate}" />
+    </Page.Resources>
+
     <Grid RowSpacing="8" Padding="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -16,6 +140,7 @@
         <CommandBar Grid.Row="0" DefaultLabelPosition="Right" HorizontalAlignment="Left">
             <AppBarButton x:Uid="List_AddButton" Icon="Add" Click="OnAddClick" />
             <AppBarButton x:Name="SyncButton" x:Uid="List_SyncButton" Icon="Sync" Click="OnSyncClick" />
+            <AppBarButton x:Uid="List_GroupsButton" Icon="Folder" Click="OnGroupsClick" />
             <AppBarButton x:Uid="List_SettingsButton" Icon="Setting" Click="OnSettingsClick" />
             <AppBarButton x:Uid="List_LockButton" Icon="Permissions" Click="OnLockClick" />
         </CommandBar>
@@ -29,49 +154,8 @@
                   x:Name="Accounts"
                   SelectionMode="None"
                   IsItemClickEnabled="True"
-                  ItemClick="OnAccountClick">
-            <ListView.ItemTemplate>
-                <DataTemplate x:DataType="views:AccountRow">
-                    <Grid ColumnSpacing="12" Padding="0,8" AutomationProperties.Name="{x:Bind Spoken}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="{x:Bind Title}"
-                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="{x:Bind Subtitle}"
-                                       Style="{StaticResource CaptionTextBlockStyle}"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Text="{x:Bind Code}"
-                                       FontFamily="Consolas"
-                                       FontSize="24"
-                                       IsTextSelectionEnabled="True" />
-                        </StackPanel>
-
-                        <Grid Grid.Column="1" VerticalAlignment="Center">
-                            <ProgressRing Value="{x:Bind Progress}"
-                                          IsIndeterminate="False"
-                                          Width="34" Height="34" />
-                            <TextBlock Text="{x:Bind Remaining}"
-                                       Style="{StaticResource CaptionTextBlockStyle}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" />
-                        </Grid>
-
-                        <Button Grid.Column="2"
-                                VerticalAlignment="Center"
-                                Content="&#xE712;"
-                                FontFamily="Segoe Fluent Icons"
-                                x:Uid="List_MoreButton"
-                                Tag="{x:Bind Id}"
-                                Click="OnMoreClick" />
-                    </Grid>
-                </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+                  ItemClick="OnAccountClick"
+                  ItemTemplateSelector="{StaticResource RowSelector}" />
 
         <StackPanel Grid.Row="2"
                     x:Name="EmptyState"

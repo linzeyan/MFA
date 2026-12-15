@@ -564,4 +564,118 @@
   <data name="ResetBody" xml:space="preserve">
     <value>Your accounts will be gone from this machine and cannot be recovered from it. Make sure you have a backup, or that another device has them.</value>
   </data>
+  <data name="List_GroupsButton.Label" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="GroupsTitle" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="GroupOrderHeader" xml:space="preserve">
+    <value>Order groups</value>
+  </data>
+  <data name="GroupOrderByName" xml:space="preserve">
+    <value>By name</value>
+  </data>
+  <data name="SortManual" xml:space="preserve">
+    <value>As I arranged them</value>
+  </data>
+  <data name="SortByService" xml:space="preserve">
+    <value>By service name</value>
+  </data>
+  <data name="GroupsEmptyTitle" xml:space="preserve">
+    <value>No groups yet</value>
+  </data>
+  <data name="GroupsEmptyBody" xml:space="preserve">
+    <value>Groups keep accounts you rarely use folded out of the way.</value>
+  </data>
+  <data name="GroupNewButton" xml:space="preserve">
+    <value>New group</value>
+  </data>
+  <data name="GroupNewTitle" xml:space="preserve">
+    <value>New group</value>
+  </data>
+  <data name="GroupNewMenu" xml:space="preserve">
+    <value>New group…</value>
+  </data>
+  <data name="GroupRenameTitle" xml:space="preserve">
+    <value>Rename group</value>
+  </data>
+  <data name="GroupRename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="GroupNameField" xml:space="preserve">
+    <value>Group name</value>
+  </data>
+  <data name="FieldGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="GroupNone" xml:space="preserve">
+    <value>No group</value>
+  </data>
+  <data name="GroupSortAccounts" xml:space="preserve">
+    <value>Sort accounts</value>
+  </data>
+  <data name="MenuMoveToGroup" xml:space="preserve">
+    <value>Move to group</value>
+  </data>
+  <data name="MenuMoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="MenuMoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="GroupDeleteMenu" xml:space="preserve">
+    <value>Delete group…</value>
+  </data>
+  <data name="GroupDeleteButton" xml:space="preserve">
+    <value>Delete group</value>
+  </data>
+  <data name="GroupDeleteTitle" xml:space="preserve">
+    <value>Delete “{0}”?</value>
+  </data>
+  <data name="GroupDeleteBodyOne" xml:space="preserve">
+    <value>Its {0} account stays, listed outside any group.</value>
+  </data>
+  <data name="GroupDeleteBodyMany" xml:space="preserve">
+    <value>Its {0} accounts stay, listed outside any group.</value>
+  </data>
+  <data name="GroupDeleteBodyEmpty" xml:space="preserve">
+    <value>This group is empty.</value>
+  </data>
+  <data name="GroupEmpty" xml:space="preserve">
+    <value>No accounts in this group</value>
+  </data>
+  <data name="GroupNameTaken" xml:space="preserve">
+    <value>There’s already a group called “{0}”.</value>
+  </data>
+  <data name="GroupSpokenOne" xml:space="preserve">
+    <value>{0}, {1} account</value>
+  </data>
+  <data name="GroupSpokenMany" xml:space="preserve">
+    <value>{0}, {1} accounts</value>
+  </data>
+  <data name="GroupExpanded" xml:space="preserve">
+    <value>Expanded</value>
+  </data>
+  <data name="GroupCollapsed" xml:space="preserve">
+    <value>Collapsed</value>
+  </data>
+  <data name="GroupExpand" xml:space="preserve">
+    <value>Expand</value>
+  </data>
+  <data name="GroupCollapse" xml:space="preserve">
+    <value>Collapse</value>
+  </data>
+  <data name="GroupMoreButton" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="ErrSaveGroup" xml:space="preserve">
+    <value>Could not save the group</value>
+  </data>
+  <data name="ErrDeleteGroup" xml:space="preserve">
+    <value>Could not delete the group</value>
+  </data>
+  <data name="ErrMoveToGroup" xml:space="preserve">
+    <value>Could not move the account</value>
+  </data>
 </root>

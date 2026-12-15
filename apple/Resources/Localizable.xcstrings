@@ -1,6 +1,44 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@, %u accounts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %#@accounts@"
+          },
+          "substitutions": {
+            "accounts": {
+              "argNum": 2,
+              "formatSpecifier": "u",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg account"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg accounts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，%2$u 個帳號"
+          }
+        }
+      }
+    },
     "%@, code %@": {
       "localizations": {
         "zh-Hant": {
@@ -493,6 +531,16 @@
         }
       }
     },
+    "By name": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依名稱"
+          }
+        }
+      }
+    },
     "By service name": {
       "localizations": {
         "zh-Hant": {
@@ -603,6 +651,16 @@
         }
       }
     },
+    "Collapsed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收合"
+          }
+        }
+      }
+    },
     "Copied": {
       "localizations": {
         "zh-Hant": {
@@ -673,6 +731,16 @@
         }
       }
     },
+    "Could not delete that group": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法刪除這個分組"
+          }
+        }
+      }
+    },
     "Could not delete that passkey": {
       "localizations": {
         "zh-Hant": {
@@ -709,6 +777,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法加入"
+          }
+        }
+      }
+    },
+    "Could not move that account": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法移動這個帳號"
           }
         }
       }
@@ -789,6 +867,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法儲存這個同步目標"
+          }
+        }
+      }
+    },
+    "Could not save the group": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存分組"
           }
         }
       }
@@ -923,6 +1011,26 @@
         }
       }
     },
+    "Delete group": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除分組"
+          }
+        }
+      }
+    },
+    "Delete group…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除分組⋯"
+          }
+        }
+      }
+    },
     "Delete this passkey?": {
       "localizations": {
         "zh-Hant": {
@@ -1023,6 +1131,16 @@
         }
       }
     },
+    "Expanded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展開"
+          }
+        }
+      }
+    },
     "Export": {
       "localizations": {
         "zh-Hant": {
@@ -1099,6 +1217,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "GitLab"
+          }
+        }
+      }
+    },
+    "Group": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分組"
+          }
+        }
+      }
+    },
+    "Group name": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分組名稱"
+          }
+        }
+      }
+    },
+    "Groups": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分組"
+          }
+        }
+      }
+    },
+    "Groups keep accounts you rarely use folded out of the way.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分組可以把不常用的帳號收起來。"
           }
         }
       }
@@ -1237,6 +1395,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "它會儲存在 MFA 中，並同步到保險庫所在的其他裝置。"
+          }
+        }
+      }
+    },
+    "Its %u accounts stay, listed outside any group.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Its %u account stays, listed outside any group."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Its %u accounts stay, listed outside any group."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裡面的 %u 個帳號會保留，改列在分組之外。"
           }
         }
       }
@@ -1451,6 +1637,16 @@
         }
       }
     },
+    "Move to group": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移到分組"
+          }
+        }
+      }
+    },
     "My server": {
       "localizations": {
         "zh-Hant": {
@@ -1491,6 +1687,36 @@
         }
       }
     },
+    "New group": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增分組"
+          }
+        }
+      }
+    },
+    "New group…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增分組⋯"
+          }
+        }
+      }
+    },
+    "No accounts in this group": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個分組還沒有帳號"
+          }
+        }
+      }
+    },
     "No accounts yet": {
       "localizations": {
         "zh-Hant": {
@@ -1517,6 +1743,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "找不到 QR 碼"
+          }
+        }
+      }
+    },
+    "No group": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不分組"
+          }
+        }
+      }
+    },
+    "No groups yet": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒有分組"
           }
         }
       }
@@ -1667,6 +1913,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "排序"
+          }
+        }
+      }
+    },
+    "Order groups": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分組排序"
           }
         }
       }
@@ -1827,6 +2083,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "從這部裝置移除保險庫及其金鑰。其他裝置上與備份中的帳號不受影響。MFA 版本 %@。"
+          }
+        }
+      }
+    },
+    "Rename group": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新命名分組"
+          }
+        }
+      }
+    },
+    "Rename…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新命名⋯"
           }
         }
       }
@@ -2025,6 +2301,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "登入 %@"
+          }
+        }
+      }
+    },
+    "Sort accounts": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號排序"
           }
         }
       }
@@ -2309,6 +2595,16 @@
         }
       }
     },
+    "There’s already a group called “%@”.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已經有叫「%@」的分組了。"
+          }
+        }
+      }
+    },
     "This QR code contains the secret key for this account. Anyone who photographs it can generate your codes. Make sure nobody is looking, and that you are not sharing your screen.": {
       "localizations": {
         "zh-Hant": {
@@ -2335,6 +2631,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "這部裝置沒有設定密碼或生物辨識，因此 MFA 無法鎖定。請先設定裝置密碼。"
+          }
+        }
+      }
+    },
+    "This group is empty.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個分組是空的。"
           }
         }
       }
