@@ -164,6 +164,21 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         DEVELOPMENT_TEAM: ""
 
+  # Opt-in stress run over the real screens: docs/scripts/stress-ui.sh.
+  MFAUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/Stress
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: "-"
+    dependencies:
+      - target: MFA-iOS
+
 schemes:
   MFAConformance:
     build:
@@ -171,3 +186,10 @@ schemes:
         MFAConformance: [test]
     test:
       targets: [MFAConformance]
+  MFA-iOS:
+    build:
+      targets:
+        MFA-iOS: all
+        MFAUITests: [test]
+    test:
+      targets: [MFAUITests]

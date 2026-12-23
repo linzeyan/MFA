@@ -32,6 +32,7 @@ import com.zeyanlin.mfa.platform.KeystoreSecrets
 import com.zeyanlin.mfa.platform.LockPreferences
 import com.zeyanlin.mfa.platform.VaultStore
 import com.zeyanlin.mfa.sync.SyncCoordinator
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The one piece of state the whole app reads.
@@ -190,6 +192,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 refresh()
             }
         }
+    }
+
+    fun pauseTicking() {
+        ticker?.cancel()
+        ticker = null
+    }
+
+    fun resumeTicking() {
+        if (_state.value.phase != Phase.UNLOCKED) return
+        refresh()
+        startTicking()
     }
 
     private fun refresh() {
@@ -409,30 +422,33 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // --- backup ----------------------------------------------------------
 
-    fun exportBackup(password: String): ByteArray? {
+    suspend fun exportBackup(password: String): ByteArray? {
         val vault = vault ?: return null
         return try {
-            vault.exportBackup(password)
+            withContext(Dispatchers.Default) { vault.exportBackup(password) }
         } catch (error: MfaException.Failed) {
             present(uiText(R.string.vm_export_failed), error)
             null
         }
     }
 
-    fun importBackup(file: ByteArray, password: String) {
-        val vault = vault ?: return
-        try {
-            val summary = vault.importBackup(file, password)
-            // Only write once the import succeeded: the core leaves the vault
-            // untouched on a wrong password, and so should the file.
-            store.write(vault.seal())
-            refresh()
-            show(
-                if (summary.added == 0u) uiText(R.string.vm_nothing_new)
-                else UiText.Plural(R.plurals.vm_restored, summary.added.toInt()),
-            )
-        } catch (error: MfaException.Failed) {
-            present(uiText(R.string.vm_import_failed), error)
+    fun importBackup(file: ByteArray, password: String, onDone: () -> Unit) {
+        val vault = vault ?: return onDone()
+        viewModelScope.launch {
+            try {
+                val summary = withContext(Dispatchers.Default) { vault.importBackup(file, password) }
+                // Only write once the import succeeded: the core leaves the vault
+                // untouched on a wrong password, and so should the file.
+                store.write(vault.seal())
+                refresh()
+                show(
+                    if (summary.added == 0u) uiText(R.string.vm_nothing_new)
+                    else UiText.Plural(R.plurals.vm_restored, summary.added.toInt()),
+                )
+            } catch (error: MfaException.Failed) {
+                present(uiText(R.string.vm_import_failed), error)
+            }
+            onDone()
         }
     }
 
@@ -579,7 +595,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 // The credential key travels in the same file as the sync key:
                 // a device the user lets read the set's ciphertext is a device
                 // they have already decided can sign with their passkeys.
-                val wrapped = wrapSetKeys(SyncSetKeys(key, credential), password)
+                val wrapped = withContext(Dispatchers.Default) {
+                    wrapSetKeys(SyncSetKeys(key, credential), password)
+                }
                 SyncCoordinator(getApplication(), secrets, vault, key).publishKeyFile(wrapped)
                 show(uiText(R.string.vm_key_published))
                 onDone(null)
@@ -610,7 +628,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     onDone(uiText(R.string.vm_no_key_file))
                     return@launch
                 }
-                val keys = unwrapSetKeys(keyFile, password)
+                val keys = withContext(Dispatchers.Default) { unwrapSetKeys(keyFile, password) }
                 secrets.credentialKey()?.let { current ->
                     vault.adoptCredentialKey(current, keys.credential)
                     store.write(vault.seal())

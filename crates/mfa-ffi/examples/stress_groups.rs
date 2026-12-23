@@ -87,6 +87,13 @@ fn build(accounts: usize, groups: usize) -> (VaultHandle, Vec<String>, Vec<Strin
 }
 
 fn main() {
+    if let [_, flag, path] = &std::env::args().collect::<Vec<_>>()[..] {
+        assert_eq!(flag, "--backup");
+        let backup = build(500, 10).0.export_backup("correct horse".into());
+        std::fs::write(path, backup.unwrap()).unwrap();
+        return;
+    }
+
     println!(
         "{:<28} {:<14} {:>12} {:>10} {:>10}",
         "operation", "accounts/groups", "time/op", "allocs/op", "peak KiB"
@@ -152,6 +159,28 @@ fn main() {
             vault.reorder_groups(reversed.clone(), T0 + 6).unwrap()
         });
         measure("seal", &size, reps, |_| vault.seal().unwrap());
+        let key = generate_data_key();
+        let file = {
+            let copy = VaultHandle::create(key.clone()).unwrap();
+            let backup = vault.export_backup("correct horse".into()).unwrap();
+            measure("export_backup (Argon2id)", &size, 3, |_| {
+                vault.export_backup("correct horse".into()).unwrap()
+            });
+            measure("import_backup (Argon2id)", &size, 3, |_| {
+                VaultHandle::create(generate_data_key())
+                    .unwrap()
+                    .import_backup(backup.clone(), "correct horse".into())
+                    .unwrap()
+            });
+            copy.import_backup(backup, "correct horse".into()).unwrap();
+            copy.seal().unwrap()
+        };
+        measure("open", &size, reps, |_| {
+            VaultHandle::open(key.clone(), file.clone()).unwrap()
+        });
+        measure("account_uri", &size, reps, |rep| {
+            vault.account_uri(ids[rep as usize].clone()).unwrap()
+        });
         let doomed: Vec<String> = group_ids
             .iter()
             .skip(3)
@@ -196,6 +225,8 @@ fn main() {
         println!();
     }
 
+    passkeys();
+
     // An hour of the 1 Hz list refresh on an everyday vault: the heap must
     // end where it started.
     let (vault, _, _) = build(50, 5);
@@ -217,4 +248,39 @@ fn main() {
             "GROWTH"
         }
     );
+}
+
+/// Two hundred passkeys, five per site, as the list and the credential
+/// provider read them.
+fn passkeys() {
+    let vault = VaultHandle::create(generate_data_key()).unwrap();
+    let credential = mfa_ffi::generate_credential_key();
+    let mut last = Vec::new();
+    measure("create_passkey", "200 passkeys", 200, |rep| {
+        last = vault
+            .create_passkey(
+                mfa_ffi::PasskeyRequest {
+                    rp_id: format!("site{}.example", rep / 5),
+                    rp_name: None,
+                    user_handle: rep.to_le_bytes().to_vec(),
+                    user_name: format!("user{rep}"),
+                    user_display_name: None,
+                },
+                credential.clone(),
+                true,
+                T0,
+            )
+            .unwrap()
+            .credential_id;
+    });
+    measure("passkeys()", "200 passkeys", 50, |_| vault.passkeys());
+    measure("passkeys_for", "200 passkeys", 50, |_| {
+        vault.passkeys_for("site7.example".into())
+    });
+    measure("sign_passkey", "200 passkeys", 50, |_| {
+        vault
+            .sign_passkey(last.clone(), credential.clone(), vec![7; 32], true)
+            .unwrap()
+    });
+    println!();
 }

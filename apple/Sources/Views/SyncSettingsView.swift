@@ -281,7 +281,7 @@ private struct JoinSyncSetView: View {
                 problem = localized("No key file was found. Publish one from the device that already syncs.")
                 return
             }
-            model.joinSyncSet(keyFile: keyFile, password: password)
+            await model.joinSyncSet(keyFile: keyFile, password: password)
             dismiss()
         } catch {
             problem = error.localizedDescription

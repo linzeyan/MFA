@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
@@ -62,6 +64,8 @@ fun MfaApp(
     var addGroupId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) { model.start() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.pauseTicking() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.resumeTicking() }
 
     // An otpauth:// link that arrived while locked waits until the vault is
     // open, rather than being dropped.

@@ -825,3 +825,42 @@ fn groups_section_the_list_and_survive_a_seal() {
         ErrorKind::NotFound
     );
 }
+
+/// The apps refresh the list once a second on the main thread. Deriving the
+/// backup key takes tens to hundreds of milliseconds; holding the vault for
+/// that long freezes the screen even when the export runs in the background.
+#[test]
+fn the_list_stays_readable_while_a_backup_key_is_derived() {
+    use std::sync::Arc;
+
+    let (vault, _) = opened();
+    vault.add_uri(URI.to_owned(), None, T0).unwrap();
+    let vault = Arc::new(vault);
+
+    let reads_during = |work: Box<dyn FnOnce() + Send>| {
+        let running = std::thread::spawn(work);
+        let mut reads = 0;
+        while !running.is_finished() {
+            vault.accounts(59).unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(1));
+            reads += 1;
+        }
+        running.join().unwrap();
+        reads
+    };
+
+    let backup = vault.export_backup("correct horse".into()).unwrap();
+    let exporting = Arc::clone(&vault);
+    let reads = reads_during(Box::new(move || {
+        exporting.export_backup("correct horse".into()).unwrap();
+    }));
+    assert!(reads > 5, "{reads} reads during an export");
+
+    let importing = Arc::clone(&vault);
+    let reads = reads_during(Box::new(move || {
+        importing
+            .import_backup(backup, "correct horse".into())
+            .unwrap();
+    }));
+    assert!(reads > 5, "{reads} reads during an import");
+}

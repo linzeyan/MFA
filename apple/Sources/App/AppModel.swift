@@ -38,6 +38,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var status: String?
     @Published var alert: Alert?
     @Published private(set) var isSyncing = false
+    @Published private(set) var hasSyncKey = false
 
     /// `nil` until the vault is open.
     private var vault: VaultHandle?
@@ -189,6 +190,7 @@ final class AppModel: ObservableObject {
     private func adopt(_ vault: VaultHandle) {
         self.vault = vault
         ensureCredentialKey()
+        readSyncKeyState()
         LockPreferences.mirror(vault.lockConfig())
         protectVaultKey()
         phase = .unlocked
@@ -454,20 +456,22 @@ final class AppModel: ObservableObject {
 
     // MARK: - backup
 
-    func exportBackup(password: String) -> Data? {
+    func exportBackup(password: String) async -> Data? {
         guard let vault else { return nil }
         do {
-            return try vault.exportBackup(password: password)
+            return try await Task.detached { try vault.exportBackup(password: password) }.value
         } catch {
             present(error, title: "Could not export")
             return nil
         }
     }
 
-    func importBackup(_ file: Data, password: String) {
+    func importBackup(_ file: Data, password: String) async {
         guard let vault, let store else { return }
         do {
-            let summary = try vault.importBackup(file: file, password: password)
+            let summary = try await Task.detached {
+                try vault.importBackup(file: file, password: password)
+            }.value
             // Only write once the import succeeded: the core leaves the vault
             // untouched on a wrong password, and so should the file.
             try store.write(try vault.seal())
@@ -575,6 +579,7 @@ final class AppModel: ObservableObject {
             }
             try KeychainStore.store(.sync, keys.sync)
             try KeychainStore.store(.credential, keys.credential)
+            readSyncKeyState()
             show("Sync set up on this device")
         } catch {
             present(error, title: "Could not set up sync")
@@ -584,16 +589,19 @@ final class AppModel: ObservableObject {
     /// Joins an existing sync set using the key file on a target.
     ///
     /// Same ordering as `createSyncSet`, for the same reason.
-    func joinSyncSet(keyFile: Data, password: String) {
+    func joinSyncSet(keyFile: Data, password: String) async {
         guard let vault, let store else { return }
         do {
-            let keys = try unwrapSetKeys(keyFile: keyFile, password: password)
+            let keys = try await Task.detached {
+                try unwrapSetKeys(keyFile: keyFile, password: password)
+            }.value
             if let current = try KeychainStore.load(.credential) {
                 _ = try vault.adoptCredentialKey(from: current, to: keys.credential)
                 try store.write(try vault.seal())
             }
             try KeychainStore.store(.sync, keys.sync)
             try KeychainStore.store(.credential, keys.credential)
+            readSyncKeyState()
             show("This device has joined")
         } catch {
             present(error, title: "Could not join")
@@ -620,8 +628,8 @@ final class AppModel: ObservableObject {
         }
     }
 
-    var hasSyncKey: Bool {
-        ((try? KeychainStore.load(.sync)) ?? nil) != nil
+    private func readSyncKeyState() {
+        hasSyncKey = ((try? KeychainStore.load(.sync)) ?? nil) != nil
     }
 
     private func summaryLine(_ summary: MergeSummary) -> String {
@@ -652,6 +660,7 @@ final class AppModel: ObservableObject {
         try? store?.removeFile()
         try? KeychainStore.delete(.vaultData)
         try? KeychainStore.delete(.sync)
+        readSyncKeyState()
         try? KeychainStore.delete(.credential)
         // Without this the OS goes on offering passkeys that no longer exist,
         // and the extension answers every one of them with "not found".

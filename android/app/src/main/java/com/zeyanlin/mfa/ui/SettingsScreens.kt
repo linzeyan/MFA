@@ -514,6 +514,7 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
     var importPassword by remember { mutableStateOf("") }
     var picked by remember { mutableStateOf<ByteArray?>(null) }
     var pending by remember { mutableStateOf<ByteArray?>(null) }
+    var isWorking by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val exportTitle = stringResource(R.string.backup_auth_title)
@@ -570,9 +571,10 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
             // the device in one file, so it asks who is asking (spec §4,
             // question 10).
             Button(
-                enabled = exportPassword.length >= 8 && exportPassword == exportAgain,
+                enabled = exportPassword.length >= 8 && exportPassword == exportAgain && !isWorking,
                 onClick = {
                     scope.launch {
+                        isWorking = true
                         problem = null
                         when (
                             val outcome = Biometrics.authorize(
@@ -589,6 +591,7 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
                             Biometrics.Outcome.Cancelled -> Unit
                             is Biometrics.Outcome.Failed -> problem = outcome.message
                         }
+                        isWorking = false
                     }
                 },
             ) { Text(stringResource(R.string.backup_export_action)) }
@@ -605,10 +608,12 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
                                   visualTransformation = PasswordVisualTransformation(),
                                   modifier = Modifier.fillMaxWidth())
                 Button(
-                    enabled = importPassword.isNotEmpty(),
+                    enabled = importPassword.isNotEmpty() && !isWorking,
                     onClick = {
-                        picked?.let { model.importBackup(it, importPassword) }
-                        onBack()
+                        picked?.let {
+                            isWorking = true
+                            model.importBackup(it, importPassword) { scope.launch { onBack() } }
+                        }
                     },
                 ) { Text(stringResource(R.string.common_import)) }
             }

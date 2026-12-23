@@ -15,6 +15,7 @@ struct BackupView: View {
     @State private var exported: ExportedBackup?
     @State private var isPickingFile = false
     @State private var pickedFile: Data?
+    @State private var isWorking = false
 
     var body: some View {
         Form {
@@ -23,7 +24,7 @@ struct BackupView: View {
                     SecureField("Backup password", text: $exportPassword)
                     SecureField("Password again", text: $exportAgain)
                     Button("Export…") { Task { await export() } }
-                        .disabled(exportPassword.count < 8 || exportPassword != exportAgain)
+                        .disabled(exportPassword.count < 8 || exportPassword != exportAgain || isWorking)
                 } header: {
                     Text("Export")
                 } footer: {
@@ -42,12 +43,9 @@ struct BackupView: View {
                 if pickedFile != nil {
                     SecureField("Backup password", text: $importPassword)
                     Button("Import") {
-                        if let file = pickedFile {
-                            model.importBackup(file, password: importPassword)
-                            onFinished()
-                        }
+                        if let file = pickedFile { Task { await restore(file) } }
                     }
-                    .disabled(importPassword.isEmpty)
+                    .disabled(importPassword.isEmpty || isWorking)
                 }
             } header: {
                 Text("Import")
@@ -92,15 +90,24 @@ struct BackupView: View {
     /// a login rather than half of one — off the device in one file, so it
     /// asks who is asking (spec §4, question 10).
     private func export() async {
+        isWorking = true
+        defer { isWorking = false }
         switch await Biometrics.authorize(reason: localized("Export a backup of your accounts")) {
         case .succeeded:
-            guard let data = model.exportBackup(password: exportPassword) else { return }
+            guard let data = await model.exportBackup(password: exportPassword) else { return }
             exported = ExportedBackup(data: data)
         case .cancelled:
             break
         case let .failed(message):
             model.alert = AppModel.Alert(title: "Could not export", message: message)
         }
+    }
+
+    private func restore(_ file: Data) async {
+        isWorking = true
+        defer { isWorking = false }
+        await model.importBackup(file, password: importPassword)
+        onFinished()
     }
 }
 

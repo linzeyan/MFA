@@ -17,21 +17,34 @@ struct CountdownRing: View {
 
     private var isRunningOut: Bool { remaining <= 5 }
 
+    @State private var previous = 1.0
+    @State private var changedAt = Date.distantPast
+
+    private func shown(at date: Date) -> Double {
+        let progress = min(max(date.timeIntervalSince(changedAt) / 0.9, 0), 1)
+        return previous + (fraction - previous) * progress
+    }
+
     var body: some View {
         ZStack {
             Circle()
                 .stroke(.quaternary, lineWidth: 3)
-            Circle()
-                .trim(from: 0, to: fraction)
-                .stroke(isRunningOut ? Color.secondary : Color.accentColor,
-                        style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 0.9), value: fraction)
+            TimelineView(.animation(minimumInterval: fraction > previous ? nil : 0.1)) { context in
+                Circle()
+                    .trim(from: 0, to: shown(at: context.date))
+                    .stroke(isRunningOut ? Color.secondary : Color.accentColor,
+                            style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
 
             Text("\(remaining)")
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(isRunningOut ? Color.primary : .secondary)
+        }
+        .onChange(of: fraction) { old, _ in
+            previous = old
+            changedAt = .now
         }
         .frame(width: 30, height: 30)
         .accessibilityLabel("\(remaining) seconds left")

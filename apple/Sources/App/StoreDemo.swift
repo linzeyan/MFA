@@ -4,7 +4,9 @@ import Foundation
 enum StoreDemo {
     static var screen: String? { UserDefaults.standard.string(forKey: "store-demo") }
 
-    static let uris = [
+    static var uris: [String] { screen == "groups-stress" ? stressUris : storeUris }
+
+    private static let storeUris = [
         "otpauth://totp/Northwind%20Bank:ricky?secret=JBSWY3DPEHPK3PXP&issuer=Northwind%20Bank",
         "otpauth://totp/Contoso%20Mail:ricky@contoso.example?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Contoso%20Mail",
         "otpauth://totp/GitForge:ricky-lin?secret=MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43U&issuer=GitForge",
@@ -15,11 +17,24 @@ enum StoreDemo {
 
     /// Only for the `groups` screens; the store screenshots stay ungrouped.
     /// Members are indices into `uris`.
-    static let groups: [(name: String, members: [Int])] = [
+    static var groups: [(name: String, members: [Int])] {
+        screen == "groups-stress" ? stressGroups : storeGroups
+    }
+
+    private static let storeGroups: [(name: String, members: [Int])] = [
         ("Work", [2, 3]),
         ("Home", [4, 5]),
         ("Old jobs", []),
     ]
     static let collapsedGroup = "Home"
+
+    /// 500 accounts, 100 ungrouped and 40 in each of 10 groups.
+    private static let stressUris = (0..<500).map {
+        "otpauth://totp/Service\($0):user\($0)@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Service\($0)"
+    }
+
+    private static let stressGroups = (0..<10).map { group in
+        (name: "Group \(group)", members: Array((100 + group * 40)..<(140 + group * 40)))
+    }
 }
 #endif

@@ -496,12 +496,8 @@ impl VaultHandle {
     ///
     /// This is the same password as the sync password: there is only one.
     pub fn export_backup(&self, password: String) -> Result<Vec<u8>> {
-        let state = self.lock();
-        Ok(backup::export(
-            &state.vault,
-            &password,
-            &KdfParams::default(),
-        )?)
+        let vault = self.lock().vault.clone();
+        Ok(backup::export(&vault, &password, &KdfParams::default())?)
     }
 
     /// Imports a backup, merging rather than replacing.
@@ -509,8 +505,8 @@ impl VaultHandle {
     /// The vault is untouched unless the whole file decrypted and parsed, so a
     /// wrong password cannot leave a half-restored vault.
     pub fn import_backup(&self, file: Vec<u8>, password: String) -> Result<MergeSummary> {
-        let mut state = self.lock();
-        Ok(backup::import_into(&mut state.vault, &file, &password)?.into())
+        let imported = backup::import(&file, &password)?;
+        Ok(self.lock().vault.merge(imported).into())
     }
 
     // --- settings --------------------------------------------------------

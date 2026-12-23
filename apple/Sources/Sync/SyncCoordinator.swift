@@ -121,7 +121,9 @@ struct SyncCoordinator {
     /// decided can sign with their passkeys.
     func publishKeyFile(credentialKey: Data, password: String) async throws {
         let keys = SyncSetKeys(sync: syncKey, credential: credentialKey)
-        let wrapped = try wrapSetKeys(keys: keys, password: password)
+        let wrapped = try await Task.detached {
+            try wrapSetKeys(keys: keys, password: password)
+        }.value
         for target in vault.syncTargets().filter(\.enabled) {
             let provider = try provider(for: target)
             let existing = try await provider.fetch(SyncFile.key)

@@ -97,7 +97,7 @@ struct ShowQRView: View {
         guard let output = filter.outputImage else { return }
         // Nearest-neighbour scale: a blurred QR code is an unreadable one.
         let scaled = output.transformed(by: CGAffineTransform(scaleX: 10, y: 10))
-        image = CIContext().createCGImage(scaled, from: scaled.extent)
+        image = CIContext(options: [.useSoftwareRenderer: true]).createCGImage(scaled, from: scaled.extent)
         isRevealed = image != nil
     }
 }
