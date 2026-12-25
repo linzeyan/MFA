@@ -64,8 +64,14 @@ fun MfaApp(
     var addGroupId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) { model.start() }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.pauseTicking() }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.resumeTicking() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        model.pauseTicking()
+        if (!activity.isChangingConfigurations) model.enteredBackground()
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        model.enteredForeground()
+        model.resumeTicking()
+    }
 
     // An otpauth:// link that arrived while locked waits until the vault is
     // open, rather than being dropped.
@@ -216,7 +222,7 @@ fun LockScreen(model: AppViewModel, activity: FragmentActivity) {
     LaunchedEffect(attempt) {
         isWorking = true
         problem = null
-        val outcome = Biometrics.authenticate(
+        val outcome = Biometrics.authorize(
             activity,
             title = promptTitle,
             subtitle = promptSubtitle,

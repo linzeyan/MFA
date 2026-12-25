@@ -2,6 +2,7 @@ package com.zeyanlin.mfa.ui
 
 import android.app.Application
 import android.net.Uri
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.zeyanlin.mfa.R
@@ -88,6 +89,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var ticker: Job? = null
     private var statusReset: Job? = null
     private var leftForeground: Long? = null
+    private var isPickingFile = false
 
     val isLockEnabled: Boolean get() = lockPreferences.isLockEnabled
 
@@ -130,18 +132,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Call right before opening the system's file picker, which covers the app. */
+    fun openingFilePicker() {
+        isPickingFile = true
+    }
+
     fun enteredBackground() {
-        leftForeground = System.currentTimeMillis()
+        leftForeground = SystemClock.elapsedRealtime()
     }
 
     /** Re-locks if the app was away longer than the user asked for. */
     fun enteredForeground() {
         val left = leftForeground ?: return
+        val wasPickingFile = isPickingFile
         leftForeground = null
+        isPickingFile = false
         if (_state.value.phase != Phase.UNLOCKED || !lockPreferences.isLockEnabled) return
 
-        val away = (System.currentTimeMillis() - left) / 1_000
-        if (away >= lockPreferences.backgroundTimeoutSeconds) lock()
+        val away = (SystemClock.elapsedRealtime() - left) / 1_000
+        if (away >= lockAfterSeconds(lockPreferences.backgroundTimeoutSeconds, wasPickingFile)) lock()
     }
 
     private fun openVault() = report(uiText(R.string.vm_open_failed)) {
@@ -714,3 +723,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 }
+
+/** How long the app may be away; choosing a file gets at least five minutes. */
+internal fun lockAfterSeconds(timeoutSeconds: Int, wasPickingFile: Boolean): Int =
+    if (wasPickingFile) maxOf(timeoutSeconds, 300) else timeoutSeconds

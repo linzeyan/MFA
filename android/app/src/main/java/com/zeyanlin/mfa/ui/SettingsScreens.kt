@@ -372,7 +372,7 @@ private fun SyncTargetDialog(
                 OutlinedTextField(label, { label = it }, label = { Text(stringResource(R.string.sync_target_name)) })
 
                 when (kind) {
-                    SyncKind.FOLDER -> Button(onClick = { pickFolder.launch(null) }) {
+                    SyncKind.FOLDER -> Button(onClick = { model.openingFilePicker(); pickFolder.launch(null) }) {
                         Text(folderUri?.lastPathSegment ?: stringResource(R.string.sync_choose_folder))
                     }
                     SyncKind.GIT_HUB -> {
@@ -586,6 +586,7 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
                             Biometrics.Outcome.Succeeded ->
                                 model.exportBackup(exportPassword)?.let { bytes ->
                                     pending = bytes
+                                    model.openingFilePicker()
                                     save.launch("mfa-backup.mfabackup")
                                 }
                             Biometrics.Outcome.Cancelled -> Unit
@@ -599,7 +600,7 @@ fun BackupScreen(model: AppViewModel, activity: FragmentActivity, onBack: () -> 
             HorizontalDivider()
 
             Text(stringResource(R.string.backup_import), style = MaterialTheme.typography.titleMedium)
-            Button(onClick = { open.launch(arrayOf("*/*")) }) {
+            Button(onClick = { model.openingFilePicker(); open.launch(arrayOf("*/*")) }) {
                 Text(stringResource(if (picked == null) R.string.backup_choose_file else R.string.backup_choose_other))
             }
             if (picked != null) {

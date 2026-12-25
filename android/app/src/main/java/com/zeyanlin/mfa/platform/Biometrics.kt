@@ -1,5 +1,6 @@
 package com.zeyanlin.mfa.platform
 
+import android.app.KeyguardManager
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators
 import androidx.biometric.BiometricPrompt
@@ -38,33 +39,27 @@ object Biometrics {
         Authenticators.BIOMETRIC_STRONG or Authenticators.DEVICE_CREDENTIAL
 
     fun capability(activity: FragmentActivity): Capability {
-        val manager = BiometricManager.from(activity)
+        val keyguard = activity.getSystemService(KeyguardManager::class.java)
+        val strong = BiometricManager.from(activity).canAuthenticate(Authenticators.BIOMETRIC_STRONG)
         return when {
-            manager.canAuthenticate(Authenticators.BIOMETRIC_STRONG) ==
-                BiometricManager.BIOMETRIC_SUCCESS -> Capability.Biometric
-
-            manager.canAuthenticate(Authenticators.DEVICE_CREDENTIAL) ==
-                BiometricManager.BIOMETRIC_SUCCESS -> Capability.CredentialOnly
-
-            else -> Capability.None
+            !keyguard.isDeviceSecure -> Capability.None
+            strong == BiometricManager.BIOMETRIC_SUCCESS -> Capability.Biometric
+            else -> Capability.CredentialOnly
         }
     }
 
     /**
-     * Re-authenticates before an action that hands over secret material:
-     * putting a secret on screen, or writing a backup (spec §4, question 10).
+     * Opens the locked app, and re-authenticates before an action that hands
+     * over secret material: putting a secret on screen, or writing a backup
+     * (spec §4, question 10).
      *
      * Succeeds without prompting when the device has nothing enrolled — no
      * biometric, no PIN, no pattern — and that is deliberate rather than a
      * hole. There is nothing to prompt with, and refusing would leave the
      * user unable to export the backup file that is their only way of moving
      * accounts to a new device: locked out of their own data to protect it
-     * from them. The vault is no worse off either way, because the app lock
-     * cannot be enabled on that device for the same reason.
-     *
-     * Deliberately not the same call as [authenticate]: the app lock guards a
-     * whole session, this guards one action inside an unlocked one, and the
-     * two should be able to diverge.
+     * from them. The same goes for the app lock, which is on by default: on
+     * that device it could never be opened.
      */
     suspend fun authorize(
         activity: FragmentActivity,
