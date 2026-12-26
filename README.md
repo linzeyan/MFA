@@ -2,7 +2,7 @@
 
 跨平台的兩步驟驗證（2FA）驗證碼 app，用法類似 Authy／Google Authenticator。支援 Android、iOS、macOS、Windows。
 
-> 開發中，尚未發佈。
+> iPhone、iPad 版已上架，其他平台還在測試。
 
 ## 功能
 
@@ -16,9 +16,9 @@
 
 ## 安裝
 
-尚未發佈。發佈後會提供：
+iPhone、iPad 在 [App Store](https://apps.apple.com/app/%EF%BD%8Dfa/id6846413478) 下載。其他平台發佈後會放在：
 
-- iOS／macOS：App Store
+- macOS：App Store
 - Android：Google Play 或 GitHub Releases 的 APK
 - Windows：GitHub Releases 的安裝檔
 
