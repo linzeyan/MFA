@@ -29,6 +29,7 @@
 #
 # Android: Gradle's caches and the SDK path, which is per machine.
 /android/.gradle/
+/android/.kotlin/
 /android/build/
 /android/app/build/
 /android/local.properties
