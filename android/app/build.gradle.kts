@@ -1,12 +1,13 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
 
 android {
     namespace = "com.zeyanlin.mfa"
-    compileSdk = 35
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.zeyanlin.mfa"
@@ -37,9 +38,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
     }
@@ -47,9 +45,9 @@ android {
     sourceSets {
         getByName("main") {
             // Where ./scripts/build-android.sh puts the core.
-            jniLibs.srcDirs("src/main/jniLibs", "../../build/android/jniLibs")
+            jniLibs.directories += setOf("src/main/jniLibs", "../../build/android/jniLibs")
             // And the generated Kotlin bindings.
-            java.srcDirs("../../build/android/kotlin")
+            kotlin.directories += "../../build/android/kotlin"
         }
     }
 

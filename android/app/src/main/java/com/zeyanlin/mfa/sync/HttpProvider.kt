@@ -69,11 +69,11 @@ class HttpProvider(
 
         client.newCall(request).execute().use { response ->
             if (response.code == 404) return null
-            if (!response.isSuccessful) throw problem(response.code, response.body?.string())
+            if (!response.isSuccessful) throw problem(response.code, response.body.string())
 
             val etag = response.header("ETag")?.trim('"')
                 ?: throw SyncProblem("the server's response had no ETag")
-            val bytes = response.body?.bytes() ?: ByteArray(0)
+            val bytes = response.body.bytes()
             return SyncProvider.Fetched(bytes, etag)
         }
     }
@@ -91,7 +91,7 @@ class HttpProvider(
             // 412 is the server saying somebody wrote first: a retry, not an
             // error to show the user.
             if (response.code == 412) return null
-            if (!response.isSuccessful) throw problem(response.code, response.body?.string())
+            if (!response.isSuccessful) throw problem(response.code, response.body.string())
             return response.header("ETag")?.trim('"') ?: sha256(bytes)
         }
     }
@@ -109,9 +109,9 @@ class HttpProvider(
 
         client.newCall(request).execute().use { response ->
             if (response.code == 404) return null
-            if (!response.isSuccessful) throw problem(response.code, response.body?.string())
+            if (!response.isSuccessful) throw problem(response.code, response.body.string())
 
-            val json = JSONObject(response.body?.string().orEmpty())
+            val json = JSONObject(response.body.string())
             if (json.optString("encoding") != "base64") {
                 throw SyncProblem("the file came back in an unexpected encoding")
             }
@@ -142,9 +142,9 @@ class HttpProvider(
         client.newCall(request).execute().use { response ->
             // 409 is a stale sha; 422 is "already exists" on a create.
             if (response.code == 409 || response.code == 422) return null
-            if (!response.isSuccessful) throw problem(response.code, response.body?.string())
+            if (!response.isSuccessful) throw problem(response.code, response.body.string())
 
-            return JSONObject(response.body?.string().orEmpty())
+            return JSONObject(response.body.string())
                 .getJSONObject("content").getString("sha")
         }
     }
@@ -166,9 +166,9 @@ class HttpProvider(
 
         client.newCall(request).execute().use { response ->
             if (response.code == 404) return null
-            if (!response.isSuccessful) throw problem(response.code, response.body?.string())
+            if (!response.isSuccessful) throw problem(response.code, response.body.string())
 
-            val json = JSONObject(response.body?.string().orEmpty())
+            val json = JSONObject(response.body.string())
             if (json.optString("encoding") != "base64") {
                 throw SyncProblem("the file came back in an unexpected encoding")
             }
@@ -197,7 +197,7 @@ class HttpProvider(
         client.newCall(request).execute().use { response ->
             // 400 covers a stale last_commit_id and "already exists".
             if (response.code == 400 || response.code == 409) return null
-            if (!response.isSuccessful) throw problem(response.code, response.body?.string())
+            if (!response.isSuccessful) throw problem(response.code, response.body.string())
         }
         // The write response has no commit id, so read it back.
         return fetchGitLab(name)?.revision

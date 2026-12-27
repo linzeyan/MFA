@@ -56,4 +56,4 @@ echo "  $OUT/jniLibs/   copy to app/src/main/jniLibs/"
 echo "  $OUT/kotlin/    add to the module's source set"
 echo
 echo "The Kotlin bindings need net.java.dev.jna:jna with the 'aar' artifact:"
-echo "  implementation(\"net.java.dev.jna:jna:5.14.0@aar\")"
+echo "  implementation(\"net.java.dev.jna:jna:5.19.1@aar\")"

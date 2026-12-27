@@ -146,7 +146,7 @@ vault.accounts(System.currentTimeMillis() / 1000).forEach { account ->
 Add JNA with the `aar` artifact, or the bindings will not find the library:
 
 ```kotlin
-implementation("net.java.dev.jna:jna:5.14.0@aar")
+implementation("net.java.dev.jna:jna:5.19.1@aar")
 ```
 
 ## Windows / C#
