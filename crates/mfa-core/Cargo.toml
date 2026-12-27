@@ -8,20 +8,20 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-argon2 = "0.5.3"
+argon2 = "0.6.0"
 base64 = "0.23.1"
-chacha20poly1305 = "0.10.1"
+chacha20poly1305 = { version = "0.11.0", features = ["zeroize"] }
 data-encoding = "2.11.1"
-hmac = "0.12.1"
+hmac = "0.13.0"
 image = { version = "0.25.6", default-features = false, features = ["png", "jpeg"], optional = true }
 p256 = "0.13"
 percent-encoding = "2.3.2"
 rand_core = { version = "0.6", features = ["getrandom"] }
-rqrr = { version = "0.10.1", optional = true }
+rqrr = { version = "0.11.0", optional = true }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-sha1 = "0.10.7"
-sha2 = "0.10.9"
+sha1 = "0.11.0"
+sha2 = "0.11.0"
 subtle = "2.6.1"
 thiserror = "2.0.21"
 uuid = { version = "1.20.0", features = ["v4", "serde"] }
@@ -35,4 +35,4 @@ qr-image = ["dep:rqrr", "dep:image"]
 [dev-dependencies]
 image = { version = "0.25.6", default-features = false, features = ["png"] }
 proptest = "1.12.0"
-qrcode = { version = "0.14.1", features = ["image"] }
+qrcode = { version = "0.15.0", features = ["image"] }

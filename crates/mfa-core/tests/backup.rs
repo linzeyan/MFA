@@ -2,13 +2,25 @@
 
 mod common;
 
+use base64::engine::general_purpose::STANDARD as BASE64;
+use base64::Engine as _;
 use common::{account, replace_bytes, test_kdf};
+use mfa_core::container::{self, Kind};
 use mfa_core::crypto::KdfParams;
 use mfa_core::vault::Vault;
 use mfa_core::{backup, Error};
 
 const T0: i64 = 1_700_000_000_000;
 const PASSWORD: &str = "correct horse battery staple";
+
+/// Sealed with `PASSWORD` by tools/container_ref.py, not by this crate.
+const REFERENCE_FILE: &str = concat!(
+    "TUZBQkFDS1ABpwB7ImNpcGhlciI6InhjaGFjaGEyMHBvbHkxMzA1Iiwibm9uY2UiOiJBQUVD",
+    "QXdRRkJnY0lDUW9MREEwT0R4QVJFaE1VRlJZWCIsImtkZiI6eyJpZCI6ImFyZ29uMmlkIiwi",
+    "bV9jb3N0Ijo4MTkyLCJ0X2Nvc3QiOjIsInBfY29zdCI6Miwic2FsdCI6IkFBRUNBd1FGQmdj",
+    "SUNRb0xEQTBPRHc9PSJ9fef4hyt3zk/XnyEztXTfNbBG2QQOwC0EPJZO8mdV7uen1vDRm/iN",
+    "8Shk0fG8XqjMAZo=",
+);
 
 fn populated() -> Vault {
     let mut vault = Vault::new();
@@ -35,6 +47,18 @@ fn a_backup_round_trips_with_the_right_password() {
     // user deleted.
     assert_eq!(restored.entries.len(), 3);
     assert_eq!(restored.len(), 2);
+}
+
+#[test]
+fn a_file_sealed_by_another_implementation_opens() {
+    // Round trips cannot notice an argon2 or chacha20poly1305 release that
+    // changes its output: both halves would change together, and every file
+    // already on a user's disk would stop opening.
+    let file = BASE64.decode(REFERENCE_FILE).unwrap();
+    assert_eq!(
+        container::open_with_password(Kind::Backup, PASSWORD, &file).unwrap(),
+        b"written by tools/container_ref.py"
+    );
 }
 
 #[test]

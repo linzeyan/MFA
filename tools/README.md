@@ -9,6 +9,7 @@ nothing.
 |---|---|
 | `ga_encode.py` | Encodes Google Authenticator `MigrationPayload` protobuf messages and prints `otpauth-migration://` URIs. Source of the fixtures in `crates/mfa-core/tests/migration.rs`. |
 | `totp_ref.py` | TOTP via Python's `hmac`/`hashlib`. Used to cross-check expected codes. |
+| `container_ref.py` | Argon2id, XChaCha20-Poly1305 and the `MFABACKP` envelope, all hand-written. Source of `REFERENCE_FILE` in `crates/mfa-core/tests/backup.rs`. |
 | `passkey_ref.py` | P-256, RFC 6979 deterministic ECDSA, CBOR and WebAuthn's §6 structures, all hand-written. Source of the fixtures in `crates/mfa-core/tests/passkey.rs`. |
 
 They need nothing but a Python 3 standard library:
@@ -16,6 +17,8 @@ They need nothing but a Python 3 standard library:
 ```sh
 python3 -I tools/ga_encode.py
 python3 -I tools/totp_ref.py
+python3 -I tools/container_ref.py         # prints the Rust const (~10 s)
+python3 -I tools/container_ref.py --check # self-test only
 python3 -I tools/passkey_ref.py          # prints the Rust consts
 python3 -I tools/passkey_ref.py --check  # self-test only
 ```

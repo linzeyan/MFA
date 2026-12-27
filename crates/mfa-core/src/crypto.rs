@@ -7,7 +7,7 @@ use core::fmt;
 
 use argon2::{Algorithm as Argon2Algorithm, Argon2, Params, Version};
 use chacha20poly1305::aead::{Aead, Payload};
-use chacha20poly1305::{KeyInit, XChaCha20Poly1305, XNonce};
+use chacha20poly1305::{KeyInit, XChaCha20Poly1305};
 use rand_core::{OsRng, RngCore};
 use serde::{Deserialize, Serialize};
 use zeroize::{Zeroize, ZeroizeOnDrop};
@@ -177,6 +177,13 @@ pub fn derive_key(password: &[u8], salt: &[u8], params: &KdfParams) -> Result<Da
     Ok(derived)
 }
 
+// Since chacha20poly1305 0.11 the cipher wipes its copy of the key only with the
+// crate's `zeroize` feature on. Losing that feature stops the build here.
+const _: fn() = || {
+    fn wiped_on_drop<T: ZeroizeOnDrop>() {}
+    wiped_on_drop::<XChaCha20Poly1305>();
+};
+
 /// Encrypts `plaintext`, authenticating `aad` along with it.
 pub fn encrypt(
     key: &DataKey,
@@ -186,7 +193,7 @@ pub fn encrypt(
 ) -> Result<Vec<u8>> {
     XChaCha20Poly1305::new(key.expose().into())
         .encrypt(
-            XNonce::from_slice(nonce),
+            nonce.into(),
             Payload {
                 msg: plaintext,
                 aad,
@@ -208,7 +215,7 @@ pub fn decrypt(
 ) -> Option<Vec<u8>> {
     XChaCha20Poly1305::new(key.expose().into())
         .decrypt(
-            XNonce::from_slice(nonce),
+            nonce.into(),
             Payload {
                 msg: ciphertext,
                 aad,
