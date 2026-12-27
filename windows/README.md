@@ -9,6 +9,8 @@ WinUI 3 over the Rust core, reached through the JSON command bus on the C ABI.
 
 ## Building
 
+Needs the .NET 10 SDK.
+
 ```powershell
 # 1. The core, as a DLL next to the executable.
 rustup target add x86_64-pc-windows-msvc
