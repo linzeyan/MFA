@@ -3,12 +3,10 @@
 Jetpack Compose over the Rust core, reached through the generated Kotlin
 bindings.
 
-> **This compiles, and has never run.** As of 2026-11-03 the owner's Mac
-> builds the JNI libraries for all three ABIs, compiles the Kotlin, assembles
-> a debug APK and passes the sync-provider conformance suite. No APK has been
-> installed on anything; nothing below the UI — the Keystore, the biometric
-> prompt, the camera, the Credential Manager — has been seen working. Those
-> are two different claims and this file keeps them apart.
+> **This has run on an emulator, never on a phone.** The lists, groups, the app
+> lock with a device PIN and a release build have been seen working on API 37
+> (December 2026). A fingerprint or face, the camera and the Credential Manager
+> have not. Those are two different claims and this file keeps them apart.
 >
 > The first compile found two real things, neither of which a careful reading
 > would have caught: the core's error type carried a field named `message`,
@@ -35,6 +33,13 @@ is unresolved and the hundred errors that follow all say "Unresolved reference
 
 The Gradle wrapper is checked in, so `./gradlew` needs no Gradle installed —
 only a JDK (17 or newer; the owner's Mac uses Temurin 21 through mise).
+
+`make test-android` runs the unit tests, after step 1. They open real vaults
+with the real core, so it builds that core for this machine first.
+
+**Before each release, run `make browsers`** and read the diff: it fetches the
+list of browsers that may ask for a passkey (see below). A browser that is
+missing from it, or signed with a new key, is refused.
 
 JNA has to be the `@aar` artifact. The plain jar carries no Android native
 libraries and the bindings then fail to load on first call, with an error that
@@ -80,9 +85,10 @@ transferred vault file would be unreadable anyway; excluding it keeps the
 ciphertext from travelling for no benefit. Moving device goes through the
 encrypted backup file or a sync target.
 
-**`otpauth://` links open the app.** A browser or a password manager can hand an
-account straight over, and one that arrives while the app is locked waits until
-the vault is open rather than being dropped.
+**`otpauth://` links open the app, and add nothing by themselves.** Any web page
+or app can open one, with a service name the user already trusts, so the app
+shows the service and the account name and waits for "Add". A link that arrives
+while the app is locked waits until the vault is open rather than being dropped.
 
 **One ticker, not one per row.** The list is recomputed once a second from the
 core with the time passed in, so the countdown ring cannot drift away from the
@@ -138,6 +144,16 @@ Three details that fail quietly if wrong:
 system holds `BIND_CREDENTIAL_PROVIDER_SERVICE`. Exported without it, any app
 on the device could bind it and ask us to sign.
 
+**Nobody but us checks who is asking.** Any app can name any site and hand over
+a hash of its own; on Apple platforms the OS refuses such a caller, on Android it
+does not. So before the prompt `PasskeyActivity` calls
+`CallingAppInfo.getOrigin` with `assets/privileged-apps.json`, Google's list of
+browsers and their certificates, and answers nobody else. `isOriginPopulated()`
+is no substitute: any app can hold the permission to set an origin. The origin
+is not compared with the site, because a browser may allow a related one
+(Related Origin Requests). The prompt names the site stored with the passkey,
+and a request for another site is refused. Native apps are not answered at all.
+
 **Signing never writes**; registration writes before answering. Same reasoning
 as on Apple: the counter is always zero so an assertion changes nothing, and
 the relying party has the public key the instant it sees a registration
@@ -149,13 +165,12 @@ response.
   enabled in Settings, never bound by the system, no site has seen a signature
   from it. The only phone here is API 31, which cannot bind the service at all
   — exercising this needs an Android 14 device or emulator.
-- **No instrumentation tests.** The sync-provider conformance suite runs under
-  Robolectric on the JVM, which is why it can run on a Mac at all. The parts
-  that cannot be tested that way are the Keystore wrapping and the biometric
-  prompt, and they are exactly the parts the security model rests on.
+- **No instrumentation tests.** The unit tests run under Robolectric on the
+  JVM, with a Keystore in memory and a prompt that always succeeds. The real
+  Keystore and the real biometric prompt cannot be tested that way, and they are
+  exactly the parts the security model rests on.
 - No signing config, no release keystore.
 - The launcher icon is a placeholder vector.
-- No localisation: strings are inline English, written to be extracted.
 - No Wear OS, no widget, no quick-settings tile — out of scope for v1 (spec §1).
 - Drag-to-reorder is not wired up on Android: `reorder` is there on the view
   model, but the list does not have a drag handle yet.

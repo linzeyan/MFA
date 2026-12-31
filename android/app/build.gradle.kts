@@ -58,6 +58,8 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            // The core for this machine: cargo build -p mfa-ffi --lib
+            all { it.systemProperty("jna.library.path", rootDir.resolve("../target/debug").path) }
         }
     }
 }
@@ -66,7 +68,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.biometric)
@@ -95,4 +96,10 @@ dependencies {
     // conformance/vectors/sync-provider.json.
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+
+    // The tests that open a real vault or tap a real dialog. JNA again, as the
+    // plain jar this time: that one has the natives for a desktop JVM.
+    testImplementation(libs.jna)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
 }

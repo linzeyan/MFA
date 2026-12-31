@@ -27,7 +27,7 @@ iPhone、iPad 在 [App Store](https://apps.apple.com/app/%EF%BD%8Dfa/id684641347
 ```sh
 make help      # 列出所有 target
 make setup     # 安裝 toolchain 元件並抓相依套件
-make test      # 跑測試（目前 174 個，含 property test）
+make test      # 跑測試（含 property test）
 make check     # 格式、clippy、測試，等同 CI 會跑的
 ```
 

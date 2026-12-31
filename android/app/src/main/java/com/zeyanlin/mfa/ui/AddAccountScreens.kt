@@ -48,6 +48,7 @@ import com.zeyanlin.mfa.core.AccountDraft
 import com.zeyanlin.mfa.core.AccountView
 import com.zeyanlin.mfa.core.GroupView
 import com.zeyanlin.mfa.core.MigrationProgress
+import com.zeyanlin.mfa.core.UriPreview
 import com.zeyanlin.mfa.platform.QrAnalyzer
 import java.util.concurrent.Executors
 import androidx.compose.ui.text.font.FontWeight
@@ -396,6 +397,40 @@ fun MigrationImportScreen(model: AppViewModel, onFinished: () -> Unit) {
                 ) { Text(stringResource(R.string.common_import)) }
             }
         }
+    }
+}
+
+/** Asks before a link from another app adds an account. */
+@Composable
+fun AddLinkDialog(preview: UriPreview, onDismiss: () -> Unit, onAdd: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.link_title)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(stringResource(R.string.link_body))
+                LinkField(stringResource(R.string.field_service), preview.issuer.orEmpty())
+                LinkField(stringResource(R.string.field_account), preview.account)
+            }
+        },
+        confirmButton = { TextButton(onClick = onAdd) { Text(stringResource(R.string.common_add)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
+    )
+}
+
+@Composable
+private fun LinkField(label: String, value: String) {
+    if (value.isBlank()) return
+    Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
+        Text(label, style = MaterialTheme.typography.bodySmall)
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 

@@ -22,7 +22,7 @@ LIB_EXT  := $(shell [ "$$(uname)" = "Darwin" ] && echo dylib || echo so)
 FFI_LIB  := target/debug/libmfa_ffi.$(LIB_EXT)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup build run server bindings test lint fmt check fuzz fixtures archive ipa clean
+.PHONY: help setup build run server bindings test test-android lint fmt check fuzz fixtures browsers archive ipa clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -70,6 +70,10 @@ bindings: ## Generate the Swift and Kotlin bindings for the core
 test: ## Run the test suite
 	$(CARGO) test --workspace $(FEATURES)
 
+test-android: ## Run the Android unit tests (after scripts/build-android.sh)
+	$(CARGO) build -p mfa-ffi --lib $(FEATURES)
+	cd android && ./gradlew --no-daemon testDebugUnitTest
+
 lint: ## Format check and clippy, warnings as errors (here and in pre-push, not in CI)
 	$(CARGO) +$(LINT_RUST) fmt --all --check
 	$(CARGO) +$(LINT_RUST) clippy --workspace --all-targets $(FEATURES) -- -D warnings
@@ -96,6 +100,13 @@ fuzz: ## Fuzz one parser, e.g. make fuzz TARGET=otpauth_uri SECONDS=300
 fixtures: ## Regenerate test fixtures from the reference scripts
 	python3 -I tools/ga_encode.py
 	python3 -I tools/totp_ref.py
+
+browsers: ## Refresh the browsers Android passkeys answer (before each release, read the diff)
+	mkdir -p $(OUT)
+	curl -fsS --proto '=https' -o $(OUT)/privileged-apps.json \
+		https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json
+	python3 -I -m json.tool $(OUT)/privileged-apps.json >/dev/null
+	mv $(OUT)/privileged-apps.json android/app/src/main/assets/privileged-apps.json
 
 ARCHIVE := $(OUT)/apple/MFA-iOS.xcarchive
 

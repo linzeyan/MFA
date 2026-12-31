@@ -5,8 +5,8 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zeyanlin.mfa.ui.AppViewModel
 import com.zeyanlin.mfa.ui.MfaApp
 import com.zeyanlin.mfa.ui.theme.MfaTheme
@@ -22,12 +22,12 @@ import androidx.appcompat.app.AppCompatActivity
  *   activity rather than toggled, because toggling it races the system's own
  *   snapshot.
  * - `singleTask` plus [onNewIntent]: an `otpauth://` link from a browser or a
- *   password manager should add an account to the running app, not start a
- *   second copy of it.
+ *   password manager should reach the running app, not start a second copy of
+ *   it.
  */
 class MainActivity : AppCompatActivity() {
 
-    private var pendingUri: String? = null
+    private val model: AppViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,25 +35,23 @@ class MainActivity : AppCompatActivity() {
                         WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
 
-        pendingUri = otpauthUri(intent)
+        val isFromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !isFromRecents) openLink(intent)
 
         setContent {
             MfaTheme {
-                val model: AppViewModel = viewModel()
-                MfaApp(
-                    model = model,
-                    activity = this,
-                    takePendingUri = { pendingUri.also { pendingUri = null } },
-                )
+                MfaApp(model = model, activity = this)
             }
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        otpauthUri(intent)?.let { pendingUri = it }
+        openLink(intent)
     }
 
-    private fun otpauthUri(intent: Intent?): String? =
-        intent?.data?.takeIf { it.scheme.equals("otpauth", ignoreCase = true) }?.toString()
+    private fun openLink(intent: Intent) {
+        intent.data?.takeIf { it.scheme.equals("otpauth", ignoreCase = true) }
+            ?.let { model.openLink(it.toString()) }
+    }
 }

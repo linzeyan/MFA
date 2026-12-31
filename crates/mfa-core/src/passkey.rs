@@ -9,11 +9,12 @@
 //!
 //! What the core does: hold the key, build the authenticator data, and sign.
 //! What the platform does: everything about *who is asking* — the origin
-//! check, the client data, the user's consent. The platform hands us a
-//! `clientDataHash` it has already computed and we sign over it. We never see
-//! the client data itself, never parse anything a relying party sent, and
-//! never decide whether a request is legitimate; that is the OS's job and it
-//! has information we do not.
+//! check, the client data, the user's consent. The shell hands us a
+//! `clientDataHash` and we sign over it. We never see the client data itself,
+//! never parse anything a relying party sent, and never decide whether a
+//! request is legitimate. On Apple platforms the OS has decided that before it
+//! asks; on Android it has not, and the shell must refuse a caller that is not
+//! a browser it knows.
 //!
 //! Two decisions worth knowing before changing anything here:
 //!
@@ -314,8 +315,8 @@ impl<'de> Deserialize<'de> for PasskeyKey {
 /// One passkey, as it sits in the vault.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Passkey {
-    /// The relying party id: `github.com`. The platform has already checked
-    /// that the caller is allowed to ask for this.
+    /// The relying party id: `github.com`. Whether a caller may ask for it is
+    /// for the shell to know (see the module documentation).
     pub rp_id: String,
     /// What the site calls itself, for the list. Sites do not always send one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -518,8 +519,8 @@ impl Passkey {
 
     /// Signs in.
     ///
-    /// `client_data_hash` comes from the platform, which built the client data
-    /// and checked the origin. The signature covers the authenticator data
+    /// `client_data_hash` comes from whoever built the client data; the shell
+    /// has made sure who that is. The signature covers the authenticator data
     /// followed by that hash, in that order — getting the order wrong produces
     /// a signature that verifies against nothing and is the classic way to
     /// fail this silently.

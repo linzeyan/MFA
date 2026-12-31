@@ -250,9 +250,9 @@ pub struct PasskeyView {
 
 /// A site asking for a new credential, as the platform parsed it.
 ///
-/// Everything here comes from the request the OS handed the provider. We do
-/// not check any of it: the origin check is the platform's, and it has
-/// information we do not.
+/// Everything here comes from the request the OS handed the provider, and we
+/// check none of it. On Android the OS has not either: the shell has to know
+/// the caller before it passes this on.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, uniffi::Record)]
 pub struct PasskeyRequest {
     pub rp_id: String,

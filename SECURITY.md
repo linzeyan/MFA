@@ -4,8 +4,8 @@ MFA holds the secrets that get people into their accounts. A bug here is worth
 more to an attacker than a bug in most software this size, so please report
 one rather than demonstrating it.
 
-Nothing has been released yet, so there are no supported versions: the only
-version is the tip of `main`.
+Only the iPhone and iPad app has been released, on the App Store. Fixes go into
+the next version; there are no older versions kept up to date.
 
 ## Reporting
 
@@ -65,19 +65,19 @@ vulnerability report.
 - **The vault now holds complete login credentials, not only second factors.**
   Passkeys change what an unlocked vault is worth. A stolen TOTP seed still
   leaves an attacker needing the password; a stolen passkey does not — it *is*
-  the login. Two consequences are open questions rather than settled
-  trade-offs, and are tracked in the spec:
-  - Whether the data key should be bound to user authentication
-    (`SecAccessControl`, `setUserAuthenticationRequired`). It is not, and the
-    reasons are real — binding it means a user who adds a fingerprint loses the
-    vault, and every save would prompt — but that calculation was made when the
-    vault held second factors only.
-  - Whether revealing a secret key or exporting a backup should re-authenticate.
-    They currently do not; being unlocked is enough.
+  the login. One consequence is an open question rather than a settled
+  trade-off, and is tracked in the spec: whether the data key should be bound
+  to user authentication everywhere. On iOS it is while the app lock is on; on
+  macOS, Android and Windows it is not.
 
-  Signing with a passkey *does* prompt every time, on both platforms that
-  implement it, so that path is covered. These are about the unlocked app
-  itself.
+  Signing with a passkey prompts every time, on both platforms that implement
+  it. Revealing a secret key and exporting a backup ask again too, on a device
+  that has any way to ask.
+- **On Android, only browsers on Google's list can use a passkey.** The system
+  does not check that the app asking may name the site, so MFA answers only the
+  apps in `android/app/src/main/assets/privileged-apps.json` and believes them
+  about the origin, as it believes the OS on Apple platforms. A way past that
+  list is a finding.
 - **The signature counter is always zero, deliberately.** A relying party
   cannot use it to detect a cloned authenticator, because a credential that
   syncs to three devices cannot have a counter that both increases on every use

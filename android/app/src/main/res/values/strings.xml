@@ -50,6 +50,8 @@
     <string name="add_authy_note">Authy cannot be imported: it has no export.</string>
     <string name="add_paste_link">Or paste a setup link</string>
     <string name="add_from_link">Add from link</string>
+    <string name="link_title">Add this account?</string>
+    <string name="link_body">A link asked MFA to add this. Cancel if you are not setting up sign-in codes for it right now.</string>
 
     <string name="scan_title">Scan</string>
     <string name="scan_camera_needed">MFA needs the camera to read a QR code. Allow it, or paste the setup link instead.</string>
@@ -171,7 +173,6 @@
 
     <string name="passkey_create_title">Create a passkey</string>
     <string name="passkey_sign_in_title">Sign in</string>
-    <string name="passkey_sign_in_site_fallback">A site is asking MFA to sign in</string>
 
     <string name="clipboard_label">Verification code</string>
 

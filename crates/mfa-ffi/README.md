@@ -42,7 +42,7 @@ Everything the core deliberately does not do:
 | The clock | Every call takes `now_ms` or `now_secs`, so behaviour is reproducible and testable |
 | Network calls for sync | You fetch the bytes, call `sync`, write back what it returns |
 | Biometrics, camera, clipboard | Platform APIs; `mfa_core::platform` says what each has to guarantee |
-| Everything about *who is asking* for a passkey | The origin check, the client data, the user's consent. The OS has information we do not |
+| Everything about *who is asking* for a passkey | The origin check, the client data, the user's consent. Apple's OS checks the caller; Android's does not, so there the shell answers only the browsers on a list |
 
 A session is the same shape everywhere:
 

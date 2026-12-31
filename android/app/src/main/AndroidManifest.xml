@@ -47,7 +47,7 @@
             </intent-filter>
 
             <!-- Opening an otpauth:// link from a browser or a password
-                 manager adds the account. -->
+                 manager asks whether to add the account. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

@@ -19,11 +19,13 @@ import com.zeyanlin.mfa.core.Preferences
 import com.zeyanlin.mfa.core.SortMode
 import com.zeyanlin.mfa.core.SyncSetKeys
 import com.zeyanlin.mfa.core.SyncTargetView
+import com.zeyanlin.mfa.core.UriPreview
 import com.zeyanlin.mfa.core.VaultHandle
 import com.zeyanlin.mfa.core.generateCredentialKey
 import com.zeyanlin.mfa.core.generateDataKey
 import com.zeyanlin.mfa.core.migrationProgress
 import com.zeyanlin.mfa.core.newSetKeys
+import com.zeyanlin.mfa.core.previewUri
 import com.zeyanlin.mfa.core.unwrapSetKeys
 import com.zeyanlin.mfa.core.wrapSetKeys
 import com.zeyanlin.mfa.platform.ClipboardCopier
@@ -57,6 +59,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     data class Message(val title: UiText, val body: UiText)
 
+    /** An `otpauth://` link another app opened, until the user answers. */
+    data class Link(val uri: String, val preview: UriPreview)
+
     /** What happened to a group name, for a dialog that has to answer inline. */
     enum class NameResult { SAVED, TAKEN, FAILED }
 
@@ -71,6 +76,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val query: String = "",
         val status: UiText? = null,
         val message: Message? = null,
+        val link: Link? = null,
         val isSyncing: Boolean = false,
         val hasSyncKey: Boolean = false,
     )
@@ -260,7 +266,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun nowMs() = System.currentTimeMillis()
 
-    /** Adds a scanned or pasted URI. Returns whether it was new. */
+    fun openLink(uri: String) = report(uiText(R.string.vm_add_failed)) {
+        val link = Link(uri, previewUri(uri))
+        _state.update { it.copy(link = link) }
+    }
+
+    fun dismissLink() = _state.update { it.copy(link = null) }
+
+    /** Adds a scanned, pasted or confirmed URI. Returns whether it was new. */
     fun add(uri: String, groupId: String? = null): Boolean {
         val vault = vault ?: return false
         val existing = runCatching { vault.duplicateOfUri(uri) }.getOrNull()

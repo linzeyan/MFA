@@ -37,6 +37,8 @@
     <string name="add_authy_note">Authy 無法匯入，因為它不提供匯出。</string>
     <string name="add_paste_link">或貼上設定連結</string>
     <string name="add_from_link">從連結新增</string>
+    <string name="link_title">要新增這個帳號嗎？</string>
+    <string name="link_body">這是連結要求新增的。如果你現在沒有要為它設定驗證碼，請取消。</string>
 
     <string name="scan_title">掃描</string>
     <string name="scan_camera_needed">MFA 需要使用相機來讀取 QR 碼。請允許相機權限，或改為貼上設定連結。</string>
@@ -158,7 +160,6 @@
 
     <string name="passkey_create_title">建立通行密鑰</string>
     <string name="passkey_sign_in_title">登入</string>
-    <string name="passkey_sign_in_site_fallback">有網站要求 MFA 登入</string>
 
     <string name="clipboard_label">驗證碼</string>
 

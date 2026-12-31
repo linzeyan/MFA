@@ -53,11 +53,7 @@ sealed interface Route {
 }
 
 @Composable
-fun MfaApp(
-    model: AppViewModel,
-    activity: FragmentActivity,
-    takePendingUri: () -> String?,
-) {
+fun MfaApp(model: AppViewModel, activity: FragmentActivity) {
     val state by model.state.collectAsStateWithLifecycle()
     var route by remember { mutableStateOf<Route>(Route.List) }
     // Chosen once at the top of the add flow and used by every way in.
@@ -75,10 +71,16 @@ fun MfaApp(
 
     // An otpauth:// link that arrived while locked waits until the vault is
     // open, rather than being dropped.
-    LaunchedEffect(state.phase) {
-        if (state.phase == AppViewModel.Phase.UNLOCKED) {
-            takePendingUri()?.let { model.add(it) }
-        }
+    state.link?.takeIf { state.phase == AppViewModel.Phase.UNLOCKED }?.let { link ->
+        AddLinkDialog(
+            preview = link.preview,
+            onDismiss = model::dismissLink,
+            onAdd = {
+                model.dismissLink()
+                model.add(link.uri)
+                route = Route.List
+            },
+        )
     }
 
     state.message?.let { message ->

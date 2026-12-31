@@ -11,6 +11,10 @@ import androidx.credentials.CreatePublicKeyCredentialResponse
 import androidx.credentials.PublicKeyCredential
 import androidx.credentials.exceptions.CreateCredentialUnknownException
 import androidx.credentials.exceptions.GetCredentialUnknownException
+import androidx.credentials.exceptions.domerrors.SecurityError
+import androidx.credentials.exceptions.publickeycredential.CreatePublicKeyCredentialDomException
+import androidx.credentials.exceptions.publickeycredential.GetPublicKeyCredentialDomException
+import androidx.credentials.provider.CallingAppInfo
 import androidx.credentials.provider.PendingIntentHandler
 import androidx.credentials.provider.ProviderCreateCredentialRequest
 import androidx.lifecycle.lifecycleScope
@@ -63,6 +67,7 @@ class PasskeyActivity : AppCompatActivity() {
             fail("the registration request was missing")
             return
         }
+        if (!isBrowser(request.callingAppInfo)) return
 
         val requestJson = publicKeyRequestJson(request)
         if (requestJson == null) {
@@ -153,6 +158,7 @@ class PasskeyActivity : AppCompatActivity() {
             fail("the sign-in request was missing")
             return
         }
+        if (!isBrowser(request.callingAppInfo)) return
 
         val option = request.credentialOptions
             .filterIsInstance<androidx.credentials.GetPublicKeyCredentialOption>()
@@ -162,20 +168,45 @@ class PasskeyActivity : AppCompatActivity() {
             return
         }
 
-        // The client data is the system's: it built it and checked the origin
-        // against the relying party. We hash it and sign, and never interpret
-        // what is in it.
+        // The browser built the client data and checked its origin against the
+        // relying party. We sign the hash, and never see what is in it.
         val clientDataHash = option.clientDataHash ?: run {
             fail("the request carried no client data hash")
             return
         }
 
+        val key: ByteArray
+        val file: ByteArray
+        val site: String?
+        try {
+            file = VaultStore(this).read() ?: run {
+                fail("there is no vault on this device")
+                return
+            }
+            key = KeystoreSecrets(this).dataKey() ?: run {
+                fail("the vault key is not available")
+                return
+            }
+            // The passkey was picked for the site in an earlier request, and
+            // this one can name another. The prompt shows what will sign.
+            site = VaultHandle.open(key, file)
+                .use { it.passkeysFor(relyingPartyOf(option.requestJson).orEmpty()) }
+                .firstOrNull { it.credentialId.contentEquals(credentialId) }
+                ?.rpId
+        } catch (error: Throwable) {
+            fail("MFA could not sign in", error)
+            return
+        }
+        if (site == null) {
+            fail("the request names another site than the passkey", isRefused = true)
+            return
+        }
+
         lifecycleScope.launch {
-            val site = relyingPartyOf(option.requestJson)
             val confirmed = Biometrics.authenticate(
                 this@PasskeyActivity,
                 title = getString(R.string.passkey_sign_in_title),
-                subtitle = site ?: getString(R.string.passkey_sign_in_site_fallback),
+                subtitle = site,
             )
             if (confirmed !is Biometrics.Outcome.Succeeded) {
                 fail("the user did not confirm")
@@ -183,21 +214,11 @@ class PasskeyActivity : AppCompatActivity() {
             }
 
             try {
-                val store = VaultStore(this@PasskeyActivity)
-                val file = store.read() ?: run {
-                    fail("there is no vault on this device")
-                    return@launch
-                }
-                val secrets = KeystoreSecrets(this@PasskeyActivity)
-                val key = secrets.dataKey() ?: run {
-                    fail("the vault key is not available")
-                    return@launch
-                }
                 // Only reached after the biometric prompt above. This is the
                 // one place in the provider that reads the credential key;
                 // `MfaCredentialProviderService`, which lists without any
                 // window to prompt in, never does.
-                val credentialKey = secrets.credentialKey() ?: run {
+                val credentialKey = KeystoreSecrets(this@PasskeyActivity).credentialKey() ?: run {
                     fail("the passkey key is not available")
                     return@launch
                 }
@@ -244,7 +265,7 @@ class PasskeyActivity : AppCompatActivity() {
                 "response",
                 JSONObject().apply {
                     put("attestationObject", b64url(attestationObject))
-                    // The system supplied the client data and knows it; it is
+                    // The browser supplied the client data and knows it; it is
                     // echoed here because the shape requires the field.
                     put("clientDataJSON", "")
                     put("transports", org.json.JSONArray(listOf("internal", "hybrid")))
@@ -278,6 +299,21 @@ class PasskeyActivity : AppCompatActivity() {
 
     // MARK: - plumbing
 
+    /**
+     * Whether a browser on the list asks for a website. Refuses when not.
+     *
+     * The system passes on whatever site and hash an app names, so nobody
+     * else checks this.
+     */
+    private fun isBrowser(caller: CallingAppInfo): Boolean {
+        val origin = runCatching {
+            caller.getOrigin(assets.open(PRIVILEGED_APPS).bufferedReader().use { it.readText() })
+        }
+        if (origin.getOrNull() != null) return true
+        fail("the caller is not a browser on the list", origin.exceptionOrNull(), isRefused = true)
+        return false
+    }
+
     private fun publicKeyRequestJson(request: ProviderCreateCredentialRequest): String? =
         (request.callingRequest as? androidx.credentials.CreatePublicKeyCredentialRequest)
             ?.requestJson
@@ -293,17 +329,19 @@ class PasskeyActivity : AppCompatActivity() {
      * The message goes to the log, not to the user: the system shows its own
      * wording, and ours could say which accounts exist on this device.
      */
-    private fun fail(reason: String, cause: Throwable? = null) {
+    private fun fail(reason: String, cause: Throwable? = null, isRefused: Boolean = false) {
         android.util.Log.w(TAG, reason, cause)
         val result = Intent()
         when (intent.getStringExtra(EXTRA_ACTION)) {
             ACTION_CREATE -> PendingIntentHandler.setCreateCredentialException(
                 result,
-                CreateCredentialUnknownException(reason),
+                if (isRefused) CreatePublicKeyCredentialDomException(SecurityError(), reason)
+                else CreateCredentialUnknownException(reason),
             )
             else -> PendingIntentHandler.setGetCredentialException(
                 result,
-                GetCredentialUnknownException(reason),
+                if (isRefused) GetPublicKeyCredentialDomException(SecurityError(), reason)
+                else GetCredentialUnknownException(reason),
             )
         }
         setResult(Activity.RESULT_OK, result)
@@ -355,6 +393,7 @@ class PasskeyActivity : AppCompatActivity() {
 
         private const val EXTRA_ACTION = "action"
         private const val EXTRA_CREDENTIAL_ID = "credential_id"
+        private const val PRIVILEGED_APPS = "privileged-apps.json"
         private const val TAG = "MfaPasskey"
 
         /**

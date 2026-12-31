@@ -41,10 +41,9 @@ import org.json.JSONObject
  * the vault file and the Keystore-wrapped key are reached the ordinary way —
  * there is no app group and no shared keychain to get wrong.
  *
- * The division of labour is the same as everywhere else: the system has already
- * decided which relying party is asking and checked the calling app against
- * it. We are handed a request, we sign, and we never decide whether the asking
- * is legitimate.
+ * Unlike on Apple, the system has **not** checked that the caller may ask for
+ * this relying party: any app can name any site. [PasskeyActivity] answers only
+ * the browsers on a list, and leaves the site to them.
  *
  * This service does **not** answer a request itself. Both of its callbacks hand
  * back entries carrying a [PendingIntent] into [PasskeyActivity], which is
@@ -186,15 +185,11 @@ class MfaCredentialProviderService : CredentialProviderService() {
  * The relying party id out of a WebAuthn request.
  *
  * At file scope rather than on either class: the service needs it to decide
- * what to offer, and [PasskeyActivity] needs it to name the site in the
- * biometric prompt. It belongs to neither.
+ * what to offer, and [PasskeyActivity] needs it to hold the request to the
+ * passkey's own site. It belongs to neither.
  *
- * The one place this app reads JSON a website wrote, and it reads exactly one
- * field. Everything else in the request — the challenge, the user, the
- * algorithm list, the origin — is the system's business: it has already
- * checked the calling app against the relying party, and it passes the
- * untouched JSON on to the activity, which hands it back to the system.
- * Nothing here reinterprets it.
+ * It reads exactly one field of JSON a website, or any app, wrote. Nothing has
+ * checked that the caller may name that site.
  */
 internal fun relyingPartyOf(requestJson: String): String? = try {
     val json = JSONObject(requestJson)
