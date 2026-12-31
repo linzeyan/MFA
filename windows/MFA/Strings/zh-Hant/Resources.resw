@@ -354,6 +354,9 @@
   <data name="HttpNotUrl" xml:space="preserve">
     <value>「{0}」不是有效的網址</value>
   </data>
+  <data name="HttpNeedsTls" xml:space="preserve">
+    <value>這個伺服器要用 https：走 http 會把權杖用明文送出去。只有這台電腦本身（localhost、127.0.0.1、[::1]）可以用 http。</value>
+  </data>
   <data name="HttpEmpty" xml:space="preserve">
     <value>檔案內容是空的</value>
   </data>

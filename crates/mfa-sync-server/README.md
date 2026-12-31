@@ -30,6 +30,11 @@ that terminates TLS**: the token is a bearer token, so over plain HTTP anyone
 on the path can take it and then read and overwrite the vault file. They still
 cannot decrypt it, but they can destroy it.
 
+The apps do not all hold you to that. Windows takes `http://` for this computer
+only (`localhost`, `127.0.0.0/8`, `::1`) and Android refuses it altogether, but
+iOS still sends over `http://` to private-network IP addresses and `.local`
+names (macOS was not measured).
+
 ### Docker
 
 ```sh

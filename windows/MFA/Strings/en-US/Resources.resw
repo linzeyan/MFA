@@ -354,6 +354,9 @@
   <data name="HttpNotUrl" xml:space="preserve">
     <value>“{0}” is not a URL</value>
   </data>
+  <data name="HttpNeedsTls" xml:space="preserve">
+    <value>Use https for this server: over http the access token is sent unencrypted. Only this computer (localhost, 127.0.0.1, [::1]) may use http.</value>
+  </data>
   <data name="HttpEmpty" xml:space="preserve">
     <value>the file came back empty</value>
   </data>

@@ -109,9 +109,24 @@ internal sealed class HttpProvider(
     }
 
     private Uri SelfHostedUri(string name) =>
-        Uri.TryCreate($"{location.TrimEnd('/')}/v1/files/{name}", UriKind.Absolute, out var uri)
-            ? uri
-            : throw new SyncProblem(Strings.Format("HttpNotUrl", location));
+        AddressProblem(location) is { } problem
+            ? throw new SyncProblem(problem)
+            : new Uri($"{location.TrimEnd('/')}/v1/files/{name}");
+
+    internal static string? AddressProblem(string location)
+    {
+        if (Uri.TryCreate(location, UriKind.Absolute, out var uri))
+        {
+            if (uri.Scheme == Uri.UriSchemeHttps) return null;
+            if (uri.Scheme == Uri.UriSchemeHttp)
+            {
+                var local = uri.Host == "localhost" ||
+                    (IPAddress.TryParse(uri.DnsSafeHost, out var ip) && IPAddress.IsLoopback(ip));
+                return local ? null : Strings.Get("HttpNeedsTls");
+            }
+        }
+        return Strings.Format("HttpNotUrl", location);
+    }
 
     // --- GitHub ----------------------------------------------------------
 

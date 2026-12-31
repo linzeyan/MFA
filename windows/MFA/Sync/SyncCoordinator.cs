@@ -149,8 +149,16 @@ internal sealed class SyncCoordinator(VaultHandle vault, byte[] syncKey)
     /// <summary>Looks for the key file, for a device joining an existing set.</summary>
     internal async Task<byte[]?> FetchKeyFileAsync()
     {
+        string? refused = null;
         foreach (var target in vault.SyncTargets().Where(target => target.Enabled))
         {
+            if (target.Kind == SyncKind.Server &&
+                HttpProvider.AddressProblem(target.Location) is { } problem)
+            {
+                refused = $"{target.Label}: {problem}";
+                continue;
+            }
+
             try
             {
                 var fetched = await ProviderFor(target).FetchAsync(SyncFile.Key);
@@ -162,7 +170,7 @@ internal sealed class SyncCoordinator(VaultHandle vault, byte[] syncKey)
                 // device joining.
             }
         }
-        return null;
+        return refused is null ? null : throw new SyncProblem(refused);
     }
 
     private static ISyncProvider ProviderFor(SyncTargetView target)

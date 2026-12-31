@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using MFA.Core;
 using MFA.Platform;
+using MFA.Sync;
 using Windows.Storage.Pickers;
 
 namespace MFA.Views;
@@ -182,6 +183,19 @@ public sealed partial class SettingsPage : Page
         var token = new PasswordBox { Header = Strings.Get("TargetToken") };
         var enabled = new ToggleSwitch { Header = Strings.Get("TargetEnabled"), IsOn = existing?.Enabled ?? true };
 
+        var problem = new TextBlock { Visibility = Visibility.Collapsed, TextWrapping = TextWrapping.Wrap };
+
+        bool Refused()
+        {
+            var text = (SyncKind)kind.SelectedIndex == SyncKind.Server && enabled.IsOn
+                ? HttpProvider.AddressProblem(location.Text)
+                : null;
+            problem.Text = text ?? "";
+            problem.Visibility = text is null ? Visibility.Collapsed : Visibility.Visible;
+            return text is not null;
+        }
+        if (existing is not null) Refused();
+
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
@@ -190,13 +204,14 @@ public sealed partial class SettingsPage : Page
             {
                 Spacing = 8,
                 Width = 420,
-                Children = { kind, label, location, token, enabled },
+                Children = { kind, label, location, token, enabled, problem },
             },
             PrimaryButtonText = Strings.Get("CommonSave"),
             SecondaryButtonText = existing is null ? "" : Strings.Get("CommonRemove"),
             CloseButtonText = Strings.Get("CommonCancel"),
             DefaultButton = ContentDialogButton.Primary,
         };
+        dialog.PrimaryButtonClick += (_, buttonArgs) => buttonArgs.Cancel = Refused();
 
         switch (await dialog.ShowAsync())
         {
