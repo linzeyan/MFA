@@ -73,6 +73,11 @@ plaintext, because the merge rule has to read it. `vault::adopt_credential_key`
 reseals, all-or-nothing, when a device with passkeys joins a set that already
 has a key. See `passkey::CredentialKey`.
 
+**Importing a backup brings accounts, groups and passkeys, not settings.** The
+file may be somebody else's, and its settings say whether the app locks and
+where the vault syncs to. Only a new, empty vault takes them: that is a restore.
+Sync between the user's own devices still merges settings.
+
 **Import never half-applies.** `backup::import_into` decrypts and parses the
 whole file before touching the target vault, so a wrong password or a truncated
 file leaves existing data exactly as it was — a spec §5 requirement that is

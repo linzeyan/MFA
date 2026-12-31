@@ -147,7 +147,8 @@ public sealed partial class SettingsPage : Page
     private async void OnPublishClick(object sender, RoutedEventArgs args)
     {
         var password = await AskPasswordAsync(
-            Strings.Get("PublishTitle"), Strings.Get("PublishBody"));
+            Strings.Get("PublishTitle"), Strings.Get("PublishBody"),
+            minimumLength: 8);
         if (password is null) return;
 
         var failure = await Model.PublishKeyFileAsync(password);

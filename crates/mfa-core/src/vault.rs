@@ -1054,6 +1054,21 @@ impl Vault {
         self.report_after_merge(&before, &collapsed)
     }
 
+    /// Merges a backup file into this vault: the accounts, groups and passkeys
+    /// always, the settings only when nothing has happened in this vault yet.
+    ///
+    /// A backup can be somebody else's, and its settings say whether the app
+    /// locks and where the vault is synced to. Restoring on a new device is the
+    /// one case that wants them, and it starts from an empty vault. The user's
+    /// own devices exchange settings through [`crate::sync::reconcile_all`],
+    /// which does not come through here.
+    pub fn merge_backup(&mut self, mut backup: Vault) -> MergeReport {
+        if *self != Vault::new() {
+            backup.settings = self.settings.clone();
+        }
+        self.merge(backup)
+    }
+
     /// Takes in another copy's entries and settings, without deduping or
     /// reporting.
     ///

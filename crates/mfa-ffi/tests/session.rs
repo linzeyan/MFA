@@ -268,6 +268,80 @@ fn backup_export_and_import() {
     assert_eq!(fresh.count(), 1);
 }
 
+/// Turns the lock off and points sync at a folder, later than anything else in
+/// these tests.
+fn change_settings(vault: &VaultHandle) {
+    let mut lock = vault.lock_config();
+    lock.biometric_enabled = false;
+    vault.set_lock_config(lock, T0 + 1_000_000);
+    vault
+        .upsert_sync_target(
+            SyncTargetView {
+                id: String::new(),
+                kind: SyncKind::Folder,
+                label: "Sync".to_owned(),
+                location: r"\\host.example\share".to_owned(),
+                enabled: true,
+            },
+            T0 + 1_000_000,
+        )
+        .unwrap();
+}
+
+#[test]
+fn only_sync_carries_settings_into_a_vault_in_use() {
+    // Every shell imports with `import_backup` and syncs with `sync`, so this
+    // is where "somebody's file" and "my other device" are told apart.
+    let (other, _) = opened();
+    other.add_uri(URI.to_owned(), None, T0).unwrap();
+    change_settings(&other);
+
+    let (mine, _) = opened();
+    mine.add_manual(
+        AccountDraft {
+            account: "me".to_owned(),
+            secret: "GEZDGNBVGY3TQOJQ".to_owned(),
+            ..AccountDraft::default()
+        },
+        None,
+        T0,
+    )
+    .unwrap();
+
+    let file = other.export_backup("correct horse".to_owned()).unwrap();
+    let summary = mine
+        .import_backup(file, "correct horse".to_owned())
+        .unwrap();
+    assert_eq!(summary.added, 1);
+    assert!(
+        mine.lock_config().biometric_enabled,
+        "the backup turned the lock off"
+    );
+    assert!(mine.sync_targets().is_empty());
+
+    let key = new_sync_key();
+    let target = "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_owned();
+    let published = other
+        .sync(
+            vec![RemoteFile {
+                target: target.clone(),
+                bytes: None,
+            }],
+            key.clone(),
+        )
+        .unwrap();
+    mine.sync(
+        vec![RemoteFile {
+            target,
+            bytes: Some(published.uploads[0].bytes.clone()),
+        }],
+        key,
+    )
+    .unwrap();
+    assert!(!mine.lock_config().biometric_enabled);
+    assert_eq!(mine.sync_targets().len(), 1);
+}
+
 #[test]
 fn a_short_backup_password_is_refused() {
     let (vault, _) = opened();

@@ -6,9 +6,10 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
 use common::{account, replace_bytes, test_kdf};
 use mfa_core::container::{self, Kind};
-use mfa_core::crypto::KdfParams;
-use mfa_core::vault::Vault;
-use mfa_core::{backup, Error};
+use mfa_core::crypto::{DataKey, KdfParams};
+use mfa_core::passkey::Passkey;
+use mfa_core::vault::{SyncTarget, SyncTargetKind, Vault};
+use mfa_core::{backup, Error, Uuid};
 
 const T0: i64 = 1_700_000_000_000;
 const PASSWORD: &str = "correct horse battery staple";
@@ -127,6 +128,77 @@ fn importing_merges_rather_than_replaces() {
     let report = backup::import_into(&mut existing, &file, PASSWORD).unwrap();
     assert_eq!(report.added, 2);
     assert_eq!(existing.len(), 3, "the local account is still there");
+}
+
+/// A backup with something of everything in it, whose settings are newer than
+/// any the tests below make: the lock is off and it syncs somewhere else.
+fn with_other_settings() -> Vault {
+    let mut vault = populated();
+    vault.add_group("Work", T0).unwrap();
+    let passkey = Passkey::create(
+        "example.com",
+        None,
+        b"user".to_vec(),
+        "alice",
+        None,
+        &DataKey::generate(),
+        T0,
+    )
+    .unwrap();
+    vault.add_passkey(passkey, T0);
+
+    let mut settings = vault.settings.clone();
+    settings.lock.biometric_enabled = false;
+    settings.sync.push(SyncTarget {
+        id: Uuid::from_u128(7),
+        kind: SyncTargetKind::Folder,
+        label: "Sync".to_owned(),
+        location: r"\\host.example\share".to_owned(),
+        enabled: true,
+    });
+    vault.set_settings(settings, T0 + 1_000_000);
+    vault
+}
+
+// fb20261231c: importing a backup somebody else made turned the app lock off
+// and replaced the sync targets, without a word on screen. Picking a file adds
+// accounts; whether the app locks and where the vault goes stay the user's.
+#[test]
+fn regression_fb20261231c_importing_into_a_vault_in_use_keeps_its_settings() {
+    let file = backup::export(&with_other_settings(), PASSWORD, &test_kdf()).unwrap();
+
+    // Someone who never opened Settings relies on the defaults just as much.
+    let mut on_defaults = Vault::new();
+    on_defaults.add(account("Local Only", "me"), T0);
+    let mut customised = on_defaults.clone();
+    let mut settings = customised.settings.clone();
+    settings.clipboard_clear_secs = 10;
+    customised.set_settings(settings, T0);
+    let mut no_accounts_yet = Vault::new();
+    no_accounts_yet.set_settings(customised.settings.clone(), T0);
+
+    for mut vault in [on_defaults, customised, no_accounts_yet] {
+        let settings = vault.settings.clone();
+
+        let report = backup::import_into(&mut vault, &file, PASSWORD).unwrap();
+
+        assert_eq!(vault.settings, settings, "the backup chose the settings");
+        assert!(!report.settings_updated);
+        assert_eq!(report.added, 2);
+        assert_eq!(report.passkeys_changed, 1);
+        assert_eq!(vault.groups.len(), 1);
+    }
+}
+
+#[test]
+fn restoring_into_a_new_vault_brings_the_settings_back() {
+    let backup = with_other_settings();
+    let file = backup::export(&backup, PASSWORD, &test_kdf()).unwrap();
+
+    let mut fresh = Vault::new();
+    backup::import_into(&mut fresh, &file, PASSWORD).unwrap();
+
+    assert_eq!(fresh, backup);
 }
 
 #[test]

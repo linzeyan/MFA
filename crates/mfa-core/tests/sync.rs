@@ -3,6 +3,7 @@
 mod common;
 
 use common::{account, keys_for, test_kdf};
+use mfa_core::container::{self, Kind};
 use mfa_core::vault::Vault;
 use mfa_core::{sync, Error};
 
@@ -30,6 +31,33 @@ fn the_wrong_sync_password_does_not_yield_a_key() {
 
     let error = sync::unwrap_keys(&key_file, "wrong").unwrap_err();
     assert!(matches!(error, Error::WrongPassword), "got {error:?}");
+}
+
+// fb20261231d: Windows published the key file under a one-character password.
+// The file sits on somebody else's disk, where it can be guessed at offline,
+// and it opens every account and every passkey.
+#[test]
+fn regression_fb20261231d_a_short_password_does_not_publish_the_key_file() {
+    let keys = sync::SetKeys::generate();
+    for short in ["", "x", "1234567", "密碼密碼密碼密"] {
+        match sync::wrap_keys(&keys, short, &test_kdf()) {
+            Err(error) => assert!(matches!(error, Error::InvalidParameter(_, "password"))),
+            Ok(_) => panic!("{short:?} was accepted"),
+        }
+    }
+    assert!(sync::wrap_keys(&keys, "密碼密碼密碼密碼", &test_kdf()).is_ok());
+}
+
+#[test]
+fn a_key_file_published_under_a_short_password_still_opens() {
+    let keys = sync::SetKeys::generate();
+    let payload = [&keys.sync.expose()[..], &keys.credential.expose()[..]].concat();
+    let file = container::seal_with_password(Kind::SyncKey, "x", &test_kdf(), &payload).unwrap();
+
+    let opened = sync::unwrap_keys(&file, "x").unwrap();
+
+    assert_eq!(opened.sync.expose(), keys.sync.expose());
+    assert_eq!(opened.credential.expose(), keys.credential.expose());
 }
 
 #[test]

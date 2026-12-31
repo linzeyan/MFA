@@ -52,6 +52,7 @@
 
 use zeroize::Zeroize;
 
+use crate::backup;
 use crate::container::{self, Kind};
 use crate::crypto::{self, DataKey, KdfParams};
 use crate::error::{Error, Result};
@@ -96,7 +97,11 @@ impl SetKeys {
 }
 
 /// Wraps a sync set's keys with the user's sync password, for `mfa-sync.key`.
+///
+/// Refuses the passwords [`crate::backup::export`] does. [`unwrap_keys`] has no
+/// such limit: key files with a shorter one are already on people's targets.
 pub fn wrap_keys(keys: &SetKeys, password: &str, kdf: &KdfParams) -> Result<Vec<u8>> {
+    backup::check_password(password)?;
     // Concatenated, fixed width, sync key first. Both are exactly KEY_LEN by
     // construction, so there is nothing to delimit and nothing to parse — the
     // length check on the way back out is the whole format.

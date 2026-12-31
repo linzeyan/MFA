@@ -421,11 +421,11 @@ impl VaultHandle {
 
     /// Signs in with the passkey a site asked for.
     ///
-    /// `client_data_hash` is the platform's: it built the client data and
-    /// checked the origin. `user_verified` says whether the OS actually
-    /// verified the user for *this* request — biometrics or a device
-    /// credential — and must not be hardcoded true, because the relying party
-    /// may be relying on it to decide whether a second factor is needed.
+    /// Nothing here says whether the caller may ask for that site; make sure of
+    /// it first (on Android the OS does not). `user_verified` says whether the
+    /// OS actually verified the user for *this* request — biometrics or a
+    /// device credential — and must not be hardcoded true, because the relying
+    /// party may be relying on it to decide whether a second factor is needed.
     ///
     /// Changes nothing, so there is nothing to seal afterwards. That is a
     /// consequence of the signature counter always being zero.
@@ -500,13 +500,14 @@ impl VaultHandle {
         Ok(backup::export(&vault, &password, &KdfParams::default())?)
     }
 
-    /// Imports a backup, merging rather than replacing.
+    /// Imports a backup, merging rather than replacing. The settings in it are
+    /// taken only into a vault that is still empty.
     ///
     /// The vault is untouched unless the whole file decrypted and parsed, so a
     /// wrong password cannot leave a half-restored vault.
     pub fn import_backup(&self, file: Vec<u8>, password: String) -> Result<MergeSummary> {
         let imported = backup::import(&file, &password)?;
-        Ok(self.lock().vault.merge(imported).into())
+        Ok(self.lock().vault.merge_backup(imported).into())
     }
 
     // --- settings --------------------------------------------------------
