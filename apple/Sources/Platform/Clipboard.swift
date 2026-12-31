@@ -24,7 +24,7 @@ enum Clipboard {
         #if canImport(UIKit)
         UIPasteboard.general.setItems(
             [[UTType.plainText.identifier: code]],
-            options: [.expirationDate: Date().addingTimeInterval(TimeInterval(seconds))]
+            options: pasteboardOptions(expiring: Date().addingTimeInterval(TimeInterval(seconds)))
         )
         // The OS owns the expiry from here, so this holds even if the app dies.
         return true
@@ -46,4 +46,10 @@ enum Clipboard {
         return false
         #endif
     }
+
+    #if canImport(UIKit)
+    static func pasteboardOptions(expiring date: Date) -> [UIPasteboard.OptionsKey: Any] {
+        [.expirationDate: date, .localOnly: true]
+    }
+    #endif
 }

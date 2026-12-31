@@ -164,6 +164,21 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         DEVELOPMENT_TEAM: ""
 
+  # The platform code that only exists on iOS. No host app: it compiles the one
+  # file it tests, so like the conformance suite it needs no XCFramework.
+  MFAPlatformTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Sources/Platform/Clipboard.swift
+      - path: Tests/Platform
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.mfa.platformtests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        DEVELOPMENT_TEAM: ""
+
   # Opt-in stress run over the real screens: docs/scripts/stress-ui.sh.
   MFAUITests:
     type: bundle.ui-testing
@@ -186,6 +201,12 @@ schemes:
         MFAConformance: [test]
     test:
       targets: [MFAConformance]
+  MFAPlatformTests:
+    build:
+      targets:
+        MFAPlatformTests: [test]
+    test:
+      targets: [MFAPlatformTests]
   MFA-iOS:
     build:
       targets:

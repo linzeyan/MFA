@@ -104,7 +104,9 @@ drift away from the code it is describing.
 to the system, so a copied code disappears even if the app is killed. macOS has
 no such facility, so it is a timer that checks nothing else has been copied
 since — and Settings says "while MFA is still running" there rather than
-promising more.
+promising more. iOS also keeps the code off Universal Clipboard; macOS does not.
+`MFAPlatformTests` checks that on a simulator:
+`xcodebuild test -scheme MFAPlatformTests -destination 'platform=iOS Simulator,name=…'`.
 
 **Deleting an account asks twice** and says what the consequence is. It is the
 one destructive action in the app that cannot be undone from the device itself.
