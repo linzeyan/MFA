@@ -14,7 +14,7 @@ chacha20poly1305 = { version = "0.11.0", features = ["zeroize"] }
 data-encoding = "2.11.1"
 hmac = "0.13.0"
 image = { version = "0.25.6", default-features = false, features = ["png", "jpeg"], optional = true }
-p256 = "0.13"
+p256 = "0.14"
 percent-encoding = "2.3.2"
 rand_core = { version = "0.6", features = ["getrandom"] }
 rqrr = { version = "0.11.0", optional = true }
